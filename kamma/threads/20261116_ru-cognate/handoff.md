@@ -1,49 +1,54 @@
 # Handoff — 20261116_ru-cognate (issue #10)
 
-## UPDATE 2026-11-18 (LATEST) — waiting for the user's ledger review (plan 7.1)
+## UPDATE 2026-11-18 (LATEST, supersedes every older block below) — waiting for the user's ledger review (plan 7.1)
 
 ### State
-- Phases 1–6 done (6.1zf, 6.2, 6.3, 6.4 all `[x]`). Phase 7.1 is the open STOP: the user is reviewing
-  `shared_data/ru_cognate/ledger.tsv` and will continue in a NEW session after approving everything.
+- Phases 1–6 done (6.1zf, 6.2, 6.3, 6.4 all `[x]`). Phase 7.1 is the open STOP: the user reviews
+  `shared_data/ru_cognate/ledger.tsv` and continues in a NEW session after finishing.
+- Everything is committed and on `origin/sbs-ru` (latest `d1e71ca97`). Only `misc/pat-bi/` is untracked and is NOT
+  this thread's — report it, never stage it. Issue #10 (sasanarakkha/dpd-db-sbs) has a status comment
+  (issuecomment-6962594510) with the review instructions and the `pending` label.
 - Ledger (1,607 rows): verified 126, disputed 529, none 951, pending 1 (`parā`: model gave prefix `пере-`, rejected
-  by word validation twice; left alone — user may mark it `none` or ignore), proposed 0.
-- The 655 verified/disputed rows have `decision = yn` (pre-filled so the user only deletes `y` or `n`). `none`/`pending`
-  rows have an empty `decision` on purpose. A row still saying `yn` = undecided.
-- Post-AI quality (baseline.md → 6.3, 6.4): 126 rows have kept words, 153 rows flagged words (110 flag-only); no
-  loans in `ru_final`. Gold 10/13 in `ru_final` (cha → шестой only, add `шесть` by hand; nāma `имя` and aṭṭha `восемь`
-  only flagged, code sound `weak`). Sheet pairs: 7 kept, 3 flagged only.
-- No DB writes have happened. `dpd.db` untouched. Nothing is committed (git shows the whole thread as untracked:
-  `kamma/threads/20261116_ru-cognate/`, `scripts/ru_cognate/`, `shared_data/ru_cognate/`, `tests/scripts/ru_cognate/`;
-  `misc/pat-bi/` is NOT this thread's — report only).
+  by word validation twice; left alone — ask the user: mark `none` or ignore), proposed 0.
+- Column order (last three): `ru_flagged` (reference), `ru_final`, `decision`.
+- Review sentinel (spec 10 amended 2026-11-18): `ru_final` = `non` (or empty) means "no Russian word";
+  `NO_VALUE` and `final_words(row)` in `scripts/ru_cognate/ru_cognate_ledger.py` are the single definition. The ledger
+  is pre-filled: all 655 verified/disputed rows have `decision = y` (user changes `y` → `n` to reject); the 529 rows
+  without a kept word have `ru_final = non`; the 126 rows with words are the real review work. A no-word row is never
+  written whatever `decision` says (`y` on it = warning only). A row with words is written only with `decision = y`.
+  Any `ru_final` that is neither the sentinel/empty nor all-Cyrillic words is an error.
+- Post-AI quality (baseline.md → 6.3, 6.4): 126 rows kept words, 153 rows flagged words (110 flag-only), no loans in
+  `ru_final`. Gold 10/13 in `ru_final` (cha → шестой only, add `шесть` by hand; nāma `имя` and aṭṭha `восемь` only
+  flagged, code sound `weak`). Sheet pairs: 7 kept, 3 flagged only.
+- No DB writes have happened; `dpd.db` untouched.
 
-### What the user does
-(UPDATED 2026-11-18, supersedes the `yn` text here and above: all 655 verified/disputed rows now have `decision = y`; the
-user changes `y` → `n` to reject. Rows with no kept word have `ru_final = non` = "no word" (sentinel `NO_VALUE`,
-helper `final_words()` in `ru_cognate_ledger.py`; spec 10 amended). No-word rows are never written whatever `decision`
-says. Delete the `yn` mentions when reading older notes.)
-(Column order changed 2026-11-18: the last three columns are now `ru_flagged`, `ru_final`, `decision` — the user edits only `ru_final` and `decision`; `COLUMNS` in `ru_cognate_ledger.py` and spec 11 updated, ledger rewritten with identical data. Uncommitted.)
-For each verified/disputed row: delete `y` or `n` from `decision`; edit `ru_final` where needed; move any accepted
-`ru_flagged` word into `ru_final` (flagged words are never written unless moved). Every `y` row needs a non-empty
-`ru_final` that passes the Cyrillic-only check.
+### What the user does (before the next session)
+Look at the 126 rows with words: change `decision` `y` → `n` where rejecting; edit `ru_final` where a word is wrong;
+move an accepted `ru_flagged` word into `ru_final` (flagged words are never written unless moved). Real words must be
+Cyrillic. Zed note: `remove_trailing_whitespace_on_save` is already false in the user's settings, yet the last row once
+lost its trailing tabs (cause unknown) — in the next session first check every ledger line has 18 tab-separated fields.
 
 ### Next session (`/kamma:2-do 20261116_ru-cognate`)
-1. 7.1 verify: no verified/disputed row has `decision` other than `y`/`n` (no `yn`, no empty); every `y` row has a
-   non-empty Cyrillic `ru_final`. Do not fix silently — report problems to the user. Mark 7.1 `[x]`.
-2. Phase 8: 8.1 tests first, then `scripts/ru_cognate/ru_cognate_write.py` per spec 11 (in-memory SQLite);
-   8.2 gates; 8.3 read `db/backup_tsv/backup_dps.py`, state side effects, run it, dry-run the writer, **STOP for the
-   user's go-ahead**; 8.4 `--apply`, backup again, verify counts (the 3 existing `дверь` rows unchanged).
+1. 7.1 verify (report problems, do not fix silently): every line has 18 fields; every verified/disputed row has
+   `decision` `y` or `n`; `ru_final` is `non`/empty or all-Cyrillic words (check with `final_words`); list any `y` on a
+   no-word row as a warning. Mark 7.1 `[x]`. Add a small review-check helper only if the plan/spec asks for it.
+2. Phase 8: 8.1 tests first, then `scripts/ru_cognate/ru_cognate_write.py` per spec 11 (in-memory SQLite) using
+   `final_words`; 8.2 gates; 8.3 read `db/backup_tsv/backup_dps.py`, state side effects, run it, dry-run the writer,
+   **STOP for the user's go-ahead**; 8.4 `--apply`, backup again, verify counts (the 3 existing `дверь` rows unchanged).
 3. Phase 9 needs thread `20261116_translate-skill-overhaul` finalized first (task 9.0 precondition). Phase 10:
-   README, registry `unique_paths`, `validate_registry.py`, final gates, draft commit message in plan 10.2.
+   README, registry `unique_paths` (new paths are not registered yet), `validate_registry.py`, final gates, draft commit
+   message in plan 10.2.
 
 ### Standing rules
-Recommendation inline, never ask to switch models; targeted pytest file paths only (never a bare full-suite run);
-agent runs no git; no `tools/` edits (`git diff --stat tools/` empty); off-peak only for any AI call (no
-`--allow-peak`); pre-completion gates on every touched file (ruff check --fix, ruff format, pyright —
-`--project /dev/null` for tests — pyrefly `--min-severity warn`); `tests/scripts/ru_cognate/` has 4 files, 160 tests pass.
+Recommendation inline, never ask to switch models; targeted test file paths only (never a bare full-suite run);
+agent runs no git unless asked, and checks `git diff --cached` first (a pre-staged `misc/pat-bi` once rode along in a
+commit and had to be amended out); no `tools/` edits (`git diff --stat tools/` empty); off-peak only for any AI call
+(no `--allow-peak`); gates on every touched file (ruff check --fix, ruff format, pyright — `--project /dev/null` for
+tests — pyrefly `--min-severity warn`); `tests/scripts/ru_cognate/` has 4 files, 166 tests pass.
 
-### Files touched this thread (all uncommitted)
-`scripts/ru_cognate/{ru_cognate_etyma,ru_cognate_ledger,ru_cognate_sound,ru_cognate_ai}.py`, the 4 test files in
-`tests/scripts/ru_cognate/`, `shared_data/ru_cognate/ledger.tsv` (+ `sheet_snapshot.csv`), thread files. `temp/` clean.
+### Files in this thread
+`scripts/ru_cognate/{ru_cognate_etyma,ru_cognate_ledger,ru_cognate_sound,ru_cognate_ai}.py`, 4 test files + 4 fixtures in
+`tests/scripts/ru_cognate/`, `shared_data/ru_cognate/{ledger.tsv,sheet_snapshot.csv}`, thread files. `temp/` clean.
 
 ### Failed attempts / notes
 Strict pass combination (keep needs keep in both passes) loses some true cognates: √thu 1 стоять/стать/ставить,
