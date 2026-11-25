@@ -22,6 +22,7 @@
 - `uv run python scripts/change_in_db/dhp_examples_copy.py`
 - `uv run python scripts/change_in_db/example_cleanup.py`
 - `uv run python scripts/change_in_db/fill_dhp_examples.py`
+- `uv run python scripts/change_in_db/sbs_example_shift.py`
 - `uv run python scripts/change_in_db/source_cleanup.py`
 - `uv run python scripts/change_in_db/update_sbs_chants_in_db.py`
 - `uv run python scripts/change_in_db/update_yojana_km.py`
