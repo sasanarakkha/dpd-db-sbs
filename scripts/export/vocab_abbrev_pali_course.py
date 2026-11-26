@@ -1,7 +1,8 @@
-# Generate Markdown vocabulary and abbreviation pages for dpd-pali-courses.
+# Generate Markdown vocabulary and abbreviation pages for dpd-pali-courses, then commit them there.
 
 import argparse
 import csv
+import subprocess
 from pathlib import Path
 
 from sqlalchemy.orm import joinedload
@@ -147,6 +148,53 @@ def generate_abbreviations(pth: ProjectPaths, output_dir: Path) -> None:
         pr.no(f"Error processing abbreviations: {e}")
 
 
+DPD_DB_ROOT = Path(__file__).resolve().parents[2]
+COMMIT_MESSAGE = "docs: refresh DPD vocab exports"
+
+
+def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
+    )
+
+
+def commit_generated(output_dir: Path, dpd_db_root: Path = DPD_DB_ROOT) -> str:
+    """Commit the regenerated pages in the git repo that holds output_dir.
+
+    Only output_dir is committed (pathspec commit), so other staged work in that repo
+    stays out. Skipped when output_dir is not in a git repo or sits inside dpd-db itself
+    (e.g. the CI run into temp/). Returns the outcome: committed, no changes, skipped, failed.
+    """
+    pr.green_tmr("commit generated pages")
+    top = _git(output_dir, "rev-parse", "--show-toplevel")
+    if top.returncode != 0:
+        pr.yes("skipped")
+        pr.amber(f"not a git repo: {output_dir}")
+        return "skipped"
+    repo = Path(top.stdout.strip()).resolve()
+    if repo == dpd_db_root.resolve():
+        pr.yes("skipped")
+        pr.amber(f"output is inside dpd-db: {output_dir}")
+        return "skipped"
+    rel = output_dir.resolve().relative_to(repo).as_posix()
+    if not _git(repo, "status", "--porcelain", "--", rel).stdout.strip():
+        pr.yes("no changes")
+        return "no changes"
+    for args in (("add", "--", rel), ("commit", "-m", COMMIT_MESSAGE, "--", rel)):
+        result = _git(repo, *args)
+        if result.returncode != 0:
+            pr.no("failed")
+            pr.amber(f"git {args[0]}: {(result.stderr or result.stdout).strip()}")
+            pr.red(
+                f"{rel} in {repo} is NOT committed. Please make sure it is committed on "
+                f"its own before anything else: git -C {repo} add -- {rel} && "
+                f'git -C {repo} commit -m "{COMMIT_MESSAGE}" -- {rel}'
+            )
+            return "failed"
+    pr.yes("committed")
+    return "committed"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -167,6 +215,8 @@ def main() -> None:
     generate_abbreviations(pth, output_dir)
 
     db_session.close()
+
+    commit_generated(output_dir)
 
 
 if __name__ == "__main__":

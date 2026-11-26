@@ -14,8 +14,14 @@ cd "$COURSES_DIR"
 
 git status --short -- "${GENERATED_PATHS[@]}"
 
-if ! git diff --quiet -- "${GENERATED_PATHS[@]}"; then
+# Fallback: vocab_abbrev_pali_course.py normally commits its own output already.
+# --porcelain also sees new untracked files, which git diff --quiet misses.
+if [[ -n "$(git status --porcelain -- "${GENERATED_PATHS[@]}")" ]]; then
     git add -- "${GENERATED_PATHS[@]}"
     git commit -m "update pali course vocab" -- "${GENERATED_PATHS[@]}"
+fi
+
+# Push when any unpushed commit touches the generated pages, whoever made it.
+if [[ -n "$(git log --oneline '@{u}..HEAD' -- "${GENERATED_PATHS[@]}")" ]]; then
     git push
 fi
