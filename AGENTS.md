@@ -43,6 +43,7 @@ For full table & column documentation, you MUST read `docs/technical/dpd_headwor
 
 ## Tools/printer.py
 Use `from tools.printer import printer as pr` for colored terminal output and timing. See `tools/printer.py` for the full API. If initialized with a log file path, operations log to TSV.
+- Use `pr` for all script output: `pr.green_tmr("task")` → `pr.yes("ok")` on success (`green_tmr` prints the task and starts the timer, so "ok" and the timing stay on the same line; plain `pr.green` adds a newline and never starts the timer), `pr.no(f"{n} files")` + `pr.amber(f)` per item on failure. Collect per-item warnings during the step and print them after `pr.yes`/`pr.no`, never between `green_tmr` and the result. No bare `print()`. Shell scripts have no `echo` step labels. (Same rule in `../dpd-pali-courses/AGENTS.md` → Output & Debugging and `../sasanarakkha/study-tools/AGENTS.md` → Python Coding Standards; change all three.)
 - Use `icecream` (`from icecream import ic`) for debug output, not `print()`.
 
 ## Bash Scripts
@@ -84,9 +85,6 @@ Use `from tools.printer import printer as pr` for colored terminal output and ti
 
 ## Performance Work
 - Never `INSERT OR REPLACE` on `lookup` (blanks the other 16 columns); use `ON CONFLICT ... DO UPDATE SET <col> = excluded.<col>` (see the `_raw_sql_sync` pattern in `tools/lookup_sync.py`).
-## Git Safety (shared working tree)
-- NEVER run `git stash`, `git checkout -- <path>`, `git restore`, or `git reset --hard` — they operate on the whole tree and destroy other sessions' uncommitted work. Stage by explicit file list.
-
 ## Repo Gotchas
 - `.gitignore` ignores ALL `__init__.py` files, so a package `__init__.py` re-export can never be committed. Import new symbols from their concrete module.
 - `dpd.db` runs in WAL mode: writes land in `dpd.db-wal` and the main file's mtime does not move. Never use the timestamp to decide whether the database changed — read the data.
