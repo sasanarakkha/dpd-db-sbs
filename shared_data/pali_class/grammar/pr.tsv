@@ -4,7 +4,7 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 402	karoti	pr 3rd sg	karoti	he does		conjugation	oti-pr	он делает
 403	viharati	pr 3rd sg	viharati	he dwells		conjugation	ati-pr	он обитает
 404	gacchati	pr 3rd sg	gacchati	he goes		conjugation	ati-pr	он уходит
-405	dhāreti	pr 3rd sg	dhāreti	he holds up		conjugation	eti-pr	он поднимает
+405	dhāreti	pr 3rd sg	dhāreti	he holds up	dhārayati	conjugation	eti-pr	он поднимает
 406	maññati	pr 3rd sg	maññati	he imagines		conjugation	ati-pr	он воображает
 407	samādapeti	pr 3rd sg	samādapeti	he incites		conjugation	eti-pr	он подстрекает
 408	sakkoti	pr 3rd sg	sakkoti	he is able (to)		conjugation	oti-pr	он способен (на)
@@ -50,13 +50,13 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 4048	suṇoma	pr 1st pl<br>imp 1st pl	suṇoti	we (must) hear		conjugation	oti-pr	мы (должны) услышать
 4049	passāma	pr 1st pl<br>imp 1st pl	passati	we (must) see		conjugation	ati-pr	мы (должны) увидеть
 450	sakkoma	pr 1st pl<br>imp 1st pl	sakkoti	we are able (to)<br>we must be able (to)		conjugation	oti-pr	мы способны (на)<br>мы должны быть способны (на)
-4054	āgametha	pr 2nd pl<br>imp 2nd pl	āgameti	you all (must) come		conjugation	ati-pr	вы все (должны) прийти
+4054	āgametha	pr 2nd pl<br>imp 2nd pl	āgameti	you all (must) come		conjugation	eti-pr	вы все (должны) прийти
 452	vijānātha	pr 2nd pl<br>imp 2nd pl	vijānāti	you all (must) comprehend		conjugation	āti-pr	вы все (должны) понимать
 453	karotha	pr 2nd pl<br>imp 2nd pl	karoti	you all (must) do		conjugation	oti-pr	вы все (должны) сделать
 454	viharatha	pr 2nd pl<br>imp 2nd pl	viharati	you all (must) dwell		conjugation	ati-pr	вы все (должны) жить
 455	gacchatha	pr 2nd pl<br>imp 2nd pl	gacchati	you all (must) go		conjugation	ati-pr	вы все (должны) идти
 456	suṇātha	pr 2nd pl<br>imp 2nd pl	suṇāti	you all (must) hear		conjugation	āti-pr	вы все (должны) услышать
-457	dhāretha	pr 2nd pl<br>imp 2nd pl	dhāreti	you all (must) hold up		conjugation	ati-pr	вы все (должны) поднять
+457	dhāretha	pr 2nd pl<br>imp 2nd pl	dhāreti	you all (must) hold up	dhārayatha	conjugation	eti-pr	вы все (должны) поднять
 458	maññatha	pr 2nd pl<br>imp 2nd pl	maññati	you all (must) imagine		conjugation	ati-pr	вы все (должны) представить
 459	jānātha	pr 2nd pl<br>imp 2nd pl	jānāti	you all (must) know		conjugation	āti-pr	вы все (должны) знать
 460	sakkosi	pr 2nd sg	sakkoti	you are able (to)		conjugation	oti-pr	ты способен (на)
@@ -77,3 +77,10 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 476	passa	imp 2nd sg	passati	you must see	passāhi	conjugation	ati-pr	ты должен это увидеть
 477	vadesi	pr 2nd sg	vadeti	you say		conjugation	eti-pr	ты говоришь
 478	bhāsasi	pr 2nd sg	bhāsati	you shine		conjugation	ati-pr	ты сияешь
+4991	jānanti	pr 3rd pl	jānāti	they know		conjugation	āti-pr	они знают
+4992	jānāmi	pr 1st sg<br>imp 1st sg	jānāti	I (must) know		conjugation	āti-pr	Я (должен) знать
+4993	jānāma	pr 1st pl<br>imp 1st pl	jānāti	we (must) know		conjugation	āti-pr	мы (должны) знать
+4994	dhāremi	pr 1st sg<br>imp 1st sg	dhāreti	I (must) hold up	dhārayāmi	conjugation	eti-pr	Я (должен) поднять
+4995	dhārema	pr 1st pl<br>imp 1st pl	dhāreti	we (must) hold up	dhārayāma	conjugation	eti-pr	мы (должны) поднять
+4996	dhārayanti	pr 3rd pl	dhāreti	they hold up	dhārenti	conjugation	eti-pr	они поднимают
+4997	dhārayasi	pr 2nd sg	dhāreti	you hold up	dhāresi	conjugation	eti-pr	ты поднимаешь

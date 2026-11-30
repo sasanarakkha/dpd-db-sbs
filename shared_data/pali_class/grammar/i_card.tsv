@@ -8,10 +8,11 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 43430	koṭī	fem nom pl<br>fem acc pl	koṭi	ten million	koṭiyo	declension	i2-card	десять миллионов
 434343	koṭiyo	fem nom pl<br>fem acc pl	koṭi	ten million	koṭī	declension	i2-card	десять миллионов
 43434	koṭi	fem nom sg	koṭi	ten million		declension	i2-card	десять миллионов
-4305	vīsāya	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	vīsā	with twenty<br>for twenty<br>from twenty<br>of twenty<br>in twenty		declension	ā card	с двадцатью<br>для двадцати<br>из двадцати<br>двадцати<br>в двадцати
-43432	vīsā	fem nom sg	vīsā	twenty	vīsaṃ	declension	ā card	двадцать
-43435	vīsaṃ	fem nom sg<br>fem acc sg	vīsā	twenty		declension	ā card	двадцать
-4300	vīsatiṃ	fem acc sg	vīsati	twenty		declension	ā card	двадцать
-4304	vīsatiyā	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	vīsati	with twenty<br>for twenty<br>from twenty<br>of twenty<br>in twenty		declension	ā card	с двадцатью<br>для двадцати<br>из двадцати<br>двадцати<br>в двадцати
-4308	vīsatiyaṃ	fem loc sg	vīsati	in twenty	vīsatiyā	declension	ā card	в двадцати
-43433	vīsati	fem nom sg	vīsati	twenty		declension	ā card	двадцать
+4305	vīsāya	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	vīsā	with twenty<br>for twenty<br>from twenty<br>of twenty<br>in twenty		declension	ā-card	с двадцатью<br>для двадцати<br>из двадцати<br>двадцати<br>в двадцати
+43432	vīsā	fem nom sg	vīsā	twenty	vīsaṃ	declension	ā-card	двадцать
+43435	vīsaṃ	fem nom sg<br>fem acc sg	vīsā	twenty	vīsā	declension	ā-card	двадцать
+4300	vīsatiṃ	fem acc sg	vīsati	twenty		declension	i-card	двадцать
+4304	vīsatiyā	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	vīsati	with twenty<br>for twenty<br>from twenty<br>of twenty<br>in twenty		declension	i-card	с двадцатью<br>для двадцати<br>из двадцати<br>двадцати<br>в двадцати
+4308	vīsatiyaṃ	fem loc sg	vīsati	in twenty	vīsatiyā	declension	i-card	в двадцати
+43433	vīsati	fem nom sg	vīsati	twenty		declension	i-card	двадцать
+43901	vīsāyaṃ	fem loc sg	vīsā	in twenty	vīsāya	declension	ā-card	в двадцати

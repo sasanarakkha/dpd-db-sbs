@@ -3,8 +3,7 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 24024	jāneyyāma	opt 1st pl	jānāti	we could know		conjugation	eyya-opt	мы могли бы знать
 2402	passeyyāma	opt 1st pl	passati	we could see		conjugation	eyya-opt	мы могли видеть
 2403	gaccheyyāmi	opt 1st sg	gacchati	I could go		conjugation	eyya-opt	Я мог бы пойти
-2404	kareyyāmi	opt 1st sg	"karoti
-"	I could do		conjugation	eyya-opt	Я мог бы сделать
+2404	kareyyāmi	opt 1st sg	karoti	I could do		conjugation	eyya-opt	Я мог бы сделать
 2405	tiṭṭheyyāmi	opt 1st sg	tiṭṭhati	I could stand		conjugation	eyya-opt	Я мог стоять
 2406	dhāreyyātha	opt 2nd pl	dhāreti	you all could hold up		conjugation	eyya-opt	вы все могли бы поднять
 2407	jāneyyātha	opt 2nd pl	jānāti	you all could know		conjugation	eyya-opt	вы все могли знать
@@ -16,9 +15,9 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 24243	bhuñje	opt 3rd & 2nd & 1st sg	bhuñjati	he & you & I could eat		conjugation	eyya-opt	он, ты и я могли бы поесть
 24244	icche	opt 3rd & 2nd & 1st sg	icchati	he & you & I could wish		conjugation	eyya-opt	Он, ты и я могли бы пожелать
 24245	jappe	opt 3rd & 2nd & 1st sg	jappati	he & you & I could desire		conjugation	eyya-opt	он, ты и я могли бы желать
-24246	gaccheyyuṃ	"opt 3rd pl	"	gacchati	they could go		conjugation	eyya-opt	они могли бы пойти
-24247	vadeyyuṃ	"opt 3rd pl	"	vadati	they could say		conjugation	eyya-opt	они могли бы сказать
-24248	vihareyyuṃ	"opt 3rd pl	"	viharati	they could dwell		conjugation	eyya-opt	они могли бы жить
+24246	gaccheyyuṃ	opt 3rd pl	gacchati	they could go		conjugation	eyya-opt	они могли бы пойти
+24247	vadeyyuṃ	opt 3rd pl	vadati	they could say		conjugation	eyya-opt	они могли бы сказать
+24248	vihareyyuṃ	opt 3rd pl	viharati	they could dwell		conjugation	eyya-opt	они могли бы жить
 24249	āgaccheyya	opt 3rd sg	āgacchati	he could come		conjugation	eyya-opt	он мог бы прийти
 2420	vadeyya	opt 3rd sg	vadati	he could say		conjugation	eyya-opt	он мог бы сказать
 24224	vihareyya	opt 3rd sg	viharati	he could dwell		conjugation	eyya-opt	он мог бы жить

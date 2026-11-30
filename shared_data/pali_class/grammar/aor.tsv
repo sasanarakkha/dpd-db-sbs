@@ -6,7 +6,7 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 604	abhinandiṃsu	aor 3rd pl	abhinandi	they delighted (in)	abhinanduṃ	conjugation	i-aor	они были в восторге (от)
 605	abhinanduṃ	aor 3rd pl	abhinandi	they delighted (in)	abhinandiṃsu	conjugation	i-aor	они были в восторге (от)
 6006	adaṃsu	aor 3rd pl	adāsi	they gave		conjugation	āsi-aor	они дали
-607	agamamhā	aor 1st pl	agamāsi	we went		conjugation	āsi-aor	мы пошли
+607	agamamhā	aor 1st pl	agamāsi	we went	agamamha	conjugation	āsi-aor	мы пошли
 608	agamaṃsu	aor 3rd pl	agamāsi	they went		conjugation	āsi-aor	они ушли
 609	agamāsi	aor 3rd sg<br>aor 2nd sg	agamāsi	he went<br>you went		conjugation	āsi-aor	он ушел<br>ты ушел
 660	aggahesuṃ	aor 3rd pl	aggahesi	they seized		conjugation	esi-aor	они захватили
@@ -16,7 +16,7 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 664	codesuṃ	aor 3rd pl	codesi	they reproved		conjugation	esi-aor	они упрекнули
 665	nisīdimha	aor 1st pl	nisīdi	we sat	nisīdimhā	conjugation	i-aor	мы сидели
 6066	nisīdiṃ	aor 1st sg	nisīdi	I sat		conjugation	i-aor	Я сидел
-667	nisīdiṃsu	aor 3rd pl	nisīdi	they sat	nisīdisuṃ	conjugation	i-aor	они сидели
+667	nisīdiṃsu	aor 3rd pl	nisīdi	they sat		conjugation	i-aor	они сидели
 668	nisīdi	aor 3rd sg<br>aor 2nd sg	nisīdi	he sat<br>you sat		conjugation	i-aor	он сел<br>ты сел
 669	paccassosuṃ	aor 3rd pl	paccassosi	they agreed		conjugation	i-aor	они согласились
 620	paccassosi	aor 3rd sg<br>aor 2nd sg	paccassosi	he agreed<br>you agreed		conjugation	i-aor	он согласился<br>ты согласился
@@ -34,8 +34,11 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 632	udapādiṃ	aor 1st sg	udapādi	I was re-born		conjugation	i-aor	Я переродился
 633	udapādi	aor 3rd sg<br>aor 2nd sg	udapādi	he was re-born<br>you were re-born		conjugation	i-aor	Он возродился<br>Ты возродился
 634	viharimhā	aor 1st pl	vihari	we lived	viharimha	conjugation	i-aor	мы жили
-635	viharittha	aor 2nd pl	vihari	you all lived		conjugation	āsi-aor	вы все жили
+635	viharittha	aor 2nd pl	vihari	you all lived		conjugation	i-aor	вы все жили
 6036	vihariṃsu	aor 3rd pl	vihari	they lived	vihāsuṃ	conjugation	i-aor	они жили
-637	vihāsiṃ	aor 1st sg	vihāsi	I lived		conjugation	i-aor	Я жил
-638	vihāsuṃ	aor 3rd pl	vihāsi	they lived	vihariṃsu	conjugation	i-aor	они жили
-639	vimuccittha	aor 2nd pl	vimucci	you all were liberated		conjugation	āsi-aor	Вы все были освобождены
+637	vihāsiṃ	aor 1st sg	vihāsi	I lived		conjugation	āsi-aor	Я жил
+638	vihāsuṃ	aor 3rd pl	vihāsi	they lived	vihariṃsu	conjugation	āsi-aor	они жили
+639	vimuccittha	aor 2nd pl	vimucci	you all were liberated		conjugation	i-aor	Вы все были освобождены
+6901	desittha	aor 2nd pl	desesi	you all taught		conjugation	esi-aor	вы все учили
+6902	desimha	aor 1st pl	desesi	we taught	desimhā	conjugation	esi-aor	мы учили
+6903	aṭṭhattha	aor 2nd pl	aṭṭhāsi	you all stood		conjugation	āsi-aor	вы все стояли

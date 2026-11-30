@@ -13,9 +13,9 @@ id	example	sandhi	details	result	meeting	pattern
 7811	saṃ + √sṛ + *a	saṃsāra	ṛ > ar > ār	ār	ṛ	guṇa_vuddhi
 7821	√kṛ + o + ti	karoti	ṛ > ar	ar	ṛ	guṇa_vuddhi
 7831	nī + √vid + ṃa + ti	nibbindati	√vid + ṃa > viṃda > vinda > binda	binda	vid ṃa	metathesis
-7841	√bhuj + ṃa + ti	bhuñjati	√bhuj + ṃa > bhuṃja > bhuñja	bhuñja	bhuj ṃa	metathesis
+7841	√bhuj + ṃa + ti	bhuñjati	√bhuj + ṃa > bhujṃa > bhuṃja > bhuñja	bhuñja	bhuj ṃa	metathesis
 7851	√his + ṃa + ti	hiṃsati	√his + ṃa > hisṃa > hiṃsa	hiṃsa	his ṃa	metathesis
-7861	√yuj + ṃa + ti	yuñjati	√yuj + ṃa > yuṃja > yuñja	yuñja	yuj ṃa	metathesis
+7861	√yuj + ṃa + ti	yuñjati	√yuj + ṃa > yujṃa > yuṃja > yuñja	yuñja	yuj ṃa	metathesis
 7871	√muc + ya + ti	muccati	c + y > cc	cc	cy	basic_assimilation
 7881	vi + √raj + ya + ti	virajjati	j + y > jj	jj	jy	basic_assimilation
 7891	√saj + ya + ti	sajjati	j + y > jj	jj	jy	basic_assimilation
@@ -36,3 +36,4 @@ id	example	sandhi	details	result	meeting	pattern
 8041	√div + ya + ti	dibbati	v + y > vv > bb	bb	vy	basic_assimilation
 8051	√dus + ya + ti	dussati	s + y > ss	ss	sy	basic_assimilation
 8061	√kilis + ya + ti	kilissati	s + y > ss	ss	sy	basic_assimilation
+8071	√nī + a + ti	nayati	ī > ay	ay	ī	guṇa_vuddhi

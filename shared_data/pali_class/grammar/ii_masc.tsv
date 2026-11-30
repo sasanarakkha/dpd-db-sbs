@@ -1,5 +1,5 @@
 id	pali	gramma	of	eng	related	decl-con	pattern	native
-800	hatthimhā	abl sg	hatthī	from elephant	hatthinā<br>hatthismā	declension	ī-masc	от слона
+800	hatthimhā	abl sg	hatthī	from elephant	hatthinā	declension	ī-masc	от слона
 802	hatthiṃ	acc sg	hatthī	elephant	hatthinaṃ	declension	ī-masc	слон
 803	medhāviṃ	acc sg	medhāvī	wise man	medhāvinaṃ	declension	ī-masc	мудрец
 804	tapassiṃ	acc sg	tapassī	ascetic	tapassinaṃ	declension	ī-masc	аскет
@@ -24,3 +24,5 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 823	gihī	nom sg & pl<br>acc pl<br>voc sg & pl	gihī	householder<br>householders<br>o householder(s)!		declension	ī-masc	домовладелец<br>домовладельцы<br>о домовладелец(ы)!
 824	jhāyī	nom sg & pl<br>acc pl<br>voc sg & pl	jhāyī	meditator<br>meditators<br>o meditator(s)!		declension	ī-masc	медитирующий<br>медитирующие<br>о медитирующий(ие)!
 825	medhāvī	nom sg & pl<br>acc pl<br>voc sg & pl	medhāvī	wise man<br>wise men<br>o wise man(s)!		declension	ī-masc	мудрец<br>мудрецы<br>о мудрец(ы)!
+8901	hatthīnaṃ	dat pl<br>gen pl	hatthī	for elephants<br>of elephants		declension	ī-masc	для слонов<br>слонов
+8902	gihi	voc sg	gihī	o householder!	gihī	declension	ī-masc	о домовладелец!

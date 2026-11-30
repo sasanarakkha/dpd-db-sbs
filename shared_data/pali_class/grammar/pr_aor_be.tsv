@@ -28,3 +28,7 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 526	honti	pr 3rd pl	hoti	they are		conjugation	hoti-pr	они есть
 527	hotu	imp 3rd sg	hoti	may it be!		conjugation	hoti-pr	Да будет так!
 528	hoti	pr 3rd sg	hoti	he is		conjugation	hoti-pr	он есть
+5991	santu	imp 3rd pl	atthi	they must be		conjugation	atthi-pr	они должны быть
+5992	āhi	imp 2nd sg	atthi	you must be		conjugation	atthi-pr	ты должен быть
+5993	āsittha	aor 2nd pl	āsi	you all were		conjugation	āsi-aor-irreg	вы все были
+5994	āsimha	aor 1st pl	āsi	we were	āsimhā	conjugation	āsi-aor-irreg	мы были

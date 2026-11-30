@@ -39,7 +39,7 @@ saya + aṃ"	by one’s own; oneself; one’s own		grammar	ind	по своему
 2136	ciraṃ	ind, adv<br>acc sg	cira	for a long time		grammar	ind	надолго
 2137	dūrato	ind, adv<br>abl sg	dūra	from far away; from afar		grammar	ind	издалека; издалека
 2138	majjhe	ind, adv<br>loc sg	majjha	in the present; lit. in the middle		grammar	ind	в настоящем времени; букв. посередине
-2139	divasaṃ	ind, adv<br>masc acc sg	divasa	by day; during the day; for a day		grammar	ind	днем; в течение дня; на один день
+2139	divasaṃ	ind, adv<br>acc sg	divasa	by day; during the day; for a day		grammar	ind	днем; в течение дня; на один день
 2140	yebhuyyena	ind, adv<br>instr sg	yebhuyya	mostly; almost all; more or less; generally; largely; by and large; for the most part		grammar	ind	в основном; почти все; более или менее; в целом; в значительной степени; в целом; по большей части
 21421	adho	ind, adv	adhaḥ	downwards (from)		grammar	ind	вниз (от)
 2142	bahudhā	ind, adv	bahu + dhā	in many ways; in many forms		grammar	ind	многими способами; во многих формах
@@ -64,3 +64,8 @@ saya + aṃ"	by one’s own; oneself; one’s own		grammar	ind	по своему
 21621	saṇikaṃ	ind, adv	saṇiṃ + ka + aṃ	slowly; gradually		grammar	ind	медленно; постепенно
 2162	catukkhattuṃ	ind, adv	catu + kkhattuṃ	four times		grammar	ind	четыре раза
 2163	dvattikkhattuṃ	ind, adv	dvatti + kkhattuṃ	twice or thrice; two or three times		grammar	ind	два или три раза; два или три раза
+21901	svātanāya	ind, adv<br>dat sg	svātana	for tomorrow's (meal)		grammar	ind	на завтрашний (приём пищи)
+21902	ajjatanāya	ind, adv<br>dat sg	ajjatana	for today; today		grammar	ind	на сегодня; сегодня
+21903	hi	ind, adv		indeed, certainly		grammar	ind	действительно, конечно
+21904	tu	ind, adv		however; but; rather		grammar	ind	однако; но; скорее
+21905	atha	ind, adv		now, then, and then		grammar	ind	теперь, затем, и тогда

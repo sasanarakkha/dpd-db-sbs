@@ -1,26 +1,34 @@
 id	pali	gramma	of	eng	related	decl-con	pattern	native
 39393	gāminiyā	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	gāmī	with (one) who goes<br>for (one) who goes<br>from (one) who goes<br>of (one) who goes<br>in (one) who goes		declension	ī-adj	с (той), которая идет<br>для (той), которая идет<br>от (той), которая идет<br>(той), которая идет<br>в (той), которая идет
-3906	ātāpiniyo	fem nom pl<br>fem acc pl<br>fem voc pl	ātāpī	ardent (things)<br>o ardent (things)!		declension	ī-adj	страстные (вещи)<br>о страстные (вещи)!
+3906	ātāpiniyo	fem nom pl<br>fem acc pl<br>fem voc pl	ātāpī	ardent (people)<br>o ardent (people)!		declension	ī-adj	пылкие (люди)<br>о пылкие (люди)!
 39397	nikāmalābhiniyo	fem nom pl<br>fem acc pl<br>fem voc pl	nikāmalābhī	(those) who easily get<br>o (those) who easily get!		declension	ī-adj	(те), кто легко получают<br>о (те), кто легко получают!
-3905	ātāpinī	fem nom sg<br>fem nom pl<br>fem acc pl<br>fem voc sg	ātāpī	ardent (thing)<br>ardent (things)<br>o ardent (thing)!		declension	ī-adj	страстная (вещь)<br>страстные (вещи)<br>о страстная (вещь)!
+3905	ātāpinī	fem nom sg<br>fem nom pl<br>fem acc pl<br>fem voc sg	ātāpī	ardent (person)<br>ardent (people)<br>o ardent (person)!		declension	ī-adj	пылкая (монахиня)<br>пылкие (люди)<br>о пылкая (монахиня)!
 39399	sārādāyinī	fem nom sg<br>fem nom pl<br>fem acc pl<br>fem voc sg	sārādāyī	(one) who understands the essence<br>(those) who understand the essence<br>o (one) who understands the essence!		declension	ī-adj	(тот), кто понимает сущность<br>(те), кто понимает сущность<br>о (тот), кто понимает сущность!
-39039	ātāpī	masc & fem nom sg<br>masc & nt nom pl<br>masc & nt acc pl<br>masc voc sg<br>nt voc pl	ātāpī	ardent (thing)<br>ardent (things)<br>o ardent (thing(s))!		declension	ī-adj	страстная (вещь)<br>страстные (вещи)<br>о страстный (вещь(и))!
-3909	evaṃdiṭṭhī	masc & fem nom sg<br>masc & nt nom pl<br>masc & nt acc pl<br>masc voc sg<br>nt voc pl	evaṃdiṭṭhī	(one) of such view<br>(those) of such view<br>o (one) of such view!<br>o (those) of such view!		declension	ī-adj	(один) с таким мнением<br>(те) с таким мнением<br>о (один) с таким мнением!<br>о (те) с таким мнением!
-39395	nikāmalābhī	masc & fem nom sg<br>masc & nt nom pl<br>masc & nt acc pl<br>masc voc sg<br>nt voc pl	nikāmalābhī	(one) who easily gets<br>(those) who easily get<br>o (one) who easily gets!<br>o (those) who easily get!		declension	ī-adj	(тот), кто легко получает<br>(те), кто легко получают<br>о (тот), кто легко получает!<br>о (те), кто легко получают!
+39039	ātāpī	masc & fem nom sg<br>masc & nt nom pl<br>masc & nt acc pl<br>masc & fem voc sg	ātāpī	ardent (person)<br>ardent (people)<br>o ardent (person)!		declension	ī-adj	пылкая (монахиня)<br>пылкие (люди)<br>о пылкая (монахиня)!
+3909	evaṃdiṭṭhī	masc & fem nom sg<br>masc & nt nom pl<br>masc & nt acc pl<br>masc & fem voc sg	evaṃdiṭṭhī	(one) of such view<br>(those) of such view<br>o (one) of such view!		declension	ī-adj	(один) с таким мнением<br>(те) с таким мнением<br>о (один) с таким мнением!
+39395	nikāmalābhī	masc & fem nom sg<br>masc & nt nom pl<br>masc & nt acc pl<br>masc & fem voc sg	nikāmalābhī	(one) who easily gets<br>(those) who easily get<br>o (one) who easily gets!		declension	ī-adj	(тот), кто легко получает<br>(те), кто легко получают<br>о (тот), кто легко получает!
 3920	tādimhā	masc & nt abl sg	tādī	from (one) of such character	tādismā<br>tādinā	declension	ī-adj	от (одного) такого характера
-3904	ātāpīnaṃ	masc & nt dat pl<br>masc & nt gen pl	ātāpī	for ardent (things)<br>of ardent (things)		declension	ī-adj	для пылких (предметов)<br>пылких (предметов)
-3903	ātāpinā	masc & nt instr sg<br>masc & nt abl sg	ātāpī	with ardent (thing)<br>from ardent (thing)		declension	ī-adj	с пылким (предметом)<br>от пылкого (предмета)
+3904	ātāpīnaṃ	masc & nt dat pl<br>masc & nt gen pl	ātāpī	for ardent (people)<br>of ardent (people)		declension	ī-adj	для пылких (людей)<br>пылких (людей)
+3903	ātāpinā	masc & nt instr sg<br>masc & nt abl sg	ātāpī	with ardent (person)<br>from ardent (person)		declension	ī-adj	с пылким (человеком)<br>от пылкого (человека)
 39239	tādinā	masc & nt instr sg<br>masc & nt abl sg	tādī	with (one) of such character<br>from (one) of such character		declension	ī-adj	с (одним) такого характера<br>из (одного) такого характера
 39392	evaṃdiṭṭhīsu	masc & nt loc pl	evaṃdiṭṭhī	among (those) of such view		declension	ī-adj	среди тех, кто придерживается такой точки зрения
 3923	tādisu	masc & nt loc pl	tādī	among (those) of such character		declension	ī-adj	среди тех, кто обладает таким характером
-39394	jegucchismiṃ	masc & nt loc sg	jegucchī	in (one) who is disgusted	jegucchimhi	declension	ī-adj	в (том), кто испытывает отвращение
+39394	jegucchismiṃ	masc & nt loc sg	jegucchī	in (one) who is disgusted	jegucchimhi<br>jegucchini	declension	ī-adj	в (том), кто испытывает отвращение
 3922	tādinaṃ	masc acc sg<br>masc & nt dat pl<br>masc & nt gen pl	tādī	(one) of such character<br>for (those) of such character<br>of (those) of such character		declension	ī-adj	(один) такого характера<br>для (тех) такого характера<br>(тех) такого характера
-3907	ātāpino	masc nom pl<br>masc acc pl<br>masc & nt dat sg<br>masc & nt gen sg<br>masc voc pl	ātāpī	ardent (things)<br>for ardent (thing)<br>of ardent (thing)<br>o ardent (things)!		declension	ī-adj	страстные (предметы)<br>для страстного (предмета)<br>страстного (предмета)<br>о страстные (предметы)!
+3907	ātāpino	masc nom pl<br>masc acc pl<br>masc & nt dat sg<br>masc & nt gen sg<br>masc voc pl	ātāpī	ardent (people)<br>for ardent (person)<br>of ardent (person)<br>o ardent (people)!		declension	ī-adj	пылкие (люди)<br>для пылкого (человека)<br>пылкого (человека)<br>о пылкие (люди)!
 393939	evaṃdiṭṭhino	masc nom pl<br>masc acc pl<br>masc & nt dat sg<br>masc & nt gen sg<br>masc voc pl	evaṃdiṭṭhī	(those) of such view<br>for (one) of such view<br>of (one) of such view<br>o (those) of such view!		declension	ī-adj	(те, кто) придерживается такой точки зрения<br>для (одного) придерживающегося такой точки зрения<br>(одного) придерживающегося такой точки зрения<br>о (те, кто) придерживается такой точки зрения!
 39398	nikāmalābhino	masc nom pl<br>masc acc pl<br>masc & nt dat sg<br>masc & nt gen sg<br>masc voc pl	nikāmalābhī	(those) who easily get<br>for (one) who easily gets<br>of (one) who easily gets<br>o (those) who easily get!		declension	ī-adj	(те), кто легко получает<br>для (одного), кто легко получает<br>(одного), кто легко получает<br>о (те), кто легко получают!
-3924	yasassini	nt nom pl<br>nt acc pl<br>masc loc sg<br>nt voc pl	yasassī	famous (ones)<br>in famous (one)<br>o famous (ones)!		declension	ī-adj	знаменитые (те)<br>в знаменитом (одном)<br>о знаменитые (те)!
-3902	ātāpiṃ	nt nom sg<br>masc & nt acc sg<br>nt voc sg	ātāpī	ardent (thing)<br>o ardent (thing)!		declension	ī-adj	страстный (предмет)<br>о страстный (предмет)!
-39390	evaṃdiṭṭhiṃ	nt nom sg<br>masc & nt acc sg<br>nt voc sg	evaṃdiṭṭhī	(one) of such view<br>o (one) of such view!		declension	ī-adj	(один) с таким взглядом<br>о (один) с таким взглядом!
-39396	nikāmalābhiṃ	nt nom sg<br>masc & nt acc sg<br>nt voc sg	nikāmalābhī	(one) who easily gets<br>o (one) who easily gets!		declension	ī-adj	(тот), кто легко получает<br>о (тот), кто легко получает!
-3900	ātāpi	nt nom sg<br>nt acc sg<br>nt voc sg	ātāpī	ardent (thing)<br>o ardent (thing)!	ātāpiṃ	declension	ī-adj	страстный (предмет)<br>о страстный (предмет)!
-3908	evaṃdiṭṭhi	nt nom sg<br>nt acc sg<br>nt voc sg	evaṃdiṭṭhī	(one) of such view<br>o (one) of such view!	evaṃdiṭṭhiṃ	declension	ī-adj	(один) с таким взглядом<br>о (один) с таким взглядом!
+3924	yasassini	masc & nt loc sg	yasassī	in famous (one)	yasassimhi<br>yasassismiṃ	declension	ī-adj	в знаменитом (одном)
+3902	ātāpiṃ	nt nom sg<br>masc & nt acc sg	ātāpī	ardent (person)		declension	ī-adj	пылкий (человек)
+39390	evaṃdiṭṭhiṃ	nt nom sg<br>masc & nt acc sg	evaṃdiṭṭhī	(one) of such view		declension	ī-adj	(один) с таким взглядом
+39396	nikāmalābhiṃ	nt nom sg<br>masc & nt acc sg	nikāmalābhī	(one) who easily gets		declension	ī-adj	(тот), кто легко получает
+3900	ātāpi	nt nom sg<br>nt acc sg<br>masc & nt voc sg	ātāpī	ardent (person)<br>o ardent (person)!	ātāpiṃ	declension	ī-adj	пылкий (человек)<br>о пылкий (человек)!
+3908	evaṃdiṭṭhi	nt nom sg<br>nt acc sg<br>masc & nt voc sg	evaṃdiṭṭhī	(one) of such view<br>o (one) of such view!	evaṃdiṭṭhiṃ	declension	ī-adj	(один) с таким взглядом<br>о (один) с таким взглядом!
+39901	ātāpīhi	masc & nt instr pl<br>masc & nt abl pl	ātāpī	with ardent (people)<br>from ardent (people)		declension	ī-adj	со пылкими (человеком)<br>от пылких (людей)
+39902	ātāpinīhi	fem instr pl<br>fem abl pl	ātāpī	with ardent (people)<br>from ardent (people)		declension	ī-adj	со пылкими (монахинями)<br>от пылких (монахинь)
+39903	ātāpissa	masc & nt dat sg<br>masc & nt gen sg	ātāpī	for ardent (person)<br>of ardent (person)	ātāpino	declension	ī-adj	для пылкого (человека)<br>пылкого (человека)
+39904	ātāpiniṃ	fem acc sg	ātāpī	ardent (person)		declension	ī-adj	пылкую (монахиню)
+39905	ātāpinīnaṃ	fem dat pl<br>fem gen pl	ātāpī	for ardent (people)<br>of ardent (people)		declension	ī-adj	для пылких (монахинь)<br>пылких (монахинь)
+39906	ātāpiniyaṃ	fem loc sg	ātāpī	in ardent (person)	ātāpiniyā	declension	ī-adj	в пылкой (люди)
+39907	ātāpinīsu	fem loc pl	ātāpī	among ardent (people)		declension	ī-adj	среди пылких (монахинь)
+39908	ātāpīni	nt nom pl<br>nt acc pl<br>nt voc pl	ātāpī	ardent (people)<br>o ardent (people)!	ātāpī	declension	ī-adj	пылкие (люди)<br>о пылкие (люди)!

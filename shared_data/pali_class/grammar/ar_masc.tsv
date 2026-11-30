@@ -1,5 +1,5 @@
 id	pali	gramma	of	eng	related	decl-con	pattern	native
-1200	āgantunā	instr sg	āgantar	with guest	āgantarā	declension	ar-masc	с гостем
+1200	āgantunā	instr sg	āgantar	with guest	āgantārā	declension	ar-masc	с гостем
 12012	aññātāro	nom pl<br>acc pl<br>voc pl	aññātar	those who understand<br>o those who understand!		declension	ar-masc	те, кто понимает<br>о те, кто понимает!
 1202	anuppadātā	nom sg<br>voc sg	anuppadātar	provider<br>o provider!		declension	ar-masc	провайдер<br>о провайдер!
 1203	bhattāraṃ	acc sg	bhattar	employer		declension	ar-masc	работодатель
@@ -21,3 +21,6 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 12129	satthārānaṃ	dat pl<br>gen pl	satthar	for teachers<br>of teachers	satthānaṃ	declension	ar-masc	для учителей<br>учителей
 1220	satthari	loc sg	satthar	in teacher		declension	ar-masc	в учителе
 12212	vattāro	nom pl<br>acc pl<br>voc pl	vattar	speakers<br>o speakers!		declension	ar-masc	ораторы<br>о ораторы!
+12901	satthārehi	instr pl<br>abl pl	satthar	with teachers<br>from teachers		declension	ar-masc	с учителями<br>от учителей
+12902	satthāresu	loc pl	satthar	amongst teachers		declension	ar-masc	среди учителей
+12903	sattha	voc sg	satthar	o teacher!	satthā	declension	ar-masc	о учитель!

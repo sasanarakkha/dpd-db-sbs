@@ -4,7 +4,7 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 1702	tatra	ind, adv of place	ta + tra	there; in that place	tattha<br>tahiṃ	grammar	ind	там; в том месте
 1703	ettha	ind, adv of place	ima + ttha	here; in this place; in this case; in this regard	ida<br>idha<br>ittha	grammar	ind	здесь; в этом месте; в этом случае; в этом отношении
 1704	tato	ind, adv of place<br>abl sg	ta	from there; from that; from then		grammar	ind	оттуда; оттуда; с тех пор
-1705	yattha	ind, adv of place	ya + ttha	wherever; where; when; in which	yahiṃ	grammar	ind	где бы то ни было; где; когда; в котором
+1705	yattha	ind, adv of place	ya + ttha	wherever; where; when; in which	yatra<br>yahiṃ	grammar	ind	где бы то ни было; где; когда; в котором
 1706	yato	ind, adv of place<br>abl sg	ya	from where; from which; wherever		grammar	ind	откуда; откуда; откуда бы то ни было
 1707	iha	ind, adv of place	ima + ha	here; in this regard; in this case	idha<br>ettha<br>ittha	grammar	ind	здесь; в этом отношении; в этом случае
 1708	kuto	ind, adv of place<br>abl sg	ka	from where?; where?		grammar	ind	Откуда?; откуда?
@@ -18,4 +18,5 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 17176	tahiṃ	ind, adv of place	ta + hiṃ	there; in that place	tatra<br>tattha	grammar	ind	там; в том месте
 17177	yahiṃ	ind, adv of place	ya + hiṃ	where; wherever	yattha	grammar	ind	где; везде
 17178	parito	ind, adv of place<br>abl sg	pari	all around; everywhere; lit. from all around		grammar	ind	вокруг; повсюду; букв. со всех сторон
-17179	aññattha	ind, adv of place	aññā + ttha	elsewhere; in other places; somewhere else		grammar	ind	в другом месте; в других местах; где-то ещё
+17179	aññattha	ind, adv of place	añña + ttha	elsewhere; in other places; somewhere else		grammar	ind	в другом месте; в других местах; где-то ещё
+17901	ekattha	ind, adv of place	eka + ttha	in one place		grammar	ind	в одном месте

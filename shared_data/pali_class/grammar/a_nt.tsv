@@ -1,6 +1,6 @@
 id	pali	gramma	of	eng	related	decl-con	pattern	native
 2900	āsanaṃ	nom sg<br>acc sg	āsana	chair		declension	a-nt	стул
-29029	āsanā	nom pl<br>abl sg<br>voc sg	āsana	chairs<br>from chair<br>o chair!		declension	a-nt	стулья<br>из стула<br>о стул!
+29029	āsanā	nom pl<br>abl sg<br>voc sg & pl	āsana	chairs<br>from chair<br>o chair(s)!		declension	a-nt	стулья<br>из стула<br>о стул(ья)!
 2902	āsanāni	nom pl<br>acc pl<br>voc pl	āsana	chairs<br>o chairs!		declension	a-nt	стулья<br>о стулья!
 2903	āsane	acc pl<br>loc sg	āsana	chairs<br>in chair		declension	a-nt	стулья<br>в стуле
 2904	āsanena	instr sg	āsana	with chair		declension	a-nt	со стулом
@@ -13,12 +13,12 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 292929	cittamhi	loc sg	citta	in mind	citte<br>cittasmiṃ	declension	a-nt	в уме
 29292	cittasmiṃ	loc sg	citta	in mind	cittamhi<br>citte	declension	a-nt	в уме
 29293	cīvarānaṃ	dat pl<br>gen pl	cīvara	for robes<br>of robes		declension	a-nt	для одеяний<br>одеяний
-29294	maraṇā	nom pl<br>abl sg<br>voc sg	maraṇa	deaths<br>from death<br>o death!		declension	a-nt	смерти<br>от смерти<br>о смерть!
+29294	maraṇā	nom pl<br>abl sg<br>voc sg & pl	maraṇa	deaths<br>from death<br>o death(s)!		declension	a-nt	смерти<br>от смерти<br>о смерть(и)!
 29295	maraṇena	instr sg	maraṇa	with death		declension	a-nt	со смертью
 29296	maraṇāya	dat sg	maraṇa	for death	maraṇassa	declension	a-nt	для смерти
 29297	maraṇassa	dat sg<br>gen sg	maraṇa	for death<br>of death		declension	a-nt	для смерти<br>смерти
 29298	pahānāya	dat sg	pahāna	for abandoning	pahānassa	declension	a-nt	для отказа
-29299	rūpā	nom pl<br>abl sg<br>voc sg	rūpa	forms<br>from form<br>o form!		declension	a-nt	формы<br>из формы<br>о форма!
+29299	rūpā	nom pl<br>abl sg<br>voc sg & pl	rūpa	forms<br>from form<br>o form(s)!		declension	a-nt	формы<br>из формы<br>о форма(ы)!
 2920	rūpāni	nom pl<br>acc pl<br>voc pl	rūpa	forms<br>o forms!		declension	a-nt	формы<br>о формы!
 29229	rūpehi	instr pl<br>abl pl	rūpa	with forms<br>from forms		declension	a-nt	с формами<br>из форм
 2922	rūpassa	dat sg<br>gen sg	rūpa	for form<br>of form		declension	a-nt	для формы<br>формы
@@ -37,3 +37,4 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 2935	viññāṇamhā	abl sg	viññāṇa	from consciousness	viññāṇasmā<br>viññāṇā	declension	a-nt	из сознания
 2936	viññāṇasmā	abl sg	viññāṇa	from consciousness	viññāṇamhā<br>viññāṇā	declension	a-nt	из сознания
 2937	viññāṇasmiṃ	loc sg	viññāṇa	in consciousness	viññāṇe<br>viññāṇamhi	declension	a-nt	в сознании
+29901	āsana	voc sg	āsana	o chair!	āsanā	declension	a-nt	о стул!
