@@ -5,18 +5,19 @@
         "example": "yo hi koci, mārisa, amanusso ... nāgo vā nāgī vā nāgapotako vā nāgapotikā vā nāgamah'āmatto vā nāgapārisajjo vā nāgapacāro vā paduṭṭhacitto bhikkhuṃ vā bhikkhuniṃ vā upāsakaṃ vā upāsikaṃ vā gacchantaṃ vā anugaccheyya, ṭhitaṃ vā upatiṭṭheyya, nisinnaṃ vā upanisīdeyya, nipannaṃ vā upanipajjeyya."
     },
     "last": {
-        "translation": "A friend points out the path to heaven.",
-        "extra": " ",
-        "anki": "5",
-        "source": "DN31.13 (simpl)",
-        "sutta": "siṅgālasuttaṃ",
-        "example": "mitto saggassa maggaṃ ācikkhati"
+        "translation": "What one could do with the well, if always there could be water?, Having cut off the craving from the source, why would he go about searching?",
+        "extra": "extra",
+        "anki": "7",
+        "source": "UD69",
+        "sutta": "udapānasuttaṃ",
+        "example": "kiṃ kareyya udapānena, āpā ce sabbadā siyuṃ, taṇhāya mūlato chetvā, kissa pariyesanaṃ care?"
     },
     "stash": {
-        "translation": "A friend points out the path to heaven.",
-        "anki": "5",
-        "source": "DN31.13 (simpl)",
-        "sutta": "siṅgālasuttaṃ",
-        "example": "mitto saggassa maggaṃ ācikkhati"
+        "translation": "What one could do with the well, if always there could be water?, Having cut off the craving from the source, why would he go about searching?",
+        "extra": "extra",
+        "anki": "7",
+        "source": "UD69",
+        "sutta": "udapānasuttaṃ",
+        "example": "kiṃ kareyya udapānena, āpā ce sabbadā siyuṃ, taṇhāya mūlato chetvā, kissa pariyesanaṃ care?"
     }
 }
