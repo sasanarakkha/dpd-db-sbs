@@ -38,3 +38,5 @@
 - 2026-11-16 [WORKFLOW] Documenting "re-run the same command" after a partial stop exposed that a session-scoped id file was silently reset per run; any resume instruction in docs needs a test that the state it relies on survives the re-run.
 - 2026-11-16 [BEHAVIOR] New `# noqa` crept into a test and a script despite the "never `# noqa`" rule; review caught it, so grep the diff for `noqa` before reporting lint clean.
 - 2026-11-16 [POSITIVE] Recording a "Not Verified" list (live judge path, in-memory-only apply/clear paths) in review.md let the issue comment state honestly what was and was not proven.
+- 2026-11-25 [CONFUSION] SBS consistency request ('move fields 2 to 1') meant an automatic fixer in scripts/change_in_db/ run from update_decks.sh (like dhp_examples_copy.py), not a report-only check
+- 2026-11-25 [WORKFLOW] Bash tool runs zsh, which does not word-split $VAR; pass multiple file paths literally to ruff/pyright
