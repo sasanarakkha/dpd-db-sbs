@@ -152,6 +152,14 @@ SUTTAS_PREFIX_MAP: dict[str, str] = {
 
 VOCAB_CLASS_RANGE = range(1, 30)
 
+# One Anki note type per grammar CSV: the "Grammar Pali Class" deck mixes
+# grammar, sandhi and abbreviation cards, and each CSV must create its own type.
+GRAMMAR_CSV_MODELS: dict[str, str] = {
+    "cl_sum_gramm.csv": "pali class Grammar",
+    "cl_sum_sandhi.csv": "pali class Sandhi",
+    "cl_sum_abbr.csv": "pali class abbrev",
+}
+
 DECKS: list[DeckSpec] = [
     DeckSpec(
         deck_name="Common Roots",

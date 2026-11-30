@@ -28,6 +28,7 @@ from db.models import DpdHeadword
 from scripts.export.sbs_anki_collection_verifier import verify_sbs_collection
 from scripts.export.sbs_anki_deck_config import (
     DECKS,
+    GRAMMAR_CSV_MODELS,
     SUTTAS_PREFIX_MAP,
     VOCAB_CLASS_RANGE,
     DeckSpec,
@@ -206,6 +207,8 @@ def make_data_dict(
     for data in all_data:
         note = data["note"]
         model = note.note_type()
+        if model is None:
+            continue
         fields = [f["name"] for f in model["flds"]]
         if "id" in fields:
             idx = fields.index("id")
@@ -473,14 +476,20 @@ def update_from_csv(
     deck_dict: dict[str | int, Any],
     model_dict: dict[str, Any],
     stats: UpdateStats,
+    model_name: str | None = None,
 ) -> set[str]:
-    """Update Anki notes from a CSV source. Return set of CSV key values seen."""
+    """Update Anki notes from a CSV source. Return set of CSV key values seen.
+
+    model_name overrides deck_config.model_name for newly created notes, so one
+    deck fed by several CSVs can create each CSV's own note type.
+    """
     pr.green(f"updating {deck_name} from {csv_path}")
 
     if not csv_path.exists():
         pr.no("skipped (csv missing)")
         return set()
 
+    new_note_model_name = model_name or deck_config.model_name
     top_level = deck_name.split("::")[0]
 
     notes_by_key = {}
@@ -513,14 +522,18 @@ def update_from_csv(
             else:
                 if deck_config.creates_new_notes:
                     pr.green(f"creating new note for {key_value}")
-                    if deck_config.model_name in model_dict:
-                        model_id = model_dict[deck_config.model_name]
+                    if new_note_model_name in model_dict:
+                        model_id = model_dict[new_note_model_name]
                         deck_id = deck_dict[deck_name]
                         note = col.new_note(model_id)
                         update_note_values_csv(note, row, deck_config)
                         col.add_note(note, deck_id)
                         stats.added += 1
                         stats.deck_stats[top_level]["added"] += 1
+                    else:
+                        pr.red(
+                            f"Model '{new_note_model_name}' not found for {key_value}"
+                        )
 
     return csv_keys
 
@@ -745,6 +758,9 @@ def run_pipeline(skip_collection: bool = False):
                                 deck_dict,
                                 model_dict,
                                 stats,
+                                model_name=GRAMMAR_CSV_MODELS.get(
+                                    csv_file.name, deck_config.model_name
+                                ),
                             )
                             grammar_csv_keys |= seen
                     delete_stale_csv_notes(
