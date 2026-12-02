@@ -96,7 +96,6 @@ id	example	sandhi	details	result	meeting	pattern
 4644	ratta uparata	rattūparata	a elided, u lengthened	ū	a + u	vowel-sandhi
 46520	sa √īr ī	serī	change of vowel	e	a + ī	vowel-sandhi
 46250	sā assa	sāssa	ā remained, a elided	ā	ā + a	vowel-sandhi
-46721	sa diṭṭhi	sandiṭṭhi	insertion of consonant n	n	vowel + vowel	vowel-sandhi
 46270	sā eva	sāva	ā remained, e elided	ā	ā + e	vowel-sandhi
 464690	sabbe eva	sabbeva	e elided, e remained	e	e + e	vowel-sandhi
 46329	sace api	sacepi	e remained, a elided	e	e + a	vowel-sandhi
@@ -157,7 +156,6 @@ id	example	sandhi	details	result	meeting	pattern
 4649	vi atināmeti	vītināmeti	i lengthened, a elided	ī	i + a	vowel-sandhi
 4655	vi udakaṃ	vodakaṃ	change of vowel	o	i + u	vowel-sandhi
 46039	vīriya indriya	vīriyindriya	a elided, i remained	i	a + i	vowel-sandhi
-46720	vutta atthā eva	vutt’atthāneva	insertion of consonant n	n	vowel + vowel	vowel-sandhi
 4642	yāni idha	yānīdha	i elided, i lengthened	ī	i + i	vowel-sandhi
 46239	yassa idāni	yassadāni	a remained, i elided	a	a + i	vowel-sandhi
 46249	yathā api	yathāpi	ā remained, a elided	ā	ā + a	vowel-sandhi

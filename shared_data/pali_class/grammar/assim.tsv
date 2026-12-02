@@ -16,7 +16,6 @@ id	example	sandhi	details	result	meeting	pattern
 49020	√bhuj > bubhuj sa ita	bubhukkhita		kkh	j + s	assimilation
 4927	√budh ta	buddha		ddh	dh + t	assimilation
 494949	√budh ya ti	bujjhati		jjh	dh + y	assimilation
-4936	vi anta	byanta		by	vi	assimilation
 49300	vi ā √pad na	byāpanna		nn	d + n	assimilation
 494901	√chid ya ti	chijjati		jj	d + y	assimilation
 49449	√dah ta	daḷha		ḷh	h + t	assimilation
@@ -80,7 +79,6 @@ id	example	sandhi	details	result	meeting	pattern
 419250	√ric ta	ritta		tt	c + t	assimilation
 49320	√rup ya ti	ruppati		pp	p + y	assimilation
 4904	sat ya	sacca		cc	t + y	assimilation
-49282	sat dhamma	saddhamma		ddh	t + dh	assimilation
 4900	√sak ya	sakka		kk	k + y	assimilation
 494952	saṃ √kilis ta	saṃkiliṭṭha		ṭṭh	s + t	assimilation
 49371	√sam ya ti	sammati		mm	m + y	assimilation
@@ -116,7 +114,7 @@ j + t"	assimilation
 4905	vi √cit > cikit sa ti	vicikicchati		cch	t + s	assimilation
 49250	vi √cit ta	vicitta		tt	t + t	assimilation
 4914951	vi √rudh ya ti	virujjhati		jjh	dh + y	assimilation
-494951	vi saṃ √sajj ta	visaṃsaṭṭha		ṭṭh	jj + t	assimilation
+494951	vi saṃ √saj ta	visaṃsaṭṭha		ṭṭh	jj + t	assimilation
 49493	vi √var ta	vivaṭa		ṭ	r + t	assimilation
 4903	vi √vic ya	vivicca		cc	c + y	assimilation
 419251	vi √vic ta	vivitta		tt	c + t	assimilation
