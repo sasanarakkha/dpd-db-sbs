@@ -6,7 +6,7 @@ id	example	sandhi	details	result	meeting	pattern
 6204	√chid + ṃa + nta	chinnanta	cutting off	chinna	√chid	Present Base
 6207	√dā + a + ssa + ti	dassati	will give	dassa	√dā	Future Base
 6234	√dā + a + ti	deti	gives; donates	de	√dā	Present Base
-6208	√dā + īya + māna	diyyamāna	being given	diyya 	√dā	Passive Base
+6208	√dā + īya + māna	diyyamāna	being given	diyya	√dā	Passive Base
 62620	√ḍaṃs + a + ti	ḍasati	bites, stings	ḍasa	√ḍaṃs	Present Base
 626262	√dhā + a + ti	dahati	considers as; takes as; lit. puts	daha	√dhā	Present Base
 62628	√dis + *e + ti	dasseti	shows; lit. causes to see	dasse	√dis	Causative Base
@@ -36,8 +36,8 @@ id	example	sandhi	details	result	meeting	pattern
 6252	√mar + īya + ti	mīyati	is killed, dies	mīya	√mar	Passive Base
 6253	√mar + īya + ti	miyyati	is killed, dies	miyya	√mar	Passive Base
 6255	√ñā + nā + ti	jānāti	knows	jānā	√ñā	Present Base
-6262	√nas + e + ssa + ti	nessati	will destroy; lit. will cause to vanish	nessa	√nas	Causative Future Base
-6264	√nī + ya + ti	niyyati	is lead	niyya	√nī	Passive Base
+6262	√nas + *e + ssa + ti	nessati	will destroy; lit. will cause to vanish	nessa	√nas	Causative Future Base
+6264	√nī + ya + ti	niyyati	is led	niyya	√nī	Passive Base
 6265	√pā + a + ti	pivati	drinks	piva	√pā	Present Base
 6267	√palā + e + ssa + ti	palehiti	will flee	palehi	√palā	Future Base
 6268	√phus + *e + ti	phasseti	contacts; lit. causes to touch	phasse	√phus	Causative Base
@@ -48,7 +48,7 @@ id	example	sandhi	details	result	meeting	pattern
 6280	√su + ya + ti	sūyati	is heard	sūya	√su	Passive Base
 6282	√su + ya + ti	suyyati	is heard	suyya	√su	Passive Base
 6286	√ṭhā + *āpe + īya + ti	ṭhapiyyati	is set aside; lit. is caused to stand	ṭhapiyya	√ṭhā	Causative Passive Base
-6285	√ṭhā + *āpe + tvā	ṭhapāpetvā	having had placed; lit. having caused to stand 	ṭhapāpe	√ṭhā	Causative Base
+6285	√ṭhā + *āpe + tvā	ṭhapāpetvā	having had placed; lit. having caused to stand	ṭhapāpe	√ṭhā	Causative Base
 6283	√ṭhā + a + ti	tiṭṭhati	stands	tiṭṭha	√ṭhā	Present Base
 6289	√vac + a + ssa + ti	vakkhati	will say	vakkha	√vac	Future Base
 62962	√vac + ya + ti	uccati	is said	ucca	√vac	Passive Base
@@ -95,13 +95,13 @@ id	example	sandhi	details	result	meeting	pattern
 6209	pari + [y] + ava + √dā + *āpe + ti	pariyodapeti	cleanses; lit. causes to be pure	dape	√dā	Causative Base
 62662	pari + √nam + *e + ti	pariṇāmeti	diverts; allocates; lit. causes to bend	ṇāme	√nam	Causative Base
 6263	pari + √nī + a + ti	pariṇeti	leads around	ṇe	√nī	Present Base
-62762	pari + √rudh + ṃa + *e + ti	palibundheti	blocks access; lit. obstructs all around 	bundhe	√rudh	Causative Base
+62762	pari + √rudh + ṃa + *e + ti	palibundheti	blocks access; lit. obstructs all around	bundhe	√rudh	Causative Base
 6226	pati + √han + a + ssa + ti	paṭihaṅkhati	will destroy	haṅkha	√han	Future Base
 6284	pati + √thī + ya + ti	patiṭṭhīyati	is stubborn	ṭhīya	√thī	Passive Base
 62771	pati + √yat + *āpe + tvā	paṭiyādāpetvā	having organised; lit. having caused to arrange	yādāpe	√yat	Causative Base
 6200	saṃ + √ādā + *āpe + ti	samādapeti	arouses; lit. causes to take	ādape	√ādā	Causative Base
 62266	saṃ + √dis + *e + iya + māna	sandassiyamāna	being seen together	dassiya	√dis	Causative Passive Base
-62623	saṃ + ā + √dhā + *āpe + ti	samādahāpeti	causes to light; lit. causes to put together 	dahāpe	√dhā	Causative Base
+62623	saṃ + ā + √dhā + *āpe + ti	samādahāpeti	causes to light; lit. causes to put together	dahāpe	√dhā	Causative Base
 6220	ud + √gah + *āpe + tvā	uggahāpetvā	having caused to take	gahāpe	√gah	Causative Base
 62765	ud + √vij + *e + tar	ubbejetar	agitator; lit. causes to shake up	beje	√vij	Causative Base
 62627	vi + √dis + *e + ti	vidaṃseti	displays; lit. causes to see	daṃse	√dis	Causative Base
@@ -110,3 +110,4 @@ id	example	sandhi	details	result	meeting	pattern
 6278	vi + √siv + *e + ti	visibbeti	heats oneself up; lit. causes to warm	sibbe	√siv	Causative Base
 6292	vi + √vac + *e + ti	vipāceti	spreads about; lit. causes to speak	pāce	√vac	Causative Base
 6277	vi + upa + √sam + *e + ti	vūpasameti	settles	same	√sam	Causative Base
+62901	saṃ + anu + √yuj + ṃa + iya + māna	samanuyuñjiyamāna	being cross-questioned	yuñjiya	√yuj	Passive Base

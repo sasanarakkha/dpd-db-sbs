@@ -3,8 +3,8 @@ id	abbrev	meaning	pali	example	explanation	type
 60060	a-	not; un-; im-	(n)a	asuci	impure	prefix
 6003	ā-	towards, near to		āsanna	near; lit. seated near	prefix
 6004	ā-	at, forward, ahead		āloketi	looks at, looks forward	prefix
-6005	ā-	backwards		āgacchati	comes back (to); returns (to) 	prefix
-61006	ā-	away; out		āharituṃ	to take out; lit. to bring out	prefix
+6005	ā-	backwards		āgacchati	comes back (to); returns (to)	prefix
+61006	ā-	away		āharituṃ	to take out; lit. to bring out	prefix
 6007	ā-	as far as, until				prefix
 6008	ā-	all round; around				prefix
 6009	ā-	intensely		ātāpī	ardent; lit. burning	prefix
@@ -24,10 +24,10 @@ id	abbrev	meaning	pali	example	explanation	type
 606160	acc-	too; too much; beyond; in excess	ati > aty > acc + vowel	accatari	crossed beyond	prefix
 60613	adhi-	over, above, excessively		adhipanna	overpowered	prefix
 60614	adhi-	higher		adhicitta	mental development; lit. higher mind	prefix
-60615	adhi-	upon, on, towards, up to		adhivāhana	carrying (towards)	prefix
+60615	adhi-	upon, on, to		adhivāhana	carrying (towards)	prefix
 60616	adhi-	at, in		adhigacchati	attains; lit. arrives at	prefix
-60617	adhi-	great, superiority, very				prefix
-60618	adhi-	completely; firmly		adhiṭṭhita	determined (to); lit. stood firmly	prefix
+60617	adhi-	great, superiority				prefix
+60618	adhi-	completely		adhiṭṭhita	determined (to); lit. stood firmly	prefix
 60619	adhi-	within; inside	adhi > adhy > ajjh	ajjhattaṃ	internally	prefix
 6030	ajjha-	<i>(various meanings)</i>	adhi > adhy > ajjh + a	ajjhagā	got; obtained	prefix
 60360	ajjhā-	<i>(various meanings)</i>	adhi > adhy > ajjh + ā	ajjhācāra	misconduct	prefix
@@ -45,7 +45,7 @@ id	abbrev	meaning	pali	example	explanation	type
 6043	ante-	inside; inner; within		antevāsī	apprentice; lit. living within	prefix
 6044	anu-	following, after		anuvattati	follows; lit. proceeds after	prefix
 6045	anu-	alongside		anudhāvati	runs along	prefix
-6046	anu-	according to; likewise, repeatedly		anusikkhati	trains (according to); does likewise	prefix
+6046	anu-	according to; repeatedly		anusikkhati	trains (according to); does likewise	prefix
 6047	anu-	near to		anutiṭṭhati	stands near to	prefix
 6048	anu-	behind		anubandha	following after; lit. tying behind	prefix
 6049	anu-	less than				prefix
@@ -67,8 +67,8 @@ id	abbrev	meaning	pali	example	explanation	type
 60166	ava-	down		avakujja	face down; head first; lit. turned down	prefix
 6067	ava-	back, away, off		avaharati	takes away; carries away; steals	prefix
 6068	ava-	aside				prefix
-6069	ava-	inside; into	ava > o	okkanta	entered; gone (into)	prefix
-6070	ava-	less; lower				prefix
+6069	ava-	inside	ava > o	okkanta	entered; gone (into)	prefix
+6070	ava-	less				prefix
 60760	ava-	disrespect		avamaññati	belittles; disregards	prefix
 60761	āvi-	in (full) view, in sight, visibly, manifestly		āvikaroti	clarifies, makes open	prefix
 6073	by-	prefix vi in comps	vi > bi	byañjana	letter, word	prefix
@@ -81,11 +81,11 @@ id	abbrev	meaning	pali	example	explanation	type
 6080	kā-	bad, mean		kāpurisa	evil man	prefix
 60860	kā-	small; mean		kāpuppha	small flower	prefix
 60861	kad-	negative; mean; bad	ku > kad	kadariya	miserly, stingy	prefix
-6083	ku-	bad; wrong		kummagga	wrong way	prefix
+6083	ku-	bad		kummagga	wrong way	prefix
 6084	ku-	small; mean		kunnadī	small stream	prefix
 6085	na-	not		nacchādeti	does not please	prefix
 6086	nācc-	not too much; not over	na + ati > aty > acc	nāccuṇha	not too hot	prefix
-6087	ni-	off; away; out		ninhāya	washing off; rinsing away	prefix
+6087	ni-	off; out		ninhāya	washing off; rinsing away	prefix
 6088	ni-	forth, into, in		nikhaṇitvā	having dug (into)	prefix
 6089	ni-	down; downwards		nivisati	settles down; lit. enters down	prefix
 6090	ni-	back		nivattituṃ	to return (to); to turn back (to)	prefix
@@ -110,7 +110,7 @@ id	abbrev	meaning	pali	example	explanation	type
 61600	paccud-	<i>(various meanings)</i>	pati > paty > pacc + ud	paccudāvattati	turns back (to); lit. comes back up	prefix
 61607	pali-	around; about	pari > pali	palikhaṇati	uproots; lit. digs all around	prefix
 61606	paḷi-	around; about	pari > pali > paḷi	paḷiguṇṭheti	entangles	prefix
-61603	parā-	through; over; beyond		parāyaṇa	destined (for); culminating (in); going towards; lit. going beyond	prefix
+61603	parā-	beyond		parāyaṇa	destined (for); culminating (in); going towards; lit. going beyond	prefix
 61604	parā-	continuously, again		parakkamati	strives, makes effort; lit. advances	prefix
 61605	parā-	wrongly				prefix
 616060	parā-	back, away, opposite		parābhavati	goes to ruin; lit. opposite of being	prefix
@@ -118,7 +118,7 @@ id	abbrev	meaning	pali	example	explanation	type
 61608	pari-	around; about		parikkamana	space around; access; lit. going around	prefix
 61609	pari-	overall, completely		parijānāti	totally understands	prefix
 61610	pariy-	<i>(various meanings)</i>	pari + [y] + vowel	pariyāpanna	complete; lit. gone all around	prefix
-61613	pati-	back to; before; return		paṭipucchati	asks in return	prefix
+61613	pati-	back to; return		paṭipucchati	asks in return	prefix
 61614	pati-	oppositely, against		paṭikūla	unpleasant; lit. against the slope	prefix
 61615	pati-	similarly				prefix
 61616	pati-	towards		paṭipajjati	goes to	prefix
@@ -127,15 +127,15 @@ id	abbrev	meaning	pali	example	explanation	type
 61618	pātu-	in front; visible		pātubhavati	becomes evident; lit. becomes in front	prefix
 61619	pātur-	in front; visible	pātu + [r]	pāturahosi	manifested; lit. was visible	prefix
 616160	payirupa-	around near	pari + upa > payirupa	payirupāsati	associates closely (with); attends closely (to); sits at the feet (of); lit. sits around near	prefix
-6130	pi-	on; in; over	(a)pi > pi	pidhīyati	is closed; is replaced; lit. is placed over	prefix
+6130	pi-	on; over	(a)pi > pi	pidhīyati	is closed; is replaced; lit. is placed over	prefix
 61360	puna-	again; once more		punabbhava	rebirth	prefix
 6133	pura-	before		purāruṇā	before dawn	prefix
 61361	pura-	in front, forward		purakkhatvā	having put in front	prefix
 6134	puro-	in front		purohita	royal advisor; lit. placed in front	prefix
 6144	sa-	with; having; affected with		sakaṇṭaka	problematic; lit. with thorns	prefix
-61461	sā-	together, with	saṃ > sā	sādhāraṇa	shared (by); lit. holding together 	prefix
+61461	sā-	together, with	saṃ > sā	sādhāraṇa	shared (by); lit. holding together	prefix
 6135	sacchi-	personally witnessed		sacchikiriyā	personal experience	prefix
-6137	saṃ-	alongside				prefix
+6137	saṃ-	along				prefix
 6138	saṃ-	together, with		sanneti	mixes, lit. leads together	prefix
 6139	saṃ-	perfectly, fully, intensely		sambuddha	Fully Awakened One	prefix
 6140	saṃ-	by oneself		samādāna	undertaking; take upon oneself; perpetration	prefix
@@ -143,7 +143,7 @@ id	abbrev	meaning	pali	example	explanation	type
 61460	saṃ-	again				prefix
 6145	sat-	being, existing		sakkāya	personal existence; individuality; lit. existing body	prefix
 6146	sat-	good		sappurisa	good man	prefix
-6147	sat-	right; true		saddhamma	true teaching	prefix
+6147	sat-	right		saddhamma	true teaching	prefix
 6148	su-	good		sucarita	good conduct	prefix
 6149	su-	well		subhāsita	well spoken	prefix
 6150	su-	thoroughly		subhāvita	fully developed	prefix
@@ -155,7 +155,7 @@ id	abbrev	meaning	pali	example	explanation	type
 6155	tiro-	across		tirojanapadā	from across the country	prefix
 6156	tiro-	beyond		tirokuṭṭe	over, beyond a wall	prefix
 6158	ud-	up, above, upwards		ulloketi	looks up	prefix
-6159	ud-	forth, towards		uddisati	appoints; designates; directs towards	prefix
+6159	ud-	forth		uddisati	appoints; designates; directs towards	prefix
 6160	ud-	off, wrong		ummagga	wrong way; side road	prefix
 61660	ud-	out		uttāna	open; evident; lit. spread out	prefix
 61661	ud-	intensely				prefix
@@ -165,9 +165,9 @@ id	abbrev	meaning	pali	example	explanation	type
 6166	upa-	with, by the side of		upadissati	is seen with	prefix
 6167	upa-	as, like				prefix
 6168	upa-	strongly		upahaññati	is afflicted	prefix
-6169	vi-	apart, seperately, division, dispersion		vikkhepa	disconnection, lit. throwing apart	prefix
+6169	vi-	apart, separately, dispersion		vikkhepa	disconnection, lit. throwing apart	prefix
 6170	vi-	very		vidūra	very far away; very distant	prefix
-61760	vi-	away, without, not, negatively		virajjati	becomes disinterested; lit. not desires	prefix
+61760	vi-	away, without		virajjati	becomes disinterested; lit. not desires	prefix
 61761	vi-	variously		vikatika	assorted, variously	prefix
 61762	vi-	special		vibhūti	splendour, magnificience	prefix
 61763	vi-	distinctly		vipassanā	insight; lit. seeing distinctly	prefix
