@@ -9,7 +9,7 @@ id	example	sandhi	details	result	meeting	pattern
 47220	saṃ lahuka	sallahuka	ṃ become l	ll	ṃ + l	niggahita-sandhi
 4722	saṃ lekha	sallekha	ṃ become l	ll	ṃ + l	niggahita-sandhi
 47479	abhi saṃ buddha	abhisambuddha	ṃ become nasal of the labial group	m	ṃ + b (labial)	niggahita-sandhi
-47300	dutiyaṃ api	dutiyampi	ṃ become nasal of the dental group, a elided	m	ṃ + vowel	niggahita-sandhi
+47300	dutiyaṃ api	dutiyampi	ṃ become nasal of the labial group, a elided	m	ṃ + vowel	niggahita-sandhi
 47260	etaṃ ahaṃ	etamahaṃ	ṃ become m	m	ṃ + vowel	niggahita-sandhi
 47261	kiṃ assa	kimassa	ṃ become m	m	ṃ + vowel	niggahita-sandhi
 4720	paṭi saṃ bhidā	paṭisambhidā	ṃ become nasal of the labial group	m	ṃ + bh (labial)	niggahita-sandhi
@@ -18,10 +18,10 @@ id	example	sandhi	details	result	meeting	pattern
 47478	saṃ phassa	samphassa	ṃ become nasal of the labial group	m	ṃ + ph (labial)	niggahita-sandhi
 4726	taṃ ahaṃ	tamahaṃ	ṃ become m	m	ṃ + vowel	niggahita-sandhi
 47477	upa saṃ padā	upasampadā	ṃ become nasal of the labial group	m	ṃ + p (labial)	niggahita-sandhi
-47348	ava siro	avaṃsiro	ṃ insertion	ṃ	vovel + consonant (guttural)	niggahita-sandhi
+47348	ava siro	avaṃsiro	ṃ insertion	ṃ	vowel + consonant (s is not guttural)	niggahita-sandhi
 47001	evaṃ diṭṭhī	evaṃdiṭṭhī	no change	ṃ	ṃ + consonant	niggahita-sandhi
 4700	evaṃ vutte	evaṃ vutte	no change	ṃ	ṃ + consonant	niggahita-sandhi
-47301	kaṃ asi	kaṃsi	ṃ become nasal of the dental group, a elided	ṃ	ṃ + vowel	niggahita-sandhi
+47301	kaṃ asi	kaṃsi	ṃ remained, a elided	ṃ	ṃ + vowel	niggahita-sandhi
 47002	saṃ khitta	saṃkhitta	no change	ṃ	ṃ + consonant	niggahita-sandhi
 47000	saṃ sandati	saṃsandati	no change	ṃ	ṃ + consonant	niggahita-sandhi
 4730	abhinanduṃ iti	abhinandunti	ṃ become nasal of the dental group, i elided	n	ṃ + vowel	niggahita-sandhi
@@ -33,7 +33,7 @@ id	example	sandhi	details	result	meeting	pattern
 474720	saṃ tāpeti	santāpeti	ṃ become nasal of the dental group	n	ṃ + t (dental)	niggahita-sandhi
 47473	saṃ thata	santhata	ṃ become nasal of the dental group	n	ṃ + th (dental)	niggahita-sandhi
 47240	ayaṃ hi	ayañhi	ṃ become ñ	ñ	ṃ + h	niggahita-sandhi
-4705	dhammaṃ ca	dhammañca	ṃ become nasal of the guttural group	ñ	ṃ + c (palatal)	niggahita-sandhi
+4705	dhammaṃ ca	dhammañca	ṃ become nasal of the palatal group	ñ	ṃ + c (palatal)	niggahita-sandhi
 47241	evaṃ hi	evañhi	ṃ become ñ	ñ	ṃ + h	niggahita-sandhi
 4724	kiṃ hi	kiñhi	ṃ become ñ	ñ	ṃ + h	niggahita-sandhi
 47060	saṃ chavi	sañchavī	ṃ become nasal of the palatal group	ñ	ṃ + ch (palatal)	niggahita-sandhi
@@ -41,11 +41,11 @@ id	example	sandhi	details	result	meeting	pattern
 4707	saṃ jāti	sañjāti	ṃ become nasal of the palatal group	ñ	ṃ + j (palatal)	niggahita-sandhi
 4708	saṃ jhā	sañjhā	ṃ become nasal of the palatal group	ñ	ṃ + jh (palatal)	niggahita-sandhi
 4709	saṃ ñā	saññā	ṃ become nasal of the palatal group	ñ	ṃ + ñ (palatal)	niggahita-sandhi
-47349	yāva ca idha	yāvañc’idha	ṃ insertion, ṃ become nasal of the palatal group	ñ	vovel + consonant (guttural)	niggahita-sandhi
+47349	yāva ca idha	yāvañc’idha	ṃ insertion, ṃ become nasal of the palatal group	ñ	vowel + consonant (palatal)	niggahita-sandhi
 47048	ahaṃ kāra	ahaṅkāra	ṃ become nasal of the guttural group	ṅ	ṃ + k (guttural)	niggahita-sandhi
 4703	atthaṃ gata	atthaṅgata	ṃ become nasal of the guttural group	ṅ	ṃ + g (guttural)	niggahita-sandhi
 47047	kālaṃ kata	kālaṅkata	ṃ become nasal of the guttural group	ṅ	ṃ + k (guttural)	niggahita-sandhi
-47347	pubba gama	pubbaṅgama	ṃ insertion, ṃ become nasal of the guttural group	ṅ	vovel + consonant (guttural)	niggahita-sandhi
+47347	pubba gama	pubbaṅgama	ṃ insertion, ṃ become nasal of the guttural group	ṅ	vowel + consonant (guttural)	niggahita-sandhi
 4704	saṃ + √ghaṭ + a	saṅgha	ṃ become nasal of the guttural group	ṅ	ṃ + gh (guttural)	niggahita-sandhi
 4702	saṃ khāra	saṅkhāra	ṃ become nasal of the guttural group	ṅ	ṃ + kh (guttural)	niggahita-sandhi
 474747	saṃ √ḍaṃs > ḍās + *a	saṇḍāsa	ṃ become nasal of the retroflex group	ṇ	ṃ + ḍ (retroflex)	niggahita-sandhi
@@ -57,6 +57,7 @@ id	example	sandhi	details	result	meeting	pattern
 4725	saṃ yoga	saññoga	ṃ and y assimilated	ññ	ṃ + y	niggahita-sandhi
 4723	taṃ eva	taññeva	ṃ become ññ	ññ	ṃ + e	niggahita-sandhi
 47250	yaṃ yad eva	yaññadeva	ṃ and y assimilated	ññ	ṃ + y	niggahita-sandhi
-47290	ariyasaccānaṃ dassanaṃ	ariyasaccānadassanaṃ	ṃ elided		ṃ + consonant	niggahita-sandhi
-4729	buddhānaṃ sāsanaṃ	buddhānasāsanaṃ	ṃ elided		ṃ + consonant	niggahita-sandhi
+47290	ariyasaccānaṃ dassanaṃ	ariyasaccāna dassanaṃ	ṃ elided		ṃ + consonant	niggahita-sandhi
+4729	buddhānaṃ sāsanaṃ	buddhāna sāsanaṃ	ṃ elided		ṃ + consonant	niggahita-sandhi
 47291	vanasmiṃ vānaro	vanasmi vānaro	ṃ elided		ṃ + consonant	niggahita-sandhi
+47901	eka āsīna	ekamāsīna	ṃ insertion, ṃ become m	m	vowel + vowel	niggahita-sandhi

@@ -17,7 +17,7 @@ id	example	sandhi	details	result	meeting	pattern
 5009	pati a lattha a	paccalattha		ti > ty > cc	ti + a	mixed-sandhi
 5010	pati a √ñā si	paccaññāsi		ti > ty > cc	ti + a	mixed-sandhi
 5011	adhi a bhava i	addhabhavi		adhi > adhy > addh	dhi + a	mixed-sandhi
-5012	ā a √pad i	āpādi		ā	ā + a	vowel-sandhi
-5013	pātu a kā si	pātvākāsi		vā	u + a	vowel-sandhi
-5014	ud a √vadh i	udabbadhi		v > bb	a + v	consonant-sandhi
-5015	ud a √vah i	udabbahi		v > bb	a + v	consonant-sandhi
+5012	ā a √pad i	āpādi		ā	ā + a	mixed-sandhi
+5013	pātu a kā si	pātvākāsi		vā	u + a	mixed-sandhi
+5014	ud a √vadh i	udabbadhi		v > bb	a + v	mixed-sandhi
+5015	ud a √vah i	udabbahi		v > bb	a + v	mixed-sandhi

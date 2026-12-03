@@ -4,8 +4,8 @@ id	abbrev	meaning	pali	example	explanation	type
 c ch j jh ñ<br>
 ṭ ṭh ḍ ḍh ṇ<br>
 t th d dh n<br>
-p ph b bh m<br>"	vyañjana		25 letters	alphabet
-4802	Semi-Vowels	y r l v s h ḷ ṃ	antaṭṭha		8 letters	alphabet
+p ph b bh m"	vyañjana		25 letters	alphabet
+4802	Ungrouped	y r l v s h ḷ ṃ	avagga		8 letters	alphabet
 4803	Guttural	k kh g gh ṅ	kaṇṭhaja		kavagga	alphabet
 4804	Palatal	c ch j jh ñ	tāluja		cavagga	alphabet
 4805	Cerebral or Retroflex	ṭ ṭh ḍ ḍh ṇ	muddhaja		ṭavagga	alphabet
@@ -18,3 +18,8 @@ c ch j jh ñ<br>
 t th d dh n<br>
 p ph b bh m<br>
 y r l v s h ḷ ṃ"			41 letters	alphabet
+48901	Unvoiced	k kh<br>c ch<br>ṭ ṭh<br>t th<br>p ph	aghosa		10 letters	alphabet
+48902	Voiced	g gh ṅ<br>j jh ñ<br>ḍ ḍh ṇ<br>d dh n<br>b bh m	ghosavant		15 letters	alphabet
+48903	Unaspirates	k g<br>c j<br>ṭ ḍ<br>t d<br>p b	sithila		10 letters	alphabet
+48904	Aspirates	kh gh<br>ch jh<br>ṭh ḍh<br>th dh<br>ph bh	dhanita		10 letters	alphabet
+48905	Nasals	ṅ ñ ṇ n m	nāsika		5 letters	alphabet

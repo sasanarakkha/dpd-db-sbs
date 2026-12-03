@@ -14,3 +14,6 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 58582	agamaṃ	imperf 1st sg<br>reflx aor 1st sg	gacchati	I went<br>I myself went		conjugation	imperf-aor	Я пошёл<br>Я сам пошёл
 58583	maññittho	reflx aor 2nd sg	maññati	you yourself imagined		conjugation	imperf-aor	ты сам это себе представил
 58584	ḍayhittho	reflx aor 2nd sg	ḍayhati	you yourself were burned		conjugation	imperf-aor	ты сам сгорел
+58901	adamhā	imperf 1st pl	dadāti	we gave		conjugation	imperf	мы дали
+58902	agamhase	reflx imperf 1st pl	gacchati	we ourselves went		conjugation	imperf	мы сами пошли
+58903	agamimhase	reflx aor 1st pl	gacchati	we ourselves went		conjugation	imperf-aor	мы сами пошли

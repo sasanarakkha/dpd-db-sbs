@@ -38,7 +38,7 @@ id	example	sandhi	details	result	meeting	pattern
 4648	dukkhassa iti	dukkhassāti	a lengthened, i elided	ā	a + i	vowel-sandhi
 46339	dve ime	dveme	e remained, i elided	e	e + i	vowel-sandhi
 46490	dvi aha	dvīha	i lengthened, a elided	ī	i + a	vowel-sandhi
-4636	eko eva	ekova	o elided, e remained	o	o + e	vowel-sandhi
+4636	eko eva	ekova	o remained, e elided	o	o + e	vowel-sandhi
 46349	eso ahaṃ asmi	esohamasmi	a elided, o remained	o	o + a	vowel-sandhi
 4646469	hiri ottappa	hirottappa	i elided, o remained	o	i + o	vowel-sandhi
 4610012	icchāmi ahaṃ	icchāmahaṃ	i elided, a remained	a	i + a	vowel-sandhi
@@ -59,7 +59,7 @@ id	example	sandhi	details	result	meeting	pattern
 4643	kikī iva	kikīva	ī elided, i lengthened	ī	ī + i	vowel-sandhi
 4650	kiṃsu idha	kiṃsūdha	u lengthened, i elided	ū	u + i	vowel-sandhi
 46748	kiñci eva	kiñcideva	insertion of consonant d	d	vowel + vowel	vowel-sandhi
-4662	ko assa	kvāssa	oa > vā	vā	o + a	vowel-sandhi
+4662	ko assa	kvāssa	o > v and a lengthened	vā	o + a	vowel-sandhi
 46620	ko attho	kvattho	o > v	va	o + a	vowel-sandhi
 462469	kuto ettha	kutettha	o elided, e remained	e	o + e	vowel-sandhi
 464661	lahu uṭṭhāna	lahuṭṭhāna	u elided, u remained	u	u + u	vowel-sandhi
@@ -87,7 +87,6 @@ id	example	sandhi	details	result	meeting	pattern
 464660	pañcasu upādānakkhandhesu	pañcasupādānakkhandhesu	u elided, u remained	u	u + u	vowel-sandhi
 46089	paññā indriya	paññindriya	ā elided, i remained	i	ā + i	vowel-sandhi
 4668	pari esati	pariyesati	insertion of consonant y	y	vowel + vowel	vowel-sandhi
-464609	paṭi eka	pacceka	i elided, e remained	e	i + e	vowel-sandhi
 46360	pāto eva	pātova	o elided, e remained	o	o + e	vowel-sandhi
 4674	pātu ahosi	pāturahosi	insertion of consonant r	r	vowel + vowel	vowel-sandhi
 464689	pubbe eva	pubbeva	e elided, e remained	e	e + e	vowel-sandhi
@@ -143,7 +142,7 @@ id	example	sandhi	details	result	meeting	pattern
 46491	ti aha	tīha	i lengthened, a elided	ī	i + a	vowel-sandhi
 46099	tīṇi imāni	tīṇimāni	i elided, i remained	i	i + i	vowel-sandhi
 4667	tu eva	tveva	u > v	ve	u + e	vowel-sandhi
-464699	ubho anta	ubhanta	o elided, a remained	a	o + a	vowel-sandhi
+464699	ubha anta	ubhanta	a elided, a remained	a	a + a	vowel-sandhi
 46071	udaka orohaka	udakorohaka	a elided, o remained	o	a + o	vowel-sandhi
 46542	udaka ūmi	udakomi	change of vowel	o	a + ū	vowel-sandhi
 46546	upa ikkhati	upekkhati	change of vowel	e	a + i	vowel-sandhi

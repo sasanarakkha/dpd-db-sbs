@@ -31,7 +31,7 @@ id	example	sandhi	details	result	meeting	pattern
 494921	√han ya ti	haññati		ññ	n + y	assimilation
 49497	√han ta	hata		t	n + t	assimilation
 494953	√is ta	iṭṭha		ṭṭh	s + t	assimilation
-4939	√gal > jal ya	jalla		ll	l + y	assimilation
+4939	√jal ya	jalla		ll	l + y	assimilation
 494920	√jan ya	jañña		ññ	n + y	assimilation
 4908	√ghas > jighas sa ti	jighacchati		cch	s + s	assimilation
 4907	√gup > jigup sa ti	jigucchati		cch	p + s	assimilation
@@ -98,10 +98,8 @@ id	example	sandhi	details	result	meeting	pattern
 49050	√kit > tikit sa ti	tikicchati		cch	t + s	assimilation
 49496	√tir na	tiṇṇa		ṇṇ	r + n	assimilation
 49349	√tij > tip ta	tippa		pp	p + t	assimilation
-4902	√tij > tijtij sa ti	titikkhati		kkh	j + s	assimilation
-49452	ud √vij ta	ubbigga		"bb<br>
-gg"	"d + v<br>
-j + t"	assimilation
+4902	√tij > titij sa ti	titikkhati		kkh	j + s	assimilation
+49452	ud √vij ta	ubbigga		bb<br>gg	d + v<br>j + t	assimilation
 49453	ud √gah	uggaṇhāti		gg	d + g	assimilation
 49380	upa √nah ya ti	upanayhati		yh	h + y	assimilation
 494900	upa saṃ √pad ya	upasampajja		jj	d + y	assimilation
