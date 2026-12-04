@@ -646,6 +646,7 @@
     "scripts/export/sbs_anki_fields_check.py",
     "scripts/export/sbs_anki_templates.py",
     "scripts/export/sbs_anki_update_seed.py",
+    "scripts/export/sbs_anki_move_grammar.py",
     "scripts/export/vocab_abbrev_pali_course.py",
     "scripts/export/extract_translations.py",
     "temp/anki_decks/",

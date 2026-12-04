@@ -50,6 +50,7 @@ response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to update SBS Anki co
 if [[ $response == "y" ]]; then
     uv run python scripts/export/sbs_anki_fields_check.py || exit 1
     uv run python scripts/export/sbs_anki_updater.py
+    uv run python scripts/export/sbs_anki_move_grammar.py || exit 1
     uv run python scripts/export/sbs_anki_templates.py
 fi
 
