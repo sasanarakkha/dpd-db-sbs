@@ -13,7 +13,6 @@ ASK_PY="$HOME/Documents/dpd-db/tools/ask.py"
 ANKI_CSVS_SRC_DIR="$HOME/Documents/dpd-db/temp/anki_csvs"
 ANKI_DECKS_DIR="$HOME/Documents/dpd-db/temp/anki_decks"
 FILESRV_DEST_BASE_DIR="$HOME/filesrv1/share1/Sharing between users/1 For Everyone/Software/Anki (learning tool)"
-FILESRV_PAT_DIR="$HOME/filesrv1/share1/Sharing between users/16 For Pātimokkha Class/offline"
 TEMP_PUSH_DEST_DIR="$HOME/Documents/sasanarakkha/study-tools/temp-push"
 
 FAILURES=()
@@ -51,10 +50,6 @@ if [ ! -d "$FILESRV_DEST_BASE_DIR" ]; then
     uv run "$ASK_PY" -p -c red "Error: Fileserver directory not found: $FILESRV_DEST_BASE_DIR. Stopping."
     exit 1
 fi
-if [ ! -d "$FILESRV_PAT_DIR" ]; then
-    uv run "$ASK_PY" -p -c red "Error: Fileserver directory not found: $FILESRV_PAT_DIR. Stopping."
-    exit 1
-fi
 
 uv run "$ASK_PY" -p "--- Processing CSV files ---"
 cd "$ANKI_CSVS_SRC_DIR" || { uv run "$ASK_PY" -p -c red "Error: Could not cd to $ANKI_CSVS_SRC_DIR. Exiting."; exit 1; }
@@ -78,7 +73,6 @@ cd "$ANKI_DECKS_DIR" || { uv run "$ASK_PY" -p -c red "Error: Could not cd to $AN
 
 safe_copy_file "pali_patimokkha_word_by_word.apkg" "$FILESRV_DEST_BASE_DIR/Pātimokkha Word By Word/patimokkha-word-by-word.apkg" || true
 safe_copy_file "pali_patimokkha_word_by_word.apkg" "$TEMP_PUSH_DEST_DIR/patimokkha-word-by-word.apkg" || true
-safe_copy_file "$HOME/Documents/sasanarakkha/study-tools/data/patimokkha_word_by_word.tsv" "$FILESRV_PAT_DIR/Pātimokkha Word by Word.tsv" || true
 safe_copy_file "pali_slovar.apkg" "$FILESRV_DEST_BASE_DIR/Пали Словарь Анки/ru-pali-vocab.apkg" || true
 safe_copy_file "pali_slovar.apkg" "$TEMP_PUSH_DEST_DIR/ru-pali-vocab.apkg" || true
 safe_copy_file "sbs_pali_english_vocab.apkg" "$FILESRV_DEST_BASE_DIR/SBS Pāli-English Vocab/sbs-pali-english-vocab.apkg" || true
@@ -87,8 +81,7 @@ safe_copy_file "pali_dhp_vocab.apkg" "$FILESRV_DEST_BASE_DIR/DHP vocab/dhp-vocab
 safe_copy_file "pali_dhp_vocab.apkg" "$TEMP_PUSH_DEST_DIR/dhp-vocab.apkg" || true
 safe_copy_file "pali_parittas.apkg" "$FILESRV_DEST_BASE_DIR/Parittas/parittas.apkg" || true
 safe_copy_file "pali_parittas.apkg" "$TEMP_PUSH_DEST_DIR/parittas.apkg" || true
-safe_copy_file "Pali Patimokkha Memorizing.apkg" "$FILESRV_DEST_BASE_DIR/Pātimokkha Learning/pātimokkha learning.apkg" || true
-safe_copy_file "Pali Patimokkha Memorizing.apkg" "$TEMP_PUSH_DEST_DIR/patimokkha-learning.apkg" || true
+uv run "$ASK_PY" -p -c yellow "Pātimokkha Learning deck is static and not copied. If it changes, replace patimokkha-learning.apkg in: $TEMP_PUSH_DEST_DIR and in: $FILESRV_DEST_BASE_DIR/Pātimokkha Learning (as pātimokkha learning.apkg)"
 safe_copy_file "pali_bhikkhu_vibhanga.apkg" "$FILESRV_DEST_BASE_DIR/Vibhanga/vibhanga.apkg" || true
 safe_copy_file "pali_bhikkhu_vibhanga.apkg" "$TEMP_PUSH_DEST_DIR/vibhanga.apkg" || true
 
