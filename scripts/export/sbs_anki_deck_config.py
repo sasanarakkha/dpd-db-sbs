@@ -162,7 +162,7 @@ GRAMMAR_CSV_MODELS: dict[str, str] = {
 
 DECKS: list[DeckSpec] = [
     DeckSpec(
-        deck_name="Common Roots",
+        deck_name="Common Roots Pali Class",
         model_name="common roots",
         csv_path_attr="pali_class/common_roots.csv",
         slug="common_roots",

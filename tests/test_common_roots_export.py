@@ -142,7 +142,9 @@ def test_common_roots_csv_uses_root_key_and_keeps_duplicate_clean_roots(tmp_path
 
 def test_common_roots_deck_config_includes_root_clean():
     """Common Roots note type and field map must include root_clean."""
-    common_roots_deck = next(deck for deck in DECKS if deck.deck_name == "Common Roots")
+    common_roots_deck = next(
+        deck for deck in DECKS if deck.deck_name == "Common Roots Pali Class"
+    )
     common_roots_fields = list(common_roots_deck.field_map.keys())
     root_index = common_roots_fields.index("root")
 

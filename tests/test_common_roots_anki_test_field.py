@@ -143,7 +143,9 @@ def test_common_roots_csv_exports_test_date_between_native_and_feedback(
 
 def test_common_roots_updater_maps_test_date_from_csv() -> None:
     """The Common Roots updater mapping must populate the Anki test field."""
-    common_roots_deck = next(deck for deck in DECKS if deck.deck_name == "Common Roots")
+    common_roots_deck = next(
+        deck for deck in DECKS if deck.deck_name == "Common Roots Pali Class"
+    )
     note = FakeNote()
 
     changed = update_note_values_csv(

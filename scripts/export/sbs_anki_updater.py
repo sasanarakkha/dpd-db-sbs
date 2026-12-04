@@ -692,7 +692,7 @@ def reorder_all_decks(col: Collection) -> None:
     )
 
     # Common Roots + Grammar — force new only, preserve existing due order
-    _force_new_only("Common Roots")
+    _force_new_only("Common Roots Pali Class")
     _force_new_only("Grammar Pali Class")
 
     pr.yes("reorder done")
