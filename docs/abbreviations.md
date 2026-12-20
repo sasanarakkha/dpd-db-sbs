@@ -6,7 +6,7 @@ There are two types of abbreviations: Grammatical and Textual.
 ## Grammatical Abbreviations
 |Abbreviation|Meaning|Explanation|
 |:---|:---|:---|
-|3|declined in all three gender||
+|3|declined in all three genders||
 |･|root has verbs which are derived from it||
 |()|letters deleted from construction||
 |[]|letters added to construction||
