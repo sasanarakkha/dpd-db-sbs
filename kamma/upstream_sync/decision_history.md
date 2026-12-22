@@ -56,17 +56,6 @@ to registered files, RU/SBS/Tamil features, and the owner's working tools.
   fixes as temporary local stopgaps, with an upstream issue drafted. This is the exception to the main
   pattern.
 
-## Pending for the next sync
-
-Stage 1 will report these five shadows against `1a74f64803a4a7c2fcae1e54b9447a1b79d68a7c`. All are
-deliberate November skips. Add them to `reviewed_shadow_noops.json` with these reasons, rerun
-`stage1.py`, then delete this section:
-- `exporter/deconstructor/deconstructor_exporter_ru.py`, `exporter/grammar_dict/grammar_dict_ru.py`:
-  only the English author name changed; RU has its own text (S8).
-- `exporter/tpr/tpr_exporter_ru.py`: the download-list refactor is not used by RU (S9).
-- `tools/degree_of_completion_ru.py`: only a docstring changed (S10).
-- `tools/version_ru.py`: deliberate parity skip (November retrospective).
-
 ## Adding entries
 
 At the retrospective, add each `RESOLVED` decision that could recur, and each `DECIDED` item the owner

@@ -79,5 +79,50 @@
       "exporter/deconstructor/deconstructor_exporter.py"
     ],
     "reason": "Refactored helpers."
+  },
+  {
+    "sync_commit": "1a74f64803a4a7c2fcae1e54b9447a1b79d68a7c",
+    "source": "exporter/deconstructor/deconstructor_exporter.py",
+    "shadow": "exporter/deconstructor/deconstructor_exporter_ru.py",
+    "changed_paths": [
+      "exporter/deconstructor/deconstructor_exporter.py"
+    ],
+    "reason": "Only the English author name changed; RU has its own text (November S8)."
+  },
+  {
+    "sync_commit": "1a74f64803a4a7c2fcae1e54b9447a1b79d68a7c",
+    "source": "exporter/grammar_dict/grammar_dict.py",
+    "shadow": "exporter/grammar_dict/grammar_dict_ru.py",
+    "changed_paths": [
+      "exporter/grammar_dict/grammar_dict.py"
+    ],
+    "reason": "Only the English author name changed; RU has its own text (November S8)."
+  },
+  {
+    "sync_commit": "1a74f64803a4a7c2fcae1e54b9447a1b79d68a7c",
+    "source": "exporter/tpr/tpr_exporter.py",
+    "shadow": "exporter/tpr/tpr_exporter_ru.py",
+    "changed_paths": [
+      "exporter/tpr/tpr_exporter.py"
+    ],
+    "reason": "The download-list refactor is not used by RU (November S9)."
+  },
+  {
+    "sync_commit": "1a74f64803a4a7c2fcae1e54b9447a1b79d68a7c",
+    "source": "tools/degree_of_completion.py",
+    "shadow": "tools/degree_of_completion_ru.py",
+    "changed_paths": [
+      "tools/degree_of_completion.py"
+    ],
+    "reason": "Only a docstring changed (November S10)."
+  },
+  {
+    "sync_commit": "1a74f64803a4a7c2fcae1e54b9447a1b79d68a7c",
+    "source": "tools/version.py",
+    "shadow": "tools/version_ru.py",
+    "changed_paths": [
+      "tools/version.py"
+    ],
+    "reason": "Deliberate parity skip (November retrospective)."
   }
 ]

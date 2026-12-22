@@ -1,0 +1,3088 @@
+{
+  "blocker_paths": [
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png",
+    "docs/pics/deconstructor/dinnantiādikāpīti.png",
+    "docs/pics/deconstructor/dpd_deconstructor_folder.png",
+    "docs/pics/dpdict.net/dpdict_bd_less_results.png",
+    "docs/pics/dpdict.net/dpdict_bd_results.png",
+    "docs/pics/dpdict.net/dpdict_bd_search_modes.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2.png",
+    "docs/pics/dpdict.net/dpdict_bd_tab.png",
+    "docs/pics/dpdict.net/dpdict_bd_too_many.png",
+    "docs/pics/dpdict.net/dpdict_deconstructor.png",
+    "docs/pics/dpdict.net/dpdict_dpd_main.png",
+    "docs/pics/dpdict.net/dpdict_epd.png",
+    "docs/pics/dpdict.net/dpdict_fullapge.png",
+    "docs/pics/dpdict.net/dpdict_grammar_dict.png",
+    "docs/pics/dpdict.net/dpdict_help.png",
+    "docs/pics/dpdict.net/dpdict_no_results_found.png",
+    "docs/pics/dpdict.net/dpdict_roots_dict.png",
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_examples_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_font_size.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png",
+    "docs/pics/dpdict.net/dpdict_settings_niggahita.png",
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png",
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png",
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_show.png",
+    "docs/pics/dpdict.net/dpdict_summary.png",
+    "docs/pics/dpdict.net/dpdict_variant.png",
+    "docs/pics/extension/chrome_add_to_chrome.png",
+    "docs/pics/extension/firefox_add_popup.png",
+    "docs/pics/features/1pali2english.png",
+    "docs/pics/features/2rootsdict.png",
+    "docs/pics/features/3english2pali.png",
+    "docs/pics/features/5helpabbreviations.png",
+    "docs/pics/features/compact line.png",
+    "docs/pics/features/compound family.png",
+    "docs/pics/features/compound family2.png",
+    "docs/pics/features/declension.png",
+    "docs/pics/features/devanagari.png",
+    "docs/pics/features/eng-to-pali.png",
+    "docs/pics/features/examples.png",
+    "docs/pics/features/frequency.png",
+    "docs/pics/features/grammar.png",
+    "docs/pics/features/grammar2.png",
+    "docs/pics/features/inflected forms.png",
+    "docs/pics/features/renumbering.png",
+    "docs/pics/features/root family.png",
+    "docs/pics/features/wiki.png",
+    "docs/pics/features/word_family.png",
+    "docs/pics/feedback/add_a_missing_word.png",
+    "docs/pics/feedback/feedback.png",
+    "docs/pics/feedback/github_issue.png",
+    "docs/pics/feedback/grammar.png",
+    "docs/pics/feedback/inflection.png",
+    "docs/pics/frequency/aññā-abhidhamma.png",
+    "docs/pics/frequency/aññā-visuddhimagga.png",
+    "docs/pics/frequency/aññā.png",
+    "docs/pics/frequency/frequency-overview.png",
+    "docs/pics/frequency/khuddaka.png",
+    "docs/pics/frequency/vinaya-ṭīkā.png",
+    "docs/pics/grammar/anupassinā.png",
+    "docs/pics/grammar/mantavho.png",
+    "docs/pics/rootsdict/rootfamily.png",
+    "docs/pics/rootsdict/rootinfo.png",
+    "docs/pics/rootsdict/rootsdict.png",
+    "docs/pics/rootsdict/rootsmatrix.png",
+    "docs/pics/sutta_central/click_word.jpg",
+    "docs/pics/sutta_central/views_english.jpg",
+    "docs/pics/sutta_central/views_line_by_line.jpg",
+    "docs/pics/tpr/tpr_click_word.png",
+    "docs/pics/tpr/tpr_grammar_info.png",
+    "docs/pics/tpr/tpr_open_grammar.png"
+  ],
+  "changed_upstream_paths": [
+    ".gitignore",
+    "AGENTS.md",
+    "CITATION.cff",
+    "CONTRIBUTING.md",
+    "README.md",
+    "db/backup_tsv/dpd_headwords_part_001.tsv",
+    "db/backup_tsv/dpd_headwords_part_002.tsv",
+    "db/backup_tsv/dpd_headwords_part_003.tsv",
+    "db/families/root_matrix.py",
+    "db/inflections/generate_inflection_tables.py",
+    "db/inflections/templates/ar fem.tsv",
+    "db/inflections/templates/hiti fut.tsv",
+    "db/models.py",
+    "db/sanskrit/root_families_sanskrit.tsv",
+    "db/variants/extract_variants_from_sya.py",
+    "docs/abbreviations.md",
+    "docs/changelog.md",
+    "docs/features/deconstructor.md",
+    "docs/features/features.md",
+    "docs/features/frequency.md",
+    "docs/features/grammardict.md",
+    "docs/features/rootdict.md",
+    "docs/features/sutta_info.md",
+    "docs/feedback/add_missing_word.md",
+    "docs/feedback/bug_report.md",
+    "docs/feedback/correct_mistake.md",
+    "docs/how_to_cite.md",
+    "docs/index.md",
+    "docs/install/browser_extension.md",
+    "docs/install/dpd_app.md",
+    "docs/install/koreader.md",
+    "docs/install/linux.md",
+    "docs/install/mac.md",
+    "docs/install/win.md",
+    "docs/integrations/collated_tipitaka.md",
+    "docs/integrations/paliverse.md",
+    "docs/integrations/sutta_central.md",
+    "docs/integrations/sutta_central_express.md",
+    "docs/integrations/sutta_central_now.md",
+    "docs/integrations/tpr.md",
+    "docs/javascripts/pali_resources.js",
+    "docs/missing_words.md",
+    "docs/missing_words.pdf",
+    "docs/newsletters.md",
+    "docs/other_dicts.md",
+    "docs/pali_resources.md",
+    "docs/pics/collated_tipitaka/apparatus_and_scan.png",
+    "docs/pics/collated_tipitaka/multilingual.png",
+    "docs/pics/collated_tipitaka/search.png",
+    "docs/pics/collated_tipitaka/translation_and_dpd.png",
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_dark.png",
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_light.png",
+    "docs/pics/deconstructor/dinnantiādikāpīti_dark.png",
+    "docs/pics/deconstructor/dinnantiādikāpīti_light.png",
+    "docs/pics/deconstructor/dpd_deconstructor_folder_dark.png",
+    "docs/pics/deconstructor/dpd_deconstructor_folder_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_less_results_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_less_results_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_results_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_results_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_search_modes_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_search_modes_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_tab_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_tab_light.png",
+    "docs/pics/dpdict.net/dpdict_bd_too_many_dark.png",
+    "docs/pics/dpdict.net/dpdict_bd_too_many_light.png",
+    "docs/pics/dpdict.net/dpdict_deconstructor_dark.png",
+    "docs/pics/dpdict.net/dpdict_deconstructor_light.png",
+    "docs/pics/dpdict.net/dpdict_dpd_main_dark.png",
+    "docs/pics/dpdict.net/dpdict_dpd_main_light.png",
+    "docs/pics/dpdict.net/dpdict_dq_columns_dark.png",
+    "docs/pics/dpdict.net/dpdict_dq_columns_light.png",
+    "docs/pics/dpdict.net/dpdict_dq_export_dark.png",
+    "docs/pics/dpdict.net/dpdict_dq_export_light.png",
+    "docs/pics/dpdict.net/dpdict_dq_filters_dark.png",
+    "docs/pics/dpdict.net/dpdict_dq_filters_light.png",
+    "docs/pics/dpdict.net/dpdict_dq_presets_dark.png",
+    "docs/pics/dpdict.net/dpdict_dq_presets_light.png",
+    "docs/pics/dpdict.net/dpdict_dq_results_dark.png",
+    "docs/pics/dpdict.net/dpdict_dq_results_light.png",
+    "docs/pics/dpdict.net/dpdict_dq_tab_dark.png",
+    "docs/pics/dpdict.net/dpdict_dq_tab_light.png",
+    "docs/pics/dpdict.net/dpdict_epd_dark.png",
+    "docs/pics/dpdict.net/dpdict_epd_light.png",
+    "docs/pics/dpdict.net/dpdict_fullapge_dark.png",
+    "docs/pics/dpdict.net/dpdict_fullapge_light.png",
+    "docs/pics/dpdict.net/dpdict_grammar_dict_dark.png",
+    "docs/pics/dpdict.net/dpdict_grammar_dict_light.png",
+    "docs/pics/dpdict.net/dpdict_help_dark.png",
+    "docs/pics/dpdict.net/dpdict_help_light.png",
+    "docs/pics/dpdict.net/dpdict_no_results_found_dark.png",
+    "docs/pics/dpdict.net/dpdict_no_results_found_light.png",
+    "docs/pics/dpdict.net/dpdict_roots_dict_dark.png",
+    "docs/pics/dpdict.net/dpdict_roots_dict_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_examples_open_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_examples_open_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_font_size_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_font_size_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_niggahita_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_niggahita_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide_light.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_show_dark.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_show_light.png",
+    "docs/pics/dpdict.net/dpdict_summary_dark.png",
+    "docs/pics/dpdict.net/dpdict_summary_light.png",
+    "docs/pics/dpdict.net/dpdict_variant_dark.png",
+    "docs/pics/dpdict.net/dpdict_variant_light.png",
+    "docs/pics/extension/chrome_add_to_chrome_dark.png",
+    "docs/pics/extension/chrome_add_to_chrome_light.png",
+    "docs/pics/extension/firefox_add_popup_dark.png",
+    "docs/pics/extension/firefox_add_popup_light.png",
+    "docs/pics/extension/firefox_add_to_firefox_dark.png",
+    "docs/pics/extension/firefox_add_to_firefox_light.png",
+    "docs/pics/features/1pali2english_dark.png",
+    "docs/pics/features/1pali2english_light.png",
+    "docs/pics/features/2rootsdict_dark.png",
+    "docs/pics/features/2rootsdict_light.png",
+    "docs/pics/features/3english2pali_dark.png",
+    "docs/pics/features/3english2pali_light.png",
+    "docs/pics/features/5helpabbreviations_dark.png",
+    "docs/pics/features/5helpabbreviations_light.png",
+    "docs/pics/features/compact line_dark.png",
+    "docs/pics/features/compact line_light.png",
+    "docs/pics/features/compound family2_dark.png",
+    "docs/pics/features/compound family2_light.png",
+    "docs/pics/features/compound family_dark.png",
+    "docs/pics/features/compound family_light.png",
+    "docs/pics/features/declension_dark.png",
+    "docs/pics/features/declension_light.png",
+    "docs/pics/features/devanagari_dark.png",
+    "docs/pics/features/devanagari_light.png",
+    "docs/pics/features/eng-to-pali_dark.png",
+    "docs/pics/features/eng-to-pali_light.png",
+    "docs/pics/features/examples_dark.png",
+    "docs/pics/features/examples_light.png",
+    "docs/pics/features/frequency_dark.png",
+    "docs/pics/features/frequency_light.png",
+    "docs/pics/features/grammar2_dark.png",
+    "docs/pics/features/grammar2_light.png",
+    "docs/pics/features/grammar_dark.png",
+    "docs/pics/features/grammar_light.png",
+    "docs/pics/features/inflected forms_dark.png",
+    "docs/pics/features/inflected forms_light.png",
+    "docs/pics/features/renumbering_dark.png",
+    "docs/pics/features/renumbering_light.png",
+    "docs/pics/features/root family_dark.png",
+    "docs/pics/features/root family_light.png",
+    "docs/pics/features/wiki_dark.png",
+    "docs/pics/features/wiki_light.png",
+    "docs/pics/features/word_family_dark.png",
+    "docs/pics/features/word_family_light.png",
+    "docs/pics/feedback/add_a_missing_word_dark.png",
+    "docs/pics/feedback/add_a_missing_word_light.png",
+    "docs/pics/feedback/feedback_dark.png",
+    "docs/pics/feedback/feedback_light.png",
+    "docs/pics/feedback/github_issue_dark.png",
+    "docs/pics/feedback/github_issue_light.png",
+    "docs/pics/feedback/grammar_dark.png",
+    "docs/pics/feedback/grammar_light.png",
+    "docs/pics/feedback/inflection_dark.png",
+    "docs/pics/feedback/inflection_light.png",
+    "docs/pics/frequency/aññā-abhidhamma_dark.png",
+    "docs/pics/frequency/aññā-abhidhamma_light.png",
+    "docs/pics/frequency/aññā-visuddhimagga_dark.png",
+    "docs/pics/frequency/aññā-visuddhimagga_light.png",
+    "docs/pics/frequency/aññā_dark.png",
+    "docs/pics/frequency/aññā_light.png",
+    "docs/pics/frequency/frequency-overview_dark.png",
+    "docs/pics/frequency/frequency-overview_light.png",
+    "docs/pics/frequency/khuddaka_dark.png",
+    "docs/pics/frequency/khuddaka_light.png",
+    "docs/pics/frequency/vinaya-ṭīkā_dark.png",
+    "docs/pics/frequency/vinaya-ṭīkā_light.png",
+    "docs/pics/grammar/anupassinā_dark.png",
+    "docs/pics/grammar/anupassinā_light.png",
+    "docs/pics/grammar/mantavho_dark.png",
+    "docs/pics/grammar/mantavho_light.png",
+    "docs/pics/paliverse/dictionary_view_dark.png",
+    "docs/pics/paliverse/dictionary_view_light.png",
+    "docs/pics/paliverse/lookup_dark.png",
+    "docs/pics/paliverse/lookup_light.png",
+    "docs/pics/paliverse/main_light.png",
+    "docs/pics/paliverse/open_text_dark.png",
+    "docs/pics/paliverse/open_text_light.png",
+    "docs/pics/rootsdict/rootfamily_dark.png",
+    "docs/pics/rootsdict/rootfamily_light.png",
+    "docs/pics/rootsdict/rootinfo_dark.png",
+    "docs/pics/rootsdict/rootinfo_light.png",
+    "docs/pics/rootsdict/rootsdict_dark.png",
+    "docs/pics/rootsdict/rootsdict_light.png",
+    "docs/pics/rootsdict/rootsmatrix_dark.png",
+    "docs/pics/rootsdict/rootsmatrix_light.png",
+    "docs/pics/sutta_central/click_word_dark.jpg",
+    "docs/pics/sutta_central/click_word_light.jpg",
+    "docs/pics/sutta_central/views_english_dark.jpg",
+    "docs/pics/sutta_central/views_english_light.jpg",
+    "docs/pics/sutta_central/views_line_by_line_dark.jpg",
+    "docs/pics/sutta_central/views_line_by_line_light.jpg",
+    "docs/pics/sutta_central_express/lookup-dark.png",
+    "docs/pics/sutta_central_express/lookup-light.png",
+    "docs/pics/sutta_central_express/main-view-dark.png",
+    "docs/pics/sutta_central_express/main-view-light.png",
+    "docs/pics/sutta_central_express/turn-on-dark.png",
+    "docs/pics/sutta_central_express/turn-on-light.png",
+    "docs/pics/tpr/tpr_click_word_dark.png",
+    "docs/pics/tpr/tpr_click_word_light.png",
+    "docs/pics/tpr/tpr_grammar_info_dark.png",
+    "docs/pics/tpr/tpr_grammar_info_light.png",
+    "docs/pics/tpr/tpr_open_grammar_dark.png",
+    "docs/pics/tpr/tpr_open_grammar_light.png",
+    "docs/robots.txt",
+    "docs/stylesheets/extra.css",
+    "docs/stylesheets/pali_resources.css",
+    "docs/technical/api_endpoints.md",
+    "docs/webapp/cst_bold_def.md",
+    "docs/webapp/database_query.md",
+    "docs/webapp/dictionary_display.md",
+    "docs/webapp/index.md",
+    "docs/webapp/search.md",
+    "docs/webapp/settings.md",
+    "docs/webapp/summary.md",
+    "exporter/goldendict/javascript/variants.js",
+    "exporter/goldendict/templates/dpd_headword.jinja",
+    "exporter/variants/variants_exporter.py",
+    "exporter/variants/variants_header.html",
+    "exporter/webapp/README.md",
+    "exporter/webapp/data_classes.py",
+    "exporter/webapp/db_query.py",
+    "exporter/webapp/lazy_panels.py",
+    "exporter/webapp/main.py",
+    "exporter/webapp/precompressed_index.py",
+    "exporter/webapp/site_facts.py",
+    "exporter/webapp/static/app.js",
+    "exporter/webapp/static/bold_definitions.js",
+    "exporter/webapp/static/db_query.css",
+    "exporter/webapp/static/db_query.js",
+    "exporter/webapp/static/dpd.css",
+    "exporter/webapp/static/dpd.js",
+    "exporter/webapp/static/home.css",
+    "exporter/webapp/static/home.js",
+    "exporter/webapp/static/tipitaka_translations.js",
+    "exporter/webapp/static/tt.css",
+    "exporter/webapp/templates/abbreviations_other_summary.html",
+    "exporter/webapp/templates/abbreviations_summary.html",
+    "exporter/webapp/templates/deconstructor_summary.html",
+    "exporter/webapp/templates/dpd_headword.html",
+    "exporter/webapp/templates/dpd_summary.html",
+    "exporter/webapp/templates/epd_summary.html",
+    "exporter/webapp/templates/grammar_summary.html",
+    "exporter/webapp/templates/help_summary.html",
+    "exporter/webapp/templates/home.html",
+    "exporter/webapp/templates/manual_variant_summary.html",
+    "exporter/webapp/templates/root_summary.html",
+    "exporter/webapp/templates/see_summary.html",
+    "exporter/webapp/templates/spelling_summary.html",
+    "exporter/webapp/templates/variant.html",
+    "exporter/webapp/templates/variant_summary.html",
+    "exporter/webapp/templates/welcome.html",
+    "exporter/webapp/toolkit.py",
+    "gui2/README.md",
+    "gui2/appbar_updater.py",
+    "gui2/assets/icons/loading-animation.png",
+    "gui2/books.py",
+    "gui2/contributor_tabs.py",
+    "gui2/daily_log.py",
+    "gui2/data/additions_added.json",
+    "gui2/data/additions_bdhrs.json",
+    "gui2/data/additions_cjyeh.json",
+    "gui2/data/additions_suddhassaddho.json",
+    "gui2/data/contrib_lines_merged.json",
+    "gui2/data/db_test_exceptions_alice.tsv",
+    "gui2/data/db_test_exceptions_cjyeh.tsv",
+    "gui2/data/pass1_auto_bv.json",
+    "gui2/data/pass1_auto_cnd.json",
+    "gui2/data/pass1_auto_cp.json",
+    "gui2/data/pass1_auto_dhpa.json",
+    "gui2/data/pass1_auto_ja-1.json",
+    "gui2/data/pass1_auto_ja-2.json",
+    "gui2/data/pass1_auto_ja-3.json",
+    "gui2/data/pass1_auto_ja-4.json",
+    "gui2/data/pass1_auto_ja-5.json",
+    "gui2/data/pass1_auto_jaa.json",
+    "gui2/data/pass1_auto_kva.json",
+    "gui2/data/pass1_auto_mna.json",
+    "gui2/data/pass1_auto_mnd.json",
+    "gui2/data/pass1_auto_ne.json",
+    "gui2/data/pass1_auto_ps.json",
+    "gui2/data/pass1_auto_pv.json",
+    "gui2/data/pass1_auto_tha-ap.json",
+    "gui2/data/pass1_auto_thi-ap.json",
+    "gui2/data/pass1_auto_vv.json",
+    "gui2/database_manager.py",
+    "gui2/dpd_fields.py",
+    "gui2/dpd_fields_examples.py",
+    "gui2/dpd_fields_lists.py",
+    "gui2/filter_component.py",
+    "gui2/filter_presets_manager.py",
+    "gui2/filter_tab_view.py",
+    "gui2/inflection_templates_tab_view.py",
+    "gui2/main.py",
+    "gui2/pass1_add_controller.py",
+    "gui2/pass1_add_view.py",
+    "gui2/pass1_auto_controller.py",
+    "gui2/pass1_auto_view.py",
+    "gui2/pass1_context.py",
+    "gui2/pass1_file_manager.py",
+    "gui2/pass2_add_view.py",
+    "gui2/paths.py",
+    "gui2/preview.py",
+    "gui2/roots_tab_view.py",
+    "gui2/server_lifecycle.py",
+    "gui2/ui_utils.py",
+    "identity/css/dpd-css-and-fonts.css",
+    "identity/css/dpd.css",
+    "justfile",
+    "mkdocs.yaml",
+    "newsletter/useful_links.md",
+    "resources/bw2",
+    "resources/fdg_dpd",
+    "resources/other-dictionaries",
+    "resources/sc-data",
+    "scripts/README.md",
+    "scripts/bash/makedict.py",
+    "scripts/server_contrib/NEW_SERVER_RUNBOOK.md",
+    "scripts/server_contrib/README.md",
+    "scripts/server_contrib/add_contributor.sh",
+    "scripts/server_contrib/config_server.md",
+    "scripts/server_contrib/config_server.template",
+    "scripts/server_contrib/contrib_dashboard.py",
+    "scripts/server_contrib/contrib_pull.py",
+    "scripts/server_contrib/dpd-gui@.service",
+    "scripts/server_contrib/dpd-password.service",
+    "scripts/server_contrib/ensure_translation_db.py",
+    "scripts/server_contrib/maintenance_window.py",
+    "scripts/server_contrib/nginx_contrib.conf.template",
+    "scripts/server_contrib/nginx_contrib_user.conf.template",
+    "scripts/server_contrib/nginx_dashboard.conf.template",
+    "scripts/server_contrib/pages/asleep.html",
+    "scripts/server_contrib/pages/offline.html",
+    "scripts/server_contrib/password_change.py",
+    "scripts/server_contrib/password_service.py",
+    "scripts/server_contrib/server_setup.sh",
+    "scripts/server_contrib/set_password.sh",
+    "scripts/server_dpdict/README.md",
+    "shared_data/deconstructor/checked.csv",
+    "shared_data/deconstructor/manual_corrections.tsv",
+    "shared_data/deconstructor/sandhi_rules.tsv",
+    "shared_data/deconstructor/spelling_mistakes.tsv",
+    "shared_data/deconstructor/variant_readings.tsv",
+    "shared_data/reference/abbreviations.tsv",
+    "shared_data/user_dictionary.txt",
+    "tools/all_tipitaka_words.py",
+    "tools/contrib_notice.py",
+    "tools/css_manager.py",
+    "tools/cst_sc_text_sets.py",
+    "tools/cst_source/parsers/misc.py",
+    "tools/docs_changelog_and_release_notes.py",
+    "tools/docs_update_missing_words.py",
+    "tools/paths.py",
+    "tools/search_deadline.py",
+    "tools/speech_marks.json",
+    "tools/uposatha_day.ini",
+    "tools/uposatha_day.py"
+  ],
+  "deleted_upstream_paths": [
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png",
+    "docs/pics/deconstructor/dinnantiādikāpīti.png",
+    "docs/pics/deconstructor/dpd_deconstructor_folder.png",
+    "docs/pics/dpdict.net/dpdict_bd_less_results.png",
+    "docs/pics/dpdict.net/dpdict_bd_results.png",
+    "docs/pics/dpdict.net/dpdict_bd_search_modes.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2.png",
+    "docs/pics/dpdict.net/dpdict_bd_tab.png",
+    "docs/pics/dpdict.net/dpdict_bd_too_many.png",
+    "docs/pics/dpdict.net/dpdict_deconstructor.png",
+    "docs/pics/dpdict.net/dpdict_dpd_main.png",
+    "docs/pics/dpdict.net/dpdict_epd.png",
+    "docs/pics/dpdict.net/dpdict_fullapge.png",
+    "docs/pics/dpdict.net/dpdict_grammar_dict.png",
+    "docs/pics/dpdict.net/dpdict_help.png",
+    "docs/pics/dpdict.net/dpdict_no_results_found.png",
+    "docs/pics/dpdict.net/dpdict_roots_dict.png",
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_examples_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_font_size.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png",
+    "docs/pics/dpdict.net/dpdict_settings_niggahita.png",
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png",
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png",
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_show.png",
+    "docs/pics/dpdict.net/dpdict_summary.png",
+    "docs/pics/dpdict.net/dpdict_variant.png",
+    "docs/pics/extension/chrome_add_to_chrome.png",
+    "docs/pics/extension/firefox_add_popup.png",
+    "docs/pics/features/1pali2english.png",
+    "docs/pics/features/2rootsdict.png",
+    "docs/pics/features/3english2pali.png",
+    "docs/pics/features/5helpabbreviations.png",
+    "docs/pics/features/compact line.png",
+    "docs/pics/features/compound family.png",
+    "docs/pics/features/compound family2.png",
+    "docs/pics/features/declension.png",
+    "docs/pics/features/devanagari.png",
+    "docs/pics/features/eng-to-pali.png",
+    "docs/pics/features/examples.png",
+    "docs/pics/features/frequency.png",
+    "docs/pics/features/grammar.png",
+    "docs/pics/features/grammar2.png",
+    "docs/pics/features/inflected forms.png",
+    "docs/pics/features/renumbering.png",
+    "docs/pics/features/root family.png",
+    "docs/pics/features/wiki.png",
+    "docs/pics/features/word_family.png",
+    "docs/pics/feedback/add_a_missing_word.png",
+    "docs/pics/feedback/feedback.png",
+    "docs/pics/feedback/github_issue.png",
+    "docs/pics/feedback/grammar.png",
+    "docs/pics/feedback/inflection.png",
+    "docs/pics/frequency/aññā-abhidhamma.png",
+    "docs/pics/frequency/aññā-visuddhimagga.png",
+    "docs/pics/frequency/aññā.png",
+    "docs/pics/frequency/frequency-overview.png",
+    "docs/pics/frequency/khuddaka.png",
+    "docs/pics/frequency/vinaya-ṭīkā.png",
+    "docs/pics/grammar/anupassinā.png",
+    "docs/pics/grammar/mantavho.png",
+    "docs/pics/rootsdict/rootfamily.png",
+    "docs/pics/rootsdict/rootinfo.png",
+    "docs/pics/rootsdict/rootsdict.png",
+    "docs/pics/rootsdict/rootsmatrix.png",
+    "docs/pics/sutta_central/click_word.jpg",
+    "docs/pics/sutta_central/views_english.jpg",
+    "docs/pics/sutta_central/views_line_by_line.jpg",
+    "docs/pics/tpr/tpr_click_word.png",
+    "docs/pics/tpr/tpr_grammar_info.png",
+    "docs/pics/tpr/tpr_open_grammar.png",
+    "gui2/data/checked_alice.csv",
+    "gui2/data/manual_corrections_alice.tsv",
+    "gui2/data/pass1_auto_ap.json",
+    "scripts/extractor/_load_cone.py",
+    "scripts/extractor/_prompts.py",
+    "scripts/extractor/_read_cone.py",
+    "scripts/extractor/extract_cone.py",
+    "tools/fast_api_utils.py"
+  ],
+  "discuss_paths": [],
+  "from_upstream_sha": "ee38f7a84781d8758ce0633822e8660ec31169d9",
+  "generated_at": "2026-12-23T03:33:49+08:00",
+  "mapped_actions": {
+    "docs/abbreviations.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/abbreviations.md"
+      }
+    ],
+    "docs/changelog.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/changelog.md"
+      }
+    ],
+    "docs/features/deconstructor.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/features/deconstructor.md"
+      }
+    ],
+    "docs/features/features.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/features/features.md"
+      }
+    ],
+    "docs/features/frequency.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/features/frequency.md"
+      }
+    ],
+    "docs/features/grammardict.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/features/grammardict.md"
+      }
+    ],
+    "docs/features/rootdict.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/features/rootdict.md"
+      }
+    ],
+    "docs/features/sutta_info.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/features/sutta_info.md"
+      }
+    ],
+    "docs/feedback/add_missing_word.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/feedback/add_missing_word.md"
+      }
+    ],
+    "docs/feedback/bug_report.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/feedback/bug_report.md"
+      }
+    ],
+    "docs/feedback/correct_mistake.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/feedback/correct_mistake.md"
+      }
+    ],
+    "docs/how_to_cite.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/how_to_cite.md"
+      }
+    ],
+    "docs/index.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/index.md"
+      }
+    ],
+    "docs/install/browser_extension.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/install/browser_extension.md"
+      }
+    ],
+    "docs/install/dpd_app.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/install/dpd_app.md"
+      }
+    ],
+    "docs/install/koreader.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/install/koreader.md"
+      }
+    ],
+    "docs/install/linux.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/install/linux.md"
+      }
+    ],
+    "docs/install/mac.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/install/mac.md"
+      }
+    ],
+    "docs/install/win.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/install/win.md"
+      }
+    ],
+    "docs/integrations/collated_tipitaka.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/integrations/collated_tipitaka.md"
+      }
+    ],
+    "docs/integrations/paliverse.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/integrations/paliverse.md"
+      }
+    ],
+    "docs/integrations/sutta_central.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/integrations/sutta_central.md"
+      }
+    ],
+    "docs/integrations/sutta_central_express.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/integrations/sutta_central_express.md"
+      }
+    ],
+    "docs/integrations/sutta_central_now.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/integrations/sutta_central_now.md"
+      }
+    ],
+    "docs/integrations/tpr.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/integrations/tpr.md"
+      }
+    ],
+    "docs/javascripts/pali_resources.js": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/javascripts/pali_resources.js"
+      }
+    ],
+    "docs/missing_words.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/missing_words.md"
+      }
+    ],
+    "docs/missing_words.pdf": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/missing_words.pdf"
+      }
+    ],
+    "docs/newsletters.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/newsletters.md"
+      }
+    ],
+    "docs/other_dicts.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/other_dicts.md"
+      }
+    ],
+    "docs/pali_resources.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pali_resources.md"
+      }
+    ],
+    "docs/pics/collated_tipitaka/apparatus_and_scan.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/collated_tipitaka/apparatus_and_scan.png"
+      }
+    ],
+    "docs/pics/collated_tipitaka/multilingual.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/collated_tipitaka/multilingual.png"
+      }
+    ],
+    "docs/pics/collated_tipitaka/search.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/collated_tipitaka/search.png"
+      }
+    ],
+    "docs/pics/collated_tipitaka/translation_and_dpd.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/collated_tipitaka/translation_and_dpd.png"
+      }
+    ],
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png"
+      }
+    ],
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_dark.png"
+      }
+    ],
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_light.png"
+      }
+    ],
+    "docs/pics/deconstructor/dinnantiādikāpīti.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/dinnantiādikāpīti.png"
+      }
+    ],
+    "docs/pics/deconstructor/dinnantiādikāpīti_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/dinnantiādikāpīti_dark.png"
+      }
+    ],
+    "docs/pics/deconstructor/dinnantiādikāpīti_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/dinnantiādikāpīti_light.png"
+      }
+    ],
+    "docs/pics/deconstructor/dpd_deconstructor_folder.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/dpd_deconstructor_folder.png"
+      }
+    ],
+    "docs/pics/deconstructor/dpd_deconstructor_folder_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/dpd_deconstructor_folder_dark.png"
+      }
+    ],
+    "docs/pics/deconstructor/dpd_deconstructor_folder_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/deconstructor/dpd_deconstructor_folder_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_less_results.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_less_results.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_less_results_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_less_results_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_less_results_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_less_results_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_results.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_results.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_results_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_results_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_results_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_results_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_search_modes.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_search_modes.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_search_modes_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_search_modes_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_search_modes_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_search_modes_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_searchbox1.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_searchbox1_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_searchbox1_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_searchbox2.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_searchbox2_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_searchbox2_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_tab.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_tab.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_tab_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_tab_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_tab_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_tab_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_too_many.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_too_many.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_too_many_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_too_many_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_bd_too_many_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_bd_too_many_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_deconstructor.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_deconstructor.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_deconstructor_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_deconstructor_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_deconstructor_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_deconstructor_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dpd_main.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dpd_main.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dpd_main_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dpd_main_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dpd_main_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dpd_main_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_columns_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_columns_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_columns_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_columns_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_export_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_export_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_export_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_export_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_filters_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_filters_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_filters_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_filters_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_presets_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_presets_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_presets_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_presets_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_results_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_results_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_results_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_results_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_tab_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_tab_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_dq_tab_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_dq_tab_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_epd.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_epd.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_epd_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_epd_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_epd_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_epd_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_fullapge.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_fullapge.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_fullapge_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_fullapge_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_fullapge_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_fullapge_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_grammar_dict.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_grammar_dict.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_grammar_dict_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_grammar_dict_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_grammar_dict_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_grammar_dict_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_help.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_help.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_help_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_help_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_help_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_help_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_no_results_found.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_no_results_found.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_no_results_found_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_no_results_found_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_no_results_found_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_no_results_found_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_roots_dict.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_roots_dict.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_roots_dict_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_roots_dict_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_roots_dict_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_roots_dict_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_example_closed_open.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_example_closed_open_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_example_closed_open_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_examples_open.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_examples_open.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_examples_open_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_examples_open_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_examples_open_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_examples_open_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_font_size.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_font_size.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_font_size_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_font_size_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_font_size_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_font_size_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_grammar_button_open.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_grammar_button_open_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_grammar_button_open_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_grammar_open.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_grammar_open_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_grammar_open_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_light_dark_mode.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_light_dark_mode_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_light_dark_mode_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_niggahita.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_niggahita.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_niggahita_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_niggahita_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_niggahita_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_niggahita_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_one_button_at_a_time_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_one_button_at_a_time_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_sandhi_hide_show_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_sandhi_hide_show_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_sans_serif.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_sans_serif_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_sans_serif_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_summary_hide.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_summary_hide_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_summary_hide_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_summary_show.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_summary_show.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_summary_show_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_summary_show_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_settings_summary_show_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_settings_summary_show_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_summary.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_summary.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_summary_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_summary_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_summary_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_summary_light.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_variant.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_variant.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_variant_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_variant_dark.png"
+      }
+    ],
+    "docs/pics/dpdict.net/dpdict_variant_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/dpdict.net/dpdict_variant_light.png"
+      }
+    ],
+    "docs/pics/extension/chrome_add_to_chrome.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/chrome_add_to_chrome.png"
+      }
+    ],
+    "docs/pics/extension/chrome_add_to_chrome_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/chrome_add_to_chrome_dark.png"
+      }
+    ],
+    "docs/pics/extension/chrome_add_to_chrome_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/chrome_add_to_chrome_light.png"
+      }
+    ],
+    "docs/pics/extension/firefox_add_popup.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/firefox_add_popup.png"
+      }
+    ],
+    "docs/pics/extension/firefox_add_popup_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/firefox_add_popup_dark.png"
+      }
+    ],
+    "docs/pics/extension/firefox_add_popup_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/firefox_add_popup_light.png"
+      }
+    ],
+    "docs/pics/extension/firefox_add_to_firefox_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/firefox_add_to_firefox_dark.png"
+      }
+    ],
+    "docs/pics/extension/firefox_add_to_firefox_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/extension/firefox_add_to_firefox_light.png"
+      }
+    ],
+    "docs/pics/features/1pali2english.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/1pali2english.png"
+      }
+    ],
+    "docs/pics/features/1pali2english_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/1pali2english_dark.png"
+      }
+    ],
+    "docs/pics/features/1pali2english_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/1pali2english_light.png"
+      }
+    ],
+    "docs/pics/features/2rootsdict.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/2rootsdict.png"
+      }
+    ],
+    "docs/pics/features/2rootsdict_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/2rootsdict_dark.png"
+      }
+    ],
+    "docs/pics/features/2rootsdict_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/2rootsdict_light.png"
+      }
+    ],
+    "docs/pics/features/3english2pali.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/3english2pali.png"
+      }
+    ],
+    "docs/pics/features/3english2pali_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/3english2pali_dark.png"
+      }
+    ],
+    "docs/pics/features/3english2pali_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/3english2pali_light.png"
+      }
+    ],
+    "docs/pics/features/5helpabbreviations.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/5helpabbreviations.png"
+      }
+    ],
+    "docs/pics/features/5helpabbreviations_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/5helpabbreviations_dark.png"
+      }
+    ],
+    "docs/pics/features/5helpabbreviations_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/5helpabbreviations_light.png"
+      }
+    ],
+    "docs/pics/features/compact line.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compact line.png"
+      }
+    ],
+    "docs/pics/features/compact line_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compact line_dark.png"
+      }
+    ],
+    "docs/pics/features/compact line_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compact line_light.png"
+      }
+    ],
+    "docs/pics/features/compound family.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compound family.png"
+      }
+    ],
+    "docs/pics/features/compound family2.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compound family2.png"
+      }
+    ],
+    "docs/pics/features/compound family2_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compound family2_dark.png"
+      }
+    ],
+    "docs/pics/features/compound family2_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compound family2_light.png"
+      }
+    ],
+    "docs/pics/features/compound family_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compound family_dark.png"
+      }
+    ],
+    "docs/pics/features/compound family_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/compound family_light.png"
+      }
+    ],
+    "docs/pics/features/declension.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/declension.png"
+      }
+    ],
+    "docs/pics/features/declension_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/declension_dark.png"
+      }
+    ],
+    "docs/pics/features/declension_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/declension_light.png"
+      }
+    ],
+    "docs/pics/features/devanagari.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/devanagari.png"
+      }
+    ],
+    "docs/pics/features/devanagari_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/devanagari_dark.png"
+      }
+    ],
+    "docs/pics/features/devanagari_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/devanagari_light.png"
+      }
+    ],
+    "docs/pics/features/eng-to-pali.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/eng-to-pali.png"
+      }
+    ],
+    "docs/pics/features/eng-to-pali_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/eng-to-pali_dark.png"
+      }
+    ],
+    "docs/pics/features/eng-to-pali_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/eng-to-pali_light.png"
+      }
+    ],
+    "docs/pics/features/examples.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/examples.png"
+      }
+    ],
+    "docs/pics/features/examples_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/examples_dark.png"
+      }
+    ],
+    "docs/pics/features/examples_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/examples_light.png"
+      }
+    ],
+    "docs/pics/features/frequency.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/frequency.png"
+      }
+    ],
+    "docs/pics/features/frequency_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/frequency_dark.png"
+      }
+    ],
+    "docs/pics/features/frequency_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/frequency_light.png"
+      }
+    ],
+    "docs/pics/features/grammar.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/grammar.png"
+      }
+    ],
+    "docs/pics/features/grammar2.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/grammar2.png"
+      }
+    ],
+    "docs/pics/features/grammar2_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/grammar2_dark.png"
+      }
+    ],
+    "docs/pics/features/grammar2_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/grammar2_light.png"
+      }
+    ],
+    "docs/pics/features/grammar_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/grammar_dark.png"
+      }
+    ],
+    "docs/pics/features/grammar_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/grammar_light.png"
+      }
+    ],
+    "docs/pics/features/inflected forms.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/inflected forms.png"
+      }
+    ],
+    "docs/pics/features/inflected forms_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/inflected forms_dark.png"
+      }
+    ],
+    "docs/pics/features/inflected forms_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/inflected forms_light.png"
+      }
+    ],
+    "docs/pics/features/renumbering.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/renumbering.png"
+      }
+    ],
+    "docs/pics/features/renumbering_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/renumbering_dark.png"
+      }
+    ],
+    "docs/pics/features/renumbering_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/renumbering_light.png"
+      }
+    ],
+    "docs/pics/features/root family.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/root family.png"
+      }
+    ],
+    "docs/pics/features/root family_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/root family_dark.png"
+      }
+    ],
+    "docs/pics/features/root family_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/root family_light.png"
+      }
+    ],
+    "docs/pics/features/wiki.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/wiki.png"
+      }
+    ],
+    "docs/pics/features/wiki_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/wiki_dark.png"
+      }
+    ],
+    "docs/pics/features/wiki_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/wiki_light.png"
+      }
+    ],
+    "docs/pics/features/word_family.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/word_family.png"
+      }
+    ],
+    "docs/pics/features/word_family_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/word_family_dark.png"
+      }
+    ],
+    "docs/pics/features/word_family_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/features/word_family_light.png"
+      }
+    ],
+    "docs/pics/feedback/add_a_missing_word.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/add_a_missing_word.png"
+      }
+    ],
+    "docs/pics/feedback/add_a_missing_word_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/add_a_missing_word_dark.png"
+      }
+    ],
+    "docs/pics/feedback/add_a_missing_word_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/add_a_missing_word_light.png"
+      }
+    ],
+    "docs/pics/feedback/feedback.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/feedback.png"
+      }
+    ],
+    "docs/pics/feedback/feedback_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/feedback_dark.png"
+      }
+    ],
+    "docs/pics/feedback/feedback_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/feedback_light.png"
+      }
+    ],
+    "docs/pics/feedback/github_issue.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/github_issue.png"
+      }
+    ],
+    "docs/pics/feedback/github_issue_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/github_issue_dark.png"
+      }
+    ],
+    "docs/pics/feedback/github_issue_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/github_issue_light.png"
+      }
+    ],
+    "docs/pics/feedback/grammar.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/grammar.png"
+      }
+    ],
+    "docs/pics/feedback/grammar_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/grammar_dark.png"
+      }
+    ],
+    "docs/pics/feedback/grammar_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/grammar_light.png"
+      }
+    ],
+    "docs/pics/feedback/inflection.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/inflection.png"
+      }
+    ],
+    "docs/pics/feedback/inflection_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/inflection_dark.png"
+      }
+    ],
+    "docs/pics/feedback/inflection_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/feedback/inflection_light.png"
+      }
+    ],
+    "docs/pics/frequency/aññā-abhidhamma.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā-abhidhamma.png"
+      }
+    ],
+    "docs/pics/frequency/aññā-abhidhamma_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā-abhidhamma_dark.png"
+      }
+    ],
+    "docs/pics/frequency/aññā-abhidhamma_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā-abhidhamma_light.png"
+      }
+    ],
+    "docs/pics/frequency/aññā-visuddhimagga.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā-visuddhimagga.png"
+      }
+    ],
+    "docs/pics/frequency/aññā-visuddhimagga_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā-visuddhimagga_dark.png"
+      }
+    ],
+    "docs/pics/frequency/aññā-visuddhimagga_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā-visuddhimagga_light.png"
+      }
+    ],
+    "docs/pics/frequency/aññā.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā.png"
+      }
+    ],
+    "docs/pics/frequency/aññā_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā_dark.png"
+      }
+    ],
+    "docs/pics/frequency/aññā_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/aññā_light.png"
+      }
+    ],
+    "docs/pics/frequency/frequency-overview.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/frequency-overview.png"
+      }
+    ],
+    "docs/pics/frequency/frequency-overview_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/frequency-overview_dark.png"
+      }
+    ],
+    "docs/pics/frequency/frequency-overview_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/frequency-overview_light.png"
+      }
+    ],
+    "docs/pics/frequency/khuddaka.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/khuddaka.png"
+      }
+    ],
+    "docs/pics/frequency/khuddaka_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/khuddaka_dark.png"
+      }
+    ],
+    "docs/pics/frequency/khuddaka_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/khuddaka_light.png"
+      }
+    ],
+    "docs/pics/frequency/vinaya-ṭīkā.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/vinaya-ṭīkā.png"
+      }
+    ],
+    "docs/pics/frequency/vinaya-ṭīkā_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/vinaya-ṭīkā_dark.png"
+      }
+    ],
+    "docs/pics/frequency/vinaya-ṭīkā_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/frequency/vinaya-ṭīkā_light.png"
+      }
+    ],
+    "docs/pics/grammar/anupassinā.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/grammar/anupassinā.png"
+      }
+    ],
+    "docs/pics/grammar/anupassinā_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/grammar/anupassinā_dark.png"
+      }
+    ],
+    "docs/pics/grammar/anupassinā_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/grammar/anupassinā_light.png"
+      }
+    ],
+    "docs/pics/grammar/mantavho.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/grammar/mantavho.png"
+      }
+    ],
+    "docs/pics/grammar/mantavho_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/grammar/mantavho_dark.png"
+      }
+    ],
+    "docs/pics/grammar/mantavho_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/grammar/mantavho_light.png"
+      }
+    ],
+    "docs/pics/paliverse/dictionary_view_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/dictionary_view_dark.png"
+      }
+    ],
+    "docs/pics/paliverse/dictionary_view_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/dictionary_view_light.png"
+      }
+    ],
+    "docs/pics/paliverse/lookup_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/lookup_dark.png"
+      }
+    ],
+    "docs/pics/paliverse/lookup_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/lookup_light.png"
+      }
+    ],
+    "docs/pics/paliverse/main_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/main_light.png"
+      }
+    ],
+    "docs/pics/paliverse/open_text_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/open_text_dark.png"
+      }
+    ],
+    "docs/pics/paliverse/open_text_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/paliverse/open_text_light.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootfamily.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootfamily.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootfamily_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootfamily_dark.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootfamily_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootfamily_light.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootinfo.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootinfo.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootinfo_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootinfo_dark.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootinfo_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootinfo_light.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootsdict.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootsdict.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootsdict_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootsdict_dark.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootsdict_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootsdict_light.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootsmatrix.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootsmatrix.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootsmatrix_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootsmatrix_dark.png"
+      }
+    ],
+    "docs/pics/rootsdict/rootsmatrix_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/rootsdict/rootsmatrix_light.png"
+      }
+    ],
+    "docs/pics/sutta_central/click_word.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/click_word.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/click_word_dark.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/click_word_dark.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/click_word_light.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/click_word_light.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/views_english.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/views_english.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/views_english_dark.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/views_english_dark.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/views_english_light.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/views_english_light.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/views_line_by_line.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/views_line_by_line.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/views_line_by_line_dark.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/views_line_by_line_dark.jpg"
+      }
+    ],
+    "docs/pics/sutta_central/views_line_by_line_light.jpg": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central/views_line_by_line_light.jpg"
+      }
+    ],
+    "docs/pics/sutta_central_express/lookup-dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central_express/lookup-dark.png"
+      }
+    ],
+    "docs/pics/sutta_central_express/lookup-light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central_express/lookup-light.png"
+      }
+    ],
+    "docs/pics/sutta_central_express/main-view-dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central_express/main-view-dark.png"
+      }
+    ],
+    "docs/pics/sutta_central_express/main-view-light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central_express/main-view-light.png"
+      }
+    ],
+    "docs/pics/sutta_central_express/turn-on-dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central_express/turn-on-dark.png"
+      }
+    ],
+    "docs/pics/sutta_central_express/turn-on-light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/sutta_central_express/turn-on-light.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_click_word.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_click_word.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_click_word_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_click_word_dark.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_click_word_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_click_word_light.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_grammar_info.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_grammar_info.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_grammar_info_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_grammar_info_dark.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_grammar_info_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_grammar_info_light.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_open_grammar.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_open_grammar.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_open_grammar_dark.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_open_grammar_dark.png"
+      }
+    ],
+    "docs/pics/tpr/tpr_open_grammar_light.png": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/pics/tpr/tpr_open_grammar_light.png"
+      }
+    ],
+    "docs/robots.txt": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/robots.txt"
+      }
+    ],
+    "docs/stylesheets/extra.css": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/stylesheets/extra.css"
+      }
+    ],
+    "docs/stylesheets/pali_resources.css": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/stylesheets/pali_resources.css"
+      }
+    ],
+    "docs/technical/api_endpoints.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/technical/api_endpoints.md"
+      }
+    ],
+    "docs/webapp/cst_bold_def.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/cst_bold_def.md"
+      }
+    ],
+    "docs/webapp/database_query.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/database_query.md"
+      }
+    ],
+    "docs/webapp/dictionary_display.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/dictionary_display.md"
+      }
+    ],
+    "docs/webapp/index.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/index.md"
+      }
+    ],
+    "docs/webapp/search.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/search.md"
+      }
+    ],
+    "docs/webapp/settings.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/settings.md"
+      }
+    ],
+    "docs/webapp/summary.md": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "docs_rus/",
+        "local_target_path": "docs_rus/webapp/summary.md"
+      }
+    ],
+    "exporter/goldendict/javascript/variants.js": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/goldendict/ru_components/javascript/",
+        "local_target_path": "exporter/goldendict/ru_components/javascript/variants.js"
+      }
+    ],
+    "exporter/goldendict/templates/dpd_headword.jinja": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/goldendict/ru_components/templates/",
+        "local_target_path": "exporter/goldendict/ru_components/templates/dpd_headword.jinja"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/goldendict/sbs_templates/",
+        "local_target_path": "exporter/goldendict/sbs_templates/dpd_headword.jinja"
+      }
+    ],
+    "exporter/webapp/data_classes.py": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/data_classes_ru.py",
+        "local_target_path": "exporter/webapp/data_classes_ru.py"
+      }
+    ],
+    "exporter/webapp/main.py": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/main_ru.py",
+        "local_target_path": "exporter/webapp/main_ru.py"
+      }
+    ],
+    "exporter/webapp/templates/abbreviations_other_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/abbreviations_other_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/abbreviations_other_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/abbreviations_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/abbreviations_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/abbreviations_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/deconstructor_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/deconstructor_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/deconstructor_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/dpd_headword.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/dpd_headword.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/dpd_headword.html"
+      }
+    ],
+    "exporter/webapp/templates/dpd_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/dpd_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/dpd_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/epd_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/epd_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/epd_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/grammar_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/grammar_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/grammar_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/help_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/help_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/help_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/home.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/home.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/home.html"
+      }
+    ],
+    "exporter/webapp/templates/manual_variant_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/manual_variant_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/manual_variant_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/root_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/root_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/root_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/see_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/see_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/see_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/spelling_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/spelling_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/spelling_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/variant.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/variant.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/variant.html"
+      }
+    ],
+    "exporter/webapp/templates/variant_summary.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/variant_summary.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/variant_summary.html"
+      }
+    ],
+    "exporter/webapp/templates/welcome.html": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/ru_templates/",
+        "local_target_path": "exporter/webapp/ru_templates/welcome.html"
+      },
+      {
+        "category": "sbs_copies",
+        "local_path": "exporter/webapp/sbs_templates/",
+        "local_target_path": "exporter/webapp/sbs_templates/welcome.html"
+      }
+    ],
+    "exporter/webapp/toolkit.py": [
+      {
+        "category": "russian_copies",
+        "local_path": "exporter/webapp/toolkit_ru.py",
+        "local_target_path": "exporter/webapp/toolkit_ru.py"
+      }
+    ],
+    "gui2/dpd_fields.py": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "gui2/dps_fields.py",
+        "local_target_path": "gui2/dps_fields.py"
+      }
+    ],
+    "gui2/dpd_fields_examples.py": [
+      {
+        "category": "dps_copies",
+        "local_path": "gui2/dps_example_field.py",
+        "local_target_path": "gui2/dps_example_field.py"
+      }
+    ],
+    "gui2/dpd_fields_lists.py": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "gui2/dps_fields_lists.py",
+        "local_target_path": "gui2/dps_fields_lists.py"
+      }
+    ],
+    "gui2/pass2_add_view.py": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "gui2/dps_view.py",
+        "local_target_path": "gui2/dps_view.py"
+      }
+    ],
+    "mkdocs.yaml": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "mkdocs_ru.yaml",
+        "local_target_path": "mkdocs_ru.yaml"
+      }
+    ],
+    "scripts/bash/makedict.py": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "scripts/bash/make_dpd.sh",
+        "local_target_path": "scripts/bash/make_dpd.sh"
+      },
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "scripts/bash/make_ru_dpd.sh",
+        "local_target_path": "scripts/bash/make_ru_dpd.sh"
+      }
+    ],
+    "shared_data/reference/abbreviations.tsv": [
+      {
+        "category": "russian_copies",
+        "local_path": "shared_data/reference_ru/",
+        "local_target_path": "shared_data/reference_ru/abbreviations.tsv"
+      }
+    ],
+    "tools/paths.py": [
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "tools/paths_ru.py",
+        "local_target_path": "tools/paths_ru.py"
+      },
+      {
+        "category": "inspired_by_upstream",
+        "local_path": "tools/paths_dps.py",
+        "local_target_path": "tools/paths_dps.py"
+      }
+    ]
+  },
+  "needs_classification_paths": [
+    "exporter/webapp/db_query.py",
+    "exporter/webapp/lazy_panels.py",
+    "exporter/webapp/site_facts.py",
+    "exporter/webapp/static/db_query.css",
+    "exporter/webapp/static/db_query.js",
+    "gui2/assets/icons/loading-animation.png",
+    "gui2/data/additions_bdhrs.json",
+    "gui2/data/additions_cjyeh.json",
+    "gui2/data/additions_suddhassaddho.json",
+    "gui2/data/db_test_exceptions_cjyeh.tsv",
+    "gui2/data/pass1_auto_cnd.json",
+    "gui2/data/pass1_auto_dhpa.json",
+    "gui2/data/pass1_auto_ja-1.json",
+    "gui2/data/pass1_auto_ja-2.json",
+    "gui2/data/pass1_auto_ja-3.json",
+    "gui2/data/pass1_auto_ja-4.json",
+    "gui2/data/pass1_auto_ja-5.json",
+    "gui2/data/pass1_auto_jaa.json",
+    "gui2/data/pass1_auto_kva.json",
+    "gui2/data/pass1_auto_mna.json",
+    "gui2/data/pass1_auto_mnd.json",
+    "gui2/data/pass1_auto_ne.json",
+    "gui2/data/pass1_auto_ps.json",
+    "gui2/data/pass1_auto_tha-ap.json",
+    "gui2/data/pass1_auto_thi-ap.json",
+    "gui2/server_lifecycle.py",
+    "scripts/server_contrib/contrib_dashboard.py",
+    "scripts/server_contrib/dpd-password.service",
+    "scripts/server_contrib/ensure_translation_db.py",
+    "scripts/server_contrib/nginx_dashboard.conf.template",
+    "scripts/server_contrib/pages/asleep.html",
+    "scripts/server_contrib/pages/offline.html",
+    "scripts/server_contrib/password_change.py",
+    "scripts/server_contrib/password_service.py",
+    "scripts/server_contrib/set_password.sh",
+    "scripts/server_dpdict/README.md",
+    "tools/contrib_notice.py",
+    "tools/docs_update_missing_words.py"
+  ],
+  "target_upstream_ref": "upstream/main",
+  "to_upstream_sha": "8dd95f5c096465faea2bcfb9121b76b18268f52c",
+  "unregistered_local_paths": [
+    "docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png",
+    "docs/pics/deconstructor/dinnantiādikāpīti.png",
+    "docs/pics/deconstructor/dpd_deconstructor_folder.png",
+    "docs/pics/dpdict.net/dpdict_bd_less_results.png",
+    "docs/pics/dpdict.net/dpdict_bd_results.png",
+    "docs/pics/dpdict.net/dpdict_bd_search_modes.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox1.png",
+    "docs/pics/dpdict.net/dpdict_bd_searchbox2.png",
+    "docs/pics/dpdict.net/dpdict_bd_tab.png",
+    "docs/pics/dpdict.net/dpdict_bd_too_many.png",
+    "docs/pics/dpdict.net/dpdict_deconstructor.png",
+    "docs/pics/dpdict.net/dpdict_dpd_main.png",
+    "docs/pics/dpdict.net/dpdict_epd.png",
+    "docs/pics/dpdict.net/dpdict_fullapge.png",
+    "docs/pics/dpdict.net/dpdict_grammar_dict.png",
+    "docs/pics/dpdict.net/dpdict_help.png",
+    "docs/pics/dpdict.net/dpdict_no_results_found.png",
+    "docs/pics/dpdict.net/dpdict_roots_dict.png",
+    "docs/pics/dpdict.net/dpdict_settings_example_closed_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_examples_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_font_size.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_grammar_open.png",
+    "docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png",
+    "docs/pics/dpdict.net/dpdict_settings_niggahita.png",
+    "docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png",
+    "docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png",
+    "docs/pics/dpdict.net/dpdict_settings_sans_serif.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_hide.png",
+    "docs/pics/dpdict.net/dpdict_settings_summary_show.png",
+    "docs/pics/dpdict.net/dpdict_summary.png",
+    "docs/pics/dpdict.net/dpdict_variant.png",
+    "docs/pics/features/1pali2english.png",
+    "docs/pics/features/2rootsdict.png",
+    "docs/pics/features/3english2pali.png",
+    "docs/pics/features/5helpabbreviations.png",
+    "docs/pics/features/compact line.png",
+    "docs/pics/features/compound family.png",
+    "docs/pics/features/compound family2.png",
+    "docs/pics/features/declension.png",
+    "docs/pics/features/devanagari.png",
+    "docs/pics/features/eng-to-pali.png",
+    "docs/pics/features/examples.png",
+    "docs/pics/features/frequency.png",
+    "docs/pics/features/grammar.png",
+    "docs/pics/features/grammar2.png",
+    "docs/pics/features/inflected forms.png",
+    "docs/pics/features/renumbering.png",
+    "docs/pics/features/root family.png",
+    "docs/pics/features/wiki.png",
+    "docs/pics/features/word_family.png",
+    "docs/pics/feedback/add_a_missing_word.png",
+    "docs/pics/feedback/feedback.png",
+    "docs/pics/feedback/github_issue.png",
+    "docs/pics/feedback/grammar.png",
+    "docs/pics/feedback/inflection.png",
+    "docs/pics/frequency/aññā-abhidhamma.png",
+    "docs/pics/frequency/aññā-visuddhimagga.png",
+    "docs/pics/frequency/aññā.png",
+    "docs/pics/frequency/frequency-overview.png",
+    "docs/pics/frequency/khuddaka.png",
+    "docs/pics/frequency/vinaya-ṭīkā.png",
+    "docs/pics/grammar/anupassinā.png",
+    "docs/pics/grammar/mantavho.png",
+    "docs/pics/rootsdict/rootfamily.png",
+    "docs/pics/rootsdict/rootinfo.png",
+    "docs/pics/rootsdict/rootsdict.png",
+    "docs/pics/rootsdict/rootsmatrix.png",
+    "docs/pics/sutta_central/click_word.jpg",
+    "docs/pics/sutta_central/views_english.jpg",
+    "docs/pics/sutta_central/views_line_by_line.jpg",
+    "docs/pics/tpr/tpr_click_word.png",
+    "docs/pics/tpr/tpr_grammar_info.png",
+    "docs/pics/tpr/tpr_open_grammar.png"
+  ],
+  "upstream_deleted_orphans": [
+    "docs/pics/extension/chrome_add_to_chrome.png",
+    "docs/pics/extension/firefox_add_popup.png",
+    "gui2/data/pass1_auto_ap.json",
+    "scripts/extractor/_load_cone.py",
+    "scripts/extractor/_prompts.py",
+    "scripts/extractor/_read_cone.py",
+    "scripts/extractor/extract_cone.py",
+    "tools/fast_api_utils.py"
+  ]
+}

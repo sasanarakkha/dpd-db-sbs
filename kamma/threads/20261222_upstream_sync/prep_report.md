@@ -1,0 +1,655 @@
+# Upstream Sync Preparation Report
+
+## Upstream Range
+- From: `ee38f7a84781d8758ce0633822e8660ec31169d9`
+- To: `8dd95f5c096465faea2bcfb9121b76b18268f52c`
+
+## Registry Validation Status
+OK: Registry is valid.
+
+## Modified - Tracked Files
+- .gitignore
+- AGENTS.md
+- db/models.py
+- exporter/webapp/data_classes.py
+- exporter/webapp/static/app.js
+- gui2/main.py
+
+## Modified - Shadow Sources
+- `exporter/goldendict/javascript/variants.js` -> shadows: exporter/goldendict/ru_components/javascript/
+- `exporter/goldendict/templates/dpd_headword.jinja` -> shadows: exporter/goldendict/ru_components/templates/, exporter/goldendict/sbs_templates/
+- `exporter/webapp/data_classes.py` -> shadows: exporter/webapp/data_classes_ru.py
+- `exporter/webapp/main.py` -> shadows: exporter/webapp/main_ru.py
+- `exporter/webapp/templates/abbreviations_other_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/abbreviations_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/deconstructor_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/dpd_headword.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/dpd_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/epd_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/grammar_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/help_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/home.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/manual_variant_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/root_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/see_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/spelling_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/variant.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/variant_summary.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/templates/welcome.html` -> shadows: exporter/webapp/ru_templates/, exporter/webapp/sbs_templates/
+- `exporter/webapp/toolkit.py` -> shadows: exporter/webapp/toolkit_ru.py
+- `gui2/dpd_fields_examples.py` -> shadows: gui2/dps_example_field.py
+- `shared_data/reference/abbreviations.tsv` -> shadows: shared_data/reference_ru/
+
+## Modified - Inspired Sources
+- `docs/abbreviations.md` -> inspired: docs_rus/
+- `docs/changelog.md` -> inspired: docs_rus/
+- `docs/features/deconstructor.md` -> inspired: docs_rus/
+- `docs/features/features.md` -> inspired: docs_rus/
+- `docs/features/frequency.md` -> inspired: docs_rus/
+- `docs/features/grammardict.md` -> inspired: docs_rus/
+- `docs/features/rootdict.md` -> inspired: docs_rus/
+- `docs/features/sutta_info.md` -> inspired: docs_rus/
+- `docs/feedback/add_missing_word.md` -> inspired: docs_rus/
+- `docs/feedback/bug_report.md` -> inspired: docs_rus/
+- `docs/feedback/correct_mistake.md` -> inspired: docs_rus/
+- `docs/how_to_cite.md` -> inspired: docs_rus/
+- `docs/index.md` -> inspired: docs_rus/
+- `docs/install/browser_extension.md` -> inspired: docs_rus/
+- `docs/install/dpd_app.md` -> inspired: docs_rus/
+- `docs/install/koreader.md` -> inspired: docs_rus/
+- `docs/install/linux.md` -> inspired: docs_rus/
+- `docs/install/mac.md` -> inspired: docs_rus/
+- `docs/install/win.md` -> inspired: docs_rus/
+- `docs/integrations/collated_tipitaka.md` -> inspired: docs_rus/
+- `docs/integrations/paliverse.md` -> inspired: docs_rus/
+- `docs/integrations/sutta_central.md` -> inspired: docs_rus/
+- `docs/integrations/sutta_central_express.md` -> inspired: docs_rus/
+- `docs/integrations/sutta_central_now.md` -> inspired: docs_rus/
+- `docs/integrations/tpr.md` -> inspired: docs_rus/
+- `docs/javascripts/pali_resources.js` -> inspired: docs_rus/
+- `docs/missing_words.md` -> inspired: docs_rus/
+- `docs/missing_words.pdf` -> inspired: docs_rus/
+- `docs/newsletters.md` -> inspired: docs_rus/
+- `docs/other_dicts.md` -> inspired: docs_rus/
+- `docs/pali_resources.md` -> inspired: docs_rus/
+- `docs/pics/collated_tipitaka/apparatus_and_scan.png` -> inspired: docs_rus/
+- `docs/pics/collated_tipitaka/multilingual.png` -> inspired: docs_rus/
+- `docs/pics/collated_tipitaka/search.png` -> inspired: docs_rus/
+- `docs/pics/collated_tipitaka/translation_and_dpd.png` -> inspired: docs_rus/
+- `docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_dark.png` -> inspired: docs_rus/
+- `docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_light.png` -> inspired: docs_rus/
+- `docs/pics/deconstructor/dinnantiādikāpīti_dark.png` -> inspired: docs_rus/
+- `docs/pics/deconstructor/dinnantiādikāpīti_light.png` -> inspired: docs_rus/
+- `docs/pics/deconstructor/dpd_deconstructor_folder_dark.png` -> inspired: docs_rus/
+- `docs/pics/deconstructor/dpd_deconstructor_folder_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_less_results_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_less_results_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_results_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_results_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_search_modes_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_search_modes_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_searchbox1_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_searchbox1_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_searchbox2_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_searchbox2_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_tab_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_tab_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_too_many_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_bd_too_many_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_deconstructor_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_deconstructor_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dpd_main_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dpd_main_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_columns_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_columns_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_export_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_export_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_filters_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_filters_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_presets_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_presets_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_results_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_results_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_tab_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_dq_tab_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_epd_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_epd_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_fullapge_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_fullapge_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_grammar_dict_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_grammar_dict_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_help_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_help_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_no_results_found_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_no_results_found_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_roots_dict_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_roots_dict_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_example_closed_open_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_example_closed_open_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_examples_open_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_examples_open_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_font_size_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_font_size_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_grammar_button_open_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_grammar_button_open_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_grammar_open_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_grammar_open_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_light_dark_mode_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_light_dark_mode_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_niggahita_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_niggahita_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_sans_serif_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_sans_serif_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_summary_hide_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_summary_hide_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_summary_show_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_settings_summary_show_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_summary_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_summary_light.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_variant_dark.png` -> inspired: docs_rus/
+- `docs/pics/dpdict.net/dpdict_variant_light.png` -> inspired: docs_rus/
+- `docs/pics/extension/chrome_add_to_chrome_dark.png` -> inspired: docs_rus/
+- `docs/pics/extension/chrome_add_to_chrome_light.png` -> inspired: docs_rus/
+- `docs/pics/extension/firefox_add_popup_dark.png` -> inspired: docs_rus/
+- `docs/pics/extension/firefox_add_popup_light.png` -> inspired: docs_rus/
+- `docs/pics/extension/firefox_add_to_firefox_dark.png` -> inspired: docs_rus/
+- `docs/pics/extension/firefox_add_to_firefox_light.png` -> inspired: docs_rus/
+- `docs/pics/features/1pali2english_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/1pali2english_light.png` -> inspired: docs_rus/
+- `docs/pics/features/2rootsdict_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/2rootsdict_light.png` -> inspired: docs_rus/
+- `docs/pics/features/3english2pali_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/3english2pali_light.png` -> inspired: docs_rus/
+- `docs/pics/features/5helpabbreviations_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/5helpabbreviations_light.png` -> inspired: docs_rus/
+- `docs/pics/features/compact line_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/compact line_light.png` -> inspired: docs_rus/
+- `docs/pics/features/compound family2_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/compound family2_light.png` -> inspired: docs_rus/
+- `docs/pics/features/compound family_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/compound family_light.png` -> inspired: docs_rus/
+- `docs/pics/features/declension_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/declension_light.png` -> inspired: docs_rus/
+- `docs/pics/features/devanagari_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/devanagari_light.png` -> inspired: docs_rus/
+- `docs/pics/features/eng-to-pali_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/eng-to-pali_light.png` -> inspired: docs_rus/
+- `docs/pics/features/examples_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/examples_light.png` -> inspired: docs_rus/
+- `docs/pics/features/frequency_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/frequency_light.png` -> inspired: docs_rus/
+- `docs/pics/features/grammar2_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/grammar2_light.png` -> inspired: docs_rus/
+- `docs/pics/features/grammar_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/grammar_light.png` -> inspired: docs_rus/
+- `docs/pics/features/inflected forms_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/inflected forms_light.png` -> inspired: docs_rus/
+- `docs/pics/features/renumbering_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/renumbering_light.png` -> inspired: docs_rus/
+- `docs/pics/features/root family_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/root family_light.png` -> inspired: docs_rus/
+- `docs/pics/features/wiki_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/wiki_light.png` -> inspired: docs_rus/
+- `docs/pics/features/word_family_dark.png` -> inspired: docs_rus/
+- `docs/pics/features/word_family_light.png` -> inspired: docs_rus/
+- `docs/pics/feedback/add_a_missing_word_dark.png` -> inspired: docs_rus/
+- `docs/pics/feedback/add_a_missing_word_light.png` -> inspired: docs_rus/
+- `docs/pics/feedback/feedback_dark.png` -> inspired: docs_rus/
+- `docs/pics/feedback/feedback_light.png` -> inspired: docs_rus/
+- `docs/pics/feedback/github_issue_dark.png` -> inspired: docs_rus/
+- `docs/pics/feedback/github_issue_light.png` -> inspired: docs_rus/
+- `docs/pics/feedback/grammar_dark.png` -> inspired: docs_rus/
+- `docs/pics/feedback/grammar_light.png` -> inspired: docs_rus/
+- `docs/pics/feedback/inflection_dark.png` -> inspired: docs_rus/
+- `docs/pics/feedback/inflection_light.png` -> inspired: docs_rus/
+- `docs/pics/frequency/aññā-abhidhamma_dark.png` -> inspired: docs_rus/
+- `docs/pics/frequency/aññā-abhidhamma_light.png` -> inspired: docs_rus/
+- `docs/pics/frequency/aññā-visuddhimagga_dark.png` -> inspired: docs_rus/
+- `docs/pics/frequency/aññā-visuddhimagga_light.png` -> inspired: docs_rus/
+- `docs/pics/frequency/aññā_dark.png` -> inspired: docs_rus/
+- `docs/pics/frequency/aññā_light.png` -> inspired: docs_rus/
+- `docs/pics/frequency/frequency-overview_dark.png` -> inspired: docs_rus/
+- `docs/pics/frequency/frequency-overview_light.png` -> inspired: docs_rus/
+- `docs/pics/frequency/khuddaka_dark.png` -> inspired: docs_rus/
+- `docs/pics/frequency/khuddaka_light.png` -> inspired: docs_rus/
+- `docs/pics/frequency/vinaya-ṭīkā_dark.png` -> inspired: docs_rus/
+- `docs/pics/frequency/vinaya-ṭīkā_light.png` -> inspired: docs_rus/
+- `docs/pics/grammar/anupassinā_dark.png` -> inspired: docs_rus/
+- `docs/pics/grammar/anupassinā_light.png` -> inspired: docs_rus/
+- `docs/pics/grammar/mantavho_dark.png` -> inspired: docs_rus/
+- `docs/pics/grammar/mantavho_light.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/dictionary_view_dark.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/dictionary_view_light.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/lookup_dark.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/lookup_light.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/main_light.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/open_text_dark.png` -> inspired: docs_rus/
+- `docs/pics/paliverse/open_text_light.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootfamily_dark.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootfamily_light.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootinfo_dark.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootinfo_light.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootsdict_dark.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootsdict_light.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootsmatrix_dark.png` -> inspired: docs_rus/
+- `docs/pics/rootsdict/rootsmatrix_light.png` -> inspired: docs_rus/
+- `docs/pics/sutta_central/click_word_dark.jpg` -> inspired: docs_rus/
+- `docs/pics/sutta_central/click_word_light.jpg` -> inspired: docs_rus/
+- `docs/pics/sutta_central/views_english_dark.jpg` -> inspired: docs_rus/
+- `docs/pics/sutta_central/views_english_light.jpg` -> inspired: docs_rus/
+- `docs/pics/sutta_central/views_line_by_line_dark.jpg` -> inspired: docs_rus/
+- `docs/pics/sutta_central/views_line_by_line_light.jpg` -> inspired: docs_rus/
+- `docs/pics/sutta_central_express/lookup-dark.png` -> inspired: docs_rus/
+- `docs/pics/sutta_central_express/lookup-light.png` -> inspired: docs_rus/
+- `docs/pics/sutta_central_express/main-view-dark.png` -> inspired: docs_rus/
+- `docs/pics/sutta_central_express/main-view-light.png` -> inspired: docs_rus/
+- `docs/pics/sutta_central_express/turn-on-dark.png` -> inspired: docs_rus/
+- `docs/pics/sutta_central_express/turn-on-light.png` -> inspired: docs_rus/
+- `docs/pics/tpr/tpr_click_word_dark.png` -> inspired: docs_rus/
+- `docs/pics/tpr/tpr_click_word_light.png` -> inspired: docs_rus/
+- `docs/pics/tpr/tpr_grammar_info_dark.png` -> inspired: docs_rus/
+- `docs/pics/tpr/tpr_grammar_info_light.png` -> inspired: docs_rus/
+- `docs/pics/tpr/tpr_open_grammar_dark.png` -> inspired: docs_rus/
+- `docs/pics/tpr/tpr_open_grammar_light.png` -> inspired: docs_rus/
+- `docs/robots.txt` -> inspired: docs_rus/
+- `docs/stylesheets/extra.css` -> inspired: docs_rus/
+- `docs/stylesheets/pali_resources.css` -> inspired: docs_rus/
+- `docs/technical/api_endpoints.md` -> inspired: docs_rus/
+- `docs/webapp/cst_bold_def.md` -> inspired: docs_rus/
+- `docs/webapp/database_query.md` -> inspired: docs_rus/
+- `docs/webapp/dictionary_display.md` -> inspired: docs_rus/
+- `docs/webapp/index.md` -> inspired: docs_rus/
+- `docs/webapp/search.md` -> inspired: docs_rus/
+- `docs/webapp/settings.md` -> inspired: docs_rus/
+- `docs/webapp/summary.md` -> inspired: docs_rus/
+- `gui2/dpd_fields.py` -> inspired: gui2/dps_fields.py
+- `gui2/dpd_fields_lists.py` -> inspired: gui2/dps_fields_lists.py
+- `gui2/pass2_add_view.py` -> inspired: gui2/dps_view.py
+- `mkdocs.yaml` -> inspired: mkdocs_ru.yaml
+- `scripts/bash/makedict.py` -> inspired: scripts/bash/make_dpd.sh, scripts/bash/make_ru_dpd.sh
+- `tools/paths.py` -> inspired: tools/paths_ru.py, tools/paths_dps.py
+
+## New Or Unmapped Upstream Changes
+- CITATION.cff
+- CONTRIBUTING.md
+- README.md
+- db/backup_tsv/dpd_headwords_part_001.tsv
+- db/backup_tsv/dpd_headwords_part_002.tsv
+- db/backup_tsv/dpd_headwords_part_003.tsv
+- db/families/root_matrix.py
+- db/inflections/generate_inflection_tables.py
+- db/inflections/templates/ar fem.tsv
+- db/inflections/templates/hiti fut.tsv
+- db/sanskrit/root_families_sanskrit.tsv
+- db/variants/extract_variants_from_sya.py
+- exporter/variants/variants_exporter.py
+- exporter/variants/variants_header.html
+- exporter/webapp/README.md
+- exporter/webapp/precompressed_index.py
+- exporter/webapp/static/bold_definitions.js
+- exporter/webapp/static/dpd.css
+- exporter/webapp/static/dpd.js
+- exporter/webapp/static/home.css
+- exporter/webapp/static/home.js
+- exporter/webapp/static/tipitaka_translations.js
+- exporter/webapp/static/tt.css
+- gui2/README.md
+- gui2/appbar_updater.py
+- gui2/books.py
+- gui2/contributor_tabs.py
+- gui2/daily_log.py
+- gui2/data/additions_added.json
+- gui2/data/contrib_lines_merged.json
+- gui2/data/db_test_exceptions_alice.tsv
+- gui2/data/pass1_auto_bv.json
+- gui2/data/pass1_auto_cp.json
+- gui2/data/pass1_auto_pv.json
+- gui2/data/pass1_auto_vv.json
+- gui2/database_manager.py
+- gui2/filter_component.py
+- gui2/filter_presets_manager.py
+- gui2/filter_tab_view.py
+- gui2/inflection_templates_tab_view.py
+- gui2/pass1_add_controller.py
+- gui2/pass1_add_view.py
+- gui2/pass1_auto_controller.py
+- gui2/pass1_auto_view.py
+- gui2/pass1_context.py
+- gui2/pass1_file_manager.py
+- gui2/paths.py
+- gui2/preview.py
+- gui2/roots_tab_view.py
+- gui2/ui_utils.py
+- identity/css/dpd-css-and-fonts.css
+- identity/css/dpd.css
+- justfile
+- newsletter/useful_links.md
+- resources/bw2
+- resources/fdg_dpd
+- resources/other-dictionaries
+- resources/sc-data
+- scripts/README.md
+- scripts/server_contrib/NEW_SERVER_RUNBOOK.md
+- scripts/server_contrib/README.md
+- scripts/server_contrib/add_contributor.sh
+- scripts/server_contrib/config_server.md
+- scripts/server_contrib/config_server.template
+- scripts/server_contrib/contrib_pull.py
+- scripts/server_contrib/dpd-gui@.service
+- scripts/server_contrib/maintenance_window.py
+- scripts/server_contrib/nginx_contrib.conf.template
+- scripts/server_contrib/nginx_contrib_user.conf.template
+- scripts/server_contrib/server_setup.sh
+- shared_data/deconstructor/checked.csv
+- shared_data/deconstructor/manual_corrections.tsv
+- shared_data/deconstructor/sandhi_rules.tsv
+- shared_data/deconstructor/spelling_mistakes.tsv
+- shared_data/deconstructor/variant_readings.tsv
+- shared_data/user_dictionary.txt
+- tools/all_tipitaka_words.py
+- tools/css_manager.py
+- tools/cst_sc_text_sets.py
+- tools/cst_source/parsers/misc.py
+- tools/docs_changelog_and_release_notes.py
+- tools/search_deadline.py
+- tools/speech_marks.json
+- tools/uposatha_day.ini
+- tools/uposatha_day.py
+
+## Deleted Files
+- docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png
+- docs/pics/deconstructor/dinnantiādikāpīti.png
+- docs/pics/deconstructor/dpd_deconstructor_folder.png
+- docs/pics/dpdict.net/dpdict_bd_less_results.png
+- docs/pics/dpdict.net/dpdict_bd_results.png
+- docs/pics/dpdict.net/dpdict_bd_search_modes.png
+- docs/pics/dpdict.net/dpdict_bd_searchbox1.png
+- docs/pics/dpdict.net/dpdict_bd_searchbox2.png
+- docs/pics/dpdict.net/dpdict_bd_tab.png
+- docs/pics/dpdict.net/dpdict_bd_too_many.png
+- docs/pics/dpdict.net/dpdict_deconstructor.png
+- docs/pics/dpdict.net/dpdict_dpd_main.png
+- docs/pics/dpdict.net/dpdict_epd.png
+- docs/pics/dpdict.net/dpdict_fullapge.png
+- docs/pics/dpdict.net/dpdict_grammar_dict.png
+- docs/pics/dpdict.net/dpdict_help.png
+- docs/pics/dpdict.net/dpdict_no_results_found.png
+- docs/pics/dpdict.net/dpdict_roots_dict.png
+- docs/pics/dpdict.net/dpdict_settings_example_closed_open.png
+- docs/pics/dpdict.net/dpdict_settings_examples_open.png
+- docs/pics/dpdict.net/dpdict_settings_font_size.png
+- docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png
+- docs/pics/dpdict.net/dpdict_settings_grammar_open.png
+- docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png
+- docs/pics/dpdict.net/dpdict_settings_niggahita.png
+- docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png
+- docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png
+- docs/pics/dpdict.net/dpdict_settings_sans_serif.png
+- docs/pics/dpdict.net/dpdict_settings_summary_hide.png
+- docs/pics/dpdict.net/dpdict_settings_summary_show.png
+- docs/pics/dpdict.net/dpdict_summary.png
+- docs/pics/dpdict.net/dpdict_variant.png
+- docs/pics/extension/chrome_add_to_chrome.png
+- docs/pics/extension/firefox_add_popup.png
+- docs/pics/features/1pali2english.png
+- docs/pics/features/2rootsdict.png
+- docs/pics/features/3english2pali.png
+- docs/pics/features/5helpabbreviations.png
+- docs/pics/features/compact line.png
+- docs/pics/features/compound family.png
+- docs/pics/features/compound family2.png
+- docs/pics/features/declension.png
+- docs/pics/features/devanagari.png
+- docs/pics/features/eng-to-pali.png
+- docs/pics/features/examples.png
+- docs/pics/features/frequency.png
+- docs/pics/features/grammar.png
+- docs/pics/features/grammar2.png
+- docs/pics/features/inflected forms.png
+- docs/pics/features/renumbering.png
+- docs/pics/features/root family.png
+- docs/pics/features/wiki.png
+- docs/pics/features/word_family.png
+- docs/pics/feedback/add_a_missing_word.png
+- docs/pics/feedback/feedback.png
+- docs/pics/feedback/github_issue.png
+- docs/pics/feedback/grammar.png
+- docs/pics/feedback/inflection.png
+- docs/pics/frequency/aññā-abhidhamma.png
+- docs/pics/frequency/aññā-visuddhimagga.png
+- docs/pics/frequency/aññā.png
+- docs/pics/frequency/frequency-overview.png
+- docs/pics/frequency/khuddaka.png
+- docs/pics/frequency/vinaya-ṭīkā.png
+- docs/pics/grammar/anupassinā.png
+- docs/pics/grammar/mantavho.png
+- docs/pics/rootsdict/rootfamily.png
+- docs/pics/rootsdict/rootinfo.png
+- docs/pics/rootsdict/rootsdict.png
+- docs/pics/rootsdict/rootsmatrix.png
+- docs/pics/sutta_central/click_word.jpg
+- docs/pics/sutta_central/views_english.jpg
+- docs/pics/sutta_central/views_line_by_line.jpg
+- docs/pics/tpr/tpr_click_word.png
+- docs/pics/tpr/tpr_grammar_info.png
+- docs/pics/tpr/tpr_open_grammar.png
+- gui2/data/checked_alice.csv
+- gui2/data/manual_corrections_alice.tsv
+- gui2/data/pass1_auto_ap.json
+- scripts/extractor/_load_cone.py
+- scripts/extractor/_prompts.py
+- scripts/extractor/_read_cone.py
+- scripts/extractor/extract_cone.py
+- tools/fast_api_utils.py
+
+## Needs Classification (Stage 2)
+These upstream additions have no local collision and are mirrored verbatim. Register one in `registry.json` only if Stage 2 decides it needs a local divergence.
+- exporter/webapp/db_query.py
+- exporter/webapp/lazy_panels.py
+- exporter/webapp/site_facts.py
+- exporter/webapp/static/db_query.css
+- exporter/webapp/static/db_query.js
+- gui2/assets/icons/loading-animation.png
+- gui2/data/additions_bdhrs.json
+- gui2/data/additions_cjyeh.json
+- gui2/data/additions_suddhassaddho.json
+- gui2/data/db_test_exceptions_cjyeh.tsv
+- gui2/data/pass1_auto_cnd.json
+- gui2/data/pass1_auto_dhpa.json
+- gui2/data/pass1_auto_ja-1.json
+- gui2/data/pass1_auto_ja-2.json
+- gui2/data/pass1_auto_ja-3.json
+- gui2/data/pass1_auto_ja-4.json
+- gui2/data/pass1_auto_ja-5.json
+- gui2/data/pass1_auto_jaa.json
+- gui2/data/pass1_auto_kva.json
+- gui2/data/pass1_auto_mna.json
+- gui2/data/pass1_auto_mnd.json
+- gui2/data/pass1_auto_ne.json
+- gui2/data/pass1_auto_ps.json
+- gui2/data/pass1_auto_tha-ap.json
+- gui2/data/pass1_auto_thi-ap.json
+- gui2/server_lifecycle.py
+- scripts/server_contrib/contrib_dashboard.py
+- scripts/server_contrib/dpd-password.service
+- scripts/server_contrib/ensure_translation_db.py
+- scripts/server_contrib/nginx_dashboard.conf.template
+- scripts/server_contrib/pages/asleep.html
+- scripts/server_contrib/pages/offline.html
+- scripts/server_contrib/password_change.py
+- scripts/server_contrib/password_service.py
+- scripts/server_contrib/set_password.sh
+- scripts/server_dpdict/README.md
+- tools/contrib_notice.py
+- tools/docs_update_missing_words.py
+
+## Unregistered Local Paths (Stage 2)
+These local files have no upstream counterpart (current or historical) and are not covered by any registry category. Classify them in `registry.json`/SMD during Stage 2 (typically `unique_paths`, or a shadow/inspired category if a counterpart exists).
+- docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png
+- docs/pics/deconstructor/dinnantiādikāpīti.png
+- docs/pics/deconstructor/dpd_deconstructor_folder.png
+- docs/pics/dpdict.net/dpdict_bd_less_results.png
+- docs/pics/dpdict.net/dpdict_bd_results.png
+- docs/pics/dpdict.net/dpdict_bd_search_modes.png
+- docs/pics/dpdict.net/dpdict_bd_searchbox1.png
+- docs/pics/dpdict.net/dpdict_bd_searchbox2.png
+- docs/pics/dpdict.net/dpdict_bd_tab.png
+- docs/pics/dpdict.net/dpdict_bd_too_many.png
+- docs/pics/dpdict.net/dpdict_deconstructor.png
+- docs/pics/dpdict.net/dpdict_dpd_main.png
+- docs/pics/dpdict.net/dpdict_epd.png
+- docs/pics/dpdict.net/dpdict_fullapge.png
+- docs/pics/dpdict.net/dpdict_grammar_dict.png
+- docs/pics/dpdict.net/dpdict_help.png
+- docs/pics/dpdict.net/dpdict_no_results_found.png
+- docs/pics/dpdict.net/dpdict_roots_dict.png
+- docs/pics/dpdict.net/dpdict_settings_example_closed_open.png
+- docs/pics/dpdict.net/dpdict_settings_examples_open.png
+- docs/pics/dpdict.net/dpdict_settings_font_size.png
+- docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png
+- docs/pics/dpdict.net/dpdict_settings_grammar_open.png
+- docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png
+- docs/pics/dpdict.net/dpdict_settings_niggahita.png
+- docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png
+- docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png
+- docs/pics/dpdict.net/dpdict_settings_sans_serif.png
+- docs/pics/dpdict.net/dpdict_settings_summary_hide.png
+- docs/pics/dpdict.net/dpdict_settings_summary_show.png
+- docs/pics/dpdict.net/dpdict_summary.png
+- docs/pics/dpdict.net/dpdict_variant.png
+- docs/pics/features/1pali2english.png
+- docs/pics/features/2rootsdict.png
+- docs/pics/features/3english2pali.png
+- docs/pics/features/5helpabbreviations.png
+- docs/pics/features/compact line.png
+- docs/pics/features/compound family.png
+- docs/pics/features/compound family2.png
+- docs/pics/features/declension.png
+- docs/pics/features/devanagari.png
+- docs/pics/features/eng-to-pali.png
+- docs/pics/features/examples.png
+- docs/pics/features/frequency.png
+- docs/pics/features/grammar.png
+- docs/pics/features/grammar2.png
+- docs/pics/features/inflected forms.png
+- docs/pics/features/renumbering.png
+- docs/pics/features/root family.png
+- docs/pics/features/wiki.png
+- docs/pics/features/word_family.png
+- docs/pics/feedback/add_a_missing_word.png
+- docs/pics/feedback/feedback.png
+- docs/pics/feedback/github_issue.png
+- docs/pics/feedback/grammar.png
+- docs/pics/feedback/inflection.png
+- docs/pics/frequency/aññā-abhidhamma.png
+- docs/pics/frequency/aññā-visuddhimagga.png
+- docs/pics/frequency/aññā.png
+- docs/pics/frequency/frequency-overview.png
+- docs/pics/frequency/khuddaka.png
+- docs/pics/frequency/vinaya-ṭīkā.png
+- docs/pics/grammar/anupassinā.png
+- docs/pics/grammar/mantavho.png
+- docs/pics/rootsdict/rootfamily.png
+- docs/pics/rootsdict/rootinfo.png
+- docs/pics/rootsdict/rootsdict.png
+- docs/pics/rootsdict/rootsmatrix.png
+- docs/pics/sutta_central/click_word.jpg
+- docs/pics/sutta_central/views_english.jpg
+- docs/pics/sutta_central/views_line_by_line.jpg
+- docs/pics/tpr/tpr_click_word.png
+- docs/pics/tpr/tpr_grammar_info.png
+- docs/pics/tpr/tpr_open_grammar.png
+
+## Upstream-Deleted Orphans (Stage 2)
+These local files match a path upstream once had but has since deleted. Decide during Stage 2 whether to keep them as an intentional fork divergence (register the decision) or delete them locally to match upstream.
+- docs/pics/extension/chrome_add_to_chrome.png
+- docs/pics/extension/firefox_add_popup.png
+- gui2/data/pass1_auto_ap.json
+- scripts/extractor/_load_cone.py
+- scripts/extractor/_prompts.py
+- scripts/extractor/_read_cone.py
+- scripts/extractor/extract_cone.py
+- tools/fast_api_utils.py
+
+## Stage 1 Blocker Paths
+Resolve these paths before running `execute_sync.py`; rerun prep after registry/SMD or run-specific scope changes.
+- docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ.png
+- docs/pics/deconstructor/dinnantiādikāpīti.png
+- docs/pics/deconstructor/dpd_deconstructor_folder.png
+- docs/pics/dpdict.net/dpdict_bd_less_results.png
+- docs/pics/dpdict.net/dpdict_bd_results.png
+- docs/pics/dpdict.net/dpdict_bd_search_modes.png
+- docs/pics/dpdict.net/dpdict_bd_searchbox1.png
+- docs/pics/dpdict.net/dpdict_bd_searchbox2.png
+- docs/pics/dpdict.net/dpdict_bd_tab.png
+- docs/pics/dpdict.net/dpdict_bd_too_many.png
+- docs/pics/dpdict.net/dpdict_deconstructor.png
+- docs/pics/dpdict.net/dpdict_dpd_main.png
+- docs/pics/dpdict.net/dpdict_epd.png
+- docs/pics/dpdict.net/dpdict_fullapge.png
+- docs/pics/dpdict.net/dpdict_grammar_dict.png
+- docs/pics/dpdict.net/dpdict_help.png
+- docs/pics/dpdict.net/dpdict_no_results_found.png
+- docs/pics/dpdict.net/dpdict_roots_dict.png
+- docs/pics/dpdict.net/dpdict_settings_example_closed_open.png
+- docs/pics/dpdict.net/dpdict_settings_examples_open.png
+- docs/pics/dpdict.net/dpdict_settings_font_size.png
+- docs/pics/dpdict.net/dpdict_settings_grammar_button_open.png
+- docs/pics/dpdict.net/dpdict_settings_grammar_open.png
+- docs/pics/dpdict.net/dpdict_settings_light_dark_mode.png
+- docs/pics/dpdict.net/dpdict_settings_niggahita.png
+- docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time.png
+- docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show.png
+- docs/pics/dpdict.net/dpdict_settings_sans_serif.png
+- docs/pics/dpdict.net/dpdict_settings_summary_hide.png
+- docs/pics/dpdict.net/dpdict_settings_summary_show.png
+- docs/pics/dpdict.net/dpdict_summary.png
+- docs/pics/dpdict.net/dpdict_variant.png
+- docs/pics/extension/chrome_add_to_chrome.png
+- docs/pics/extension/firefox_add_popup.png
+- docs/pics/features/1pali2english.png
+- docs/pics/features/2rootsdict.png
+- docs/pics/features/3english2pali.png
+- docs/pics/features/5helpabbreviations.png
+- docs/pics/features/compact line.png
+- docs/pics/features/compound family.png
+- docs/pics/features/compound family2.png
+- docs/pics/features/declension.png
+- docs/pics/features/devanagari.png
+- docs/pics/features/eng-to-pali.png
+- docs/pics/features/examples.png
+- docs/pics/features/frequency.png
+- docs/pics/features/grammar.png
+- docs/pics/features/grammar2.png
+- docs/pics/features/inflected forms.png
+- docs/pics/features/renumbering.png
+- docs/pics/features/root family.png
+- docs/pics/features/wiki.png
+- docs/pics/features/word_family.png
+- docs/pics/feedback/add_a_missing_word.png
+- docs/pics/feedback/feedback.png
+- docs/pics/feedback/github_issue.png
+- docs/pics/feedback/grammar.png
+- docs/pics/feedback/inflection.png
+- docs/pics/frequency/aññā-abhidhamma.png
+- docs/pics/frequency/aññā-visuddhimagga.png
+- docs/pics/frequency/aññā.png
+- docs/pics/frequency/frequency-overview.png
+- docs/pics/frequency/khuddaka.png
+- docs/pics/frequency/vinaya-ṭīkā.png
+- docs/pics/grammar/anupassinā.png
+- docs/pics/grammar/mantavho.png
+- docs/pics/rootsdict/rootfamily.png
+- docs/pics/rootsdict/rootinfo.png
+- docs/pics/rootsdict/rootsdict.png
+- docs/pics/rootsdict/rootsmatrix.png
+- docs/pics/sutta_central/click_word.jpg
+- docs/pics/sutta_central/views_english.jpg
+- docs/pics/sutta_central/views_line_by_line.jpg
+- docs/pics/tpr/tpr_click_word.png
+- docs/pics/tpr/tpr_grammar_info.png
+- docs/pics/tpr/tpr_open_grammar.png
