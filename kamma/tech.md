@@ -28,7 +28,7 @@ GUI onboarding workflow.
     - **Tier 3 (New)**: Mandatory locale suffix.
     - **HTML IDs**: Always use a locale prefix (`ru_`, `sbs_`, `dps_`, `ta_`).
 - **Inspired-by Files**: Files in the `inspired_by_upstream` category may diverge from upstream structure but must document the `divergence_reason` in the registry and document any local changes/watch items in the registry entry.
-- **Upstream Sync Workflow**: All sync operations MUST follow the 4-stage workflow (plus the async Docs Translation Track) defined in `kamma/upstream_sync/guide.md`. Stage 1, Stage 3 batches, and Docs Track translation are dispatched to the `sync-fast` subagent (`.claude/agents/sync-fast.md`) as the execution spine, with context-overflow handoffs kept minimal. The async Docs Translation Track ensures `docs_rus/` stays in sync with `docs/` using the `check_docs_parity.py` tool.
+- **Upstream Sync Workflow**: All sync operations MUST follow the 4-stage workflow (plus the async Docs Translation Track) defined in `kamma/upstream_sync/guide.md`. One Opus orchestrator session covers Stages 1–3 and another covers Stage 4. It dispatches area analysis, area plans and difficult edits to `sync-pro` (`.claude/agents/sync-pro.md`), and literal edits and Docs Track translation to `sync-fast` (`.claude/agents/sync-fast.md`). Past owner rulings are in `kamma/upstream_sync/decision_history.md`. The async Docs Translation Track ensures `docs_rus/` stays in sync with `docs/` using the `check_docs_parity.py` tool.
 - All changes must pass `ruff check --fix` and `ruff format` before completion.
 - The root directory must stay clean. Never write temporary scripts, logs,
   probes, transcripts, dumps, generated reports, fixtures, or test output files

@@ -291,14 +291,6 @@ def test_verify_manifest_rejects_accepted_state_mismatch(tmp_path: Path) -> None
     assert result == 1
 
 
-def test_verify_manifest_rejects_target_sha_mismatch(tmp_path: Path) -> None:
-    write_manifest(tmp_path, valid_manifest_payload())
-
-    result = verify_manifest(str(tmp_path), target_sha=FULL_OTHER_SHA)
-
-    assert result == 1
-
-
 def test_verify_manifest_rejects_malformed_accepted_sync_state() -> None:
     with pytest.raises(
         ValueError, match="missing required field 'last_accepted_upstream_sha'"

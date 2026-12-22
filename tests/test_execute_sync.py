@@ -1,6 +1,7 @@
 """Verify automated upstream sync execution refuses unsafe repository states."""
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -13,6 +14,7 @@ from kamma.upstream_sync.scripts.execute_sync import (
     execute_sync,
     get_permanent_exclusions,
     get_run_specific_exclusions,
+    resolve_target_sha,
     run_sync_assertions,
     validate_repo_relative_paths,
 )
@@ -48,6 +50,12 @@ class TestExecuteSync(unittest.TestCase):
         self.test_dir = tempfile.mkdtemp()
         self.thread_dir = Path(self.test_dir) / "thread"
         self.thread_dir.mkdir()
+        manifest_patcher = patch(
+            "kamma.upstream_sync.scripts.execute_sync.load_prep_manifest",
+            return_value=MagicMock(to_upstream_sha="newsha456"),
+        )
+        self.mock_load_manifest = manifest_patcher.start()
+        self.addCleanup(manifest_patcher.stop)
 
     def tearDown(self):
         shutil.rmtree(self.test_dir)
@@ -265,7 +273,6 @@ class TestExecuteSync(unittest.TestCase):
         mock_verify_manifest.assert_called_once_with(
             str(self.thread_dir),
             accepted_sync_state=_ACCEPTED_STATE,
-            target_sha="newsha456",
             allow_discuss=False,
             allow_blockers=False,
         )
@@ -325,7 +332,6 @@ class TestExecuteSync(unittest.TestCase):
         mock_verify_manifest.assert_called_once_with(
             str(self.thread_dir),
             accepted_sync_state=_ACCEPTED_STATE,
-            target_sha="newsha456",
             allow_discuss=False,
             allow_blockers=False,
         )
@@ -384,6 +390,52 @@ class TestExecuteSync(unittest.TestCase):
         marker = json.loads(marker_path.read_text(encoding="utf-8"))
         self.assertEqual(marker["to_upstream_sha"], "newsha456")
         self.assertIn("executed_at", marker)
+
+    @patch("kamma.upstream_sync.scripts.execute_sync.propagate_upstream_deletions")
+    @patch("kamma.upstream_sync.scripts.execute_sync.subprocess.run")
+    @patch("kamma.upstream_sync.scripts.execute_sync.load_registry")
+    @patch(
+        "kamma.upstream_sync.scripts.execute_sync.run_sync_assertions", return_value=0
+    )
+    @patch("kamma.upstream_sync.scripts.execute_sync.verify_manifest", return_value=0)
+    @patch("kamma.upstream_sync.scripts.execute_sync.load_accepted_sync_state")
+    @patch("kamma.upstream_sync.scripts.execute_sync.run_git")
+    @patch("kamma.upstream_sync.scripts.execute_sync.GitContext")
+    def test_pull_uses_analysed_sha_when_upstream_has_moved(
+        self,
+        mock_context_class,
+        mock_run_git,
+        mock_load_state,
+        mock_verify_manifest,
+        mock_run_assertions,
+        mock_load_registry,
+        mock_subprocess_run,
+        mock_deletions,
+    ):
+        mock_context_class.return_value = MagicMock(
+            is_dirty=False, original_branch="sbs-ru"
+        )
+        mock_load_state.return_value = _ACCEPTED_STATE
+        mock_load_registry.return_value = _REGISTRY_EMPTY
+        mock_subprocess_run.return_value = MagicMock(returncode=0)
+        mock_run_git.side_effect = [
+            MagicMock(stdout=""),  # git fetch upstream
+            MagicMock(stdout="movedtip999\n"),  # rev-parse upstream/main
+            MagicMock(stdout="localsha789\n"),  # rev-parse HEAD
+            MagicMock(stdout=""),  # update-ref
+            MagicMock(stdout=""),  # restore
+        ]
+
+        self.assertEqual(execute_sync(str(self.thread_dir)), 0)
+
+        mock_run_git.assert_any_call(
+            ["git", "update-ref", "refs/heads/as_upstream", "newsha456"]
+        )
+        self.assertEqual(mock_deletions.call_args.kwargs["target_sha"], "newsha456")
+        done = json.loads(
+            (self.thread_dir / "execute_sync_done.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(done["to_upstream_sha"], "newsha456")
 
     @patch("kamma.upstream_sync.scripts.execute_sync.subprocess.run")
     @patch("kamma.upstream_sync.scripts.execute_sync.load_registry")
@@ -574,7 +626,16 @@ class TestExecuteSync(unittest.TestCase):
         self.assertEqual(result, 0)
         called_commands = [call.args[0] for call in mock_run_git.call_args_list]
         self.assertIn(
-            ["git", "restore", "--source", "as_upstream", "--worktree", "--", "."],
+            [
+                "git",
+                "restore",
+                "--overlay",
+                "--source",
+                "as_upstream",
+                "--worktree",
+                "--",
+                ".",
+            ],
             called_commands,
         )
         self.assertNotIn(
@@ -600,6 +661,54 @@ class TestExecuteSync(unittest.TestCase):
                 ["git", "diff", "--name-only", "oldsha123"],
                 ["git", "diff", "--name-only", "--diff-filter=A", "oldsha123"],
             ],
+        )
+
+
+class ResolveTargetShaTest(unittest.TestCase):
+    """The pull targets the analysed manifest SHA, checked against a real history."""
+
+    def _git(self, *args: str) -> str:
+        result = subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t.t", *args],
+            cwd=self.repo,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
+
+    def setUp(self) -> None:
+        clean_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env_patcher = patch.dict(os.environ, clean_env, clear=True)
+        env_patcher.start()
+        self.addCleanup(env_patcher.stop)
+        self.repo = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.repo, ignore_errors=True)
+        self._git("init", "-q")
+        self._git("commit", "-q", "--allow-empty", "-m", "analysed")
+        self.analysed = self._git("rev-parse", "HEAD")
+        self._git("commit", "-q", "--allow-empty", "-m", "newer")
+        self.tip = self._git("rev-parse", "HEAD")
+
+    def test_tip_equal_to_manifest_is_used(self) -> None:
+        self.assertEqual(
+            resolve_target_sha(self.tip, self.tip, repo_root=self.repo), self.tip
+        )
+
+    @patch("kamma.upstream_sync.scripts.execute_sync.pr")
+    def test_upstream_ahead_keeps_manifest_sha_and_warns(self, mock_pr) -> None:
+        self.assertEqual(
+            resolve_target_sha(self.analysed, self.tip, repo_root=self.repo),
+            self.analysed,
+        )
+        mock_pr.amber.assert_called_once()
+
+    def test_manifest_sha_missing_from_upstream_history_is_rejected(self) -> None:
+        self._git("checkout", "-q", "--orphan", "rewritten")
+        self._git("commit", "-q", "--allow-empty", "-m", "rewritten history")
+        rewritten_tip = self._git("rev-parse", "HEAD")
+        self.assertIsNone(
+            resolve_target_sha(self.analysed, rewritten_tip, repo_root=self.repo)
         )
 
 

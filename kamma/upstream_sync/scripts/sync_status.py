@@ -5,11 +5,11 @@
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from kamma.upstream_sync.scripts.sync_runtime import effective_blocker_paths
 from kamma.upstream_sync.scripts.sync_triage import is_localized_noop
 from tools.printer import printer as pr
 
@@ -18,7 +18,16 @@ ACCEPTED_SYNC_PATH = Path(__file__).resolve().parent.parent / "accepted_sync.jso
 
 HEADING_PATTERN = re.compile(r"^(#{1,6})\s")
 
-SECTION_ANCHORS = {"docs-track": "## Docs Translation Track (async)"}
+SECTION_ANCHORS: dict[str, list[str]] = {
+    "docs-track": ["## Docs Translation Track (async)"],
+    "orchestration": [
+        "## Commits",
+        "## Iron Rule",
+        "## Orchestration",
+        "## Discussion Flag Protocol",
+    ],
+    "pull": ["#### Pull"],
+}
 
 
 @dataclass
@@ -47,21 +56,32 @@ def _sync_is_accepted(manifest_path: Path, accepted_sync_path: Path) -> bool:
     return bool(to_sha) and accepted.get("last_accepted_upstream_sha") == to_sha
 
 
+def _sync_commit_landed(thread_dir: Path) -> bool:
+    """Return True once HEAD holds the pull's done marker, i.e. the Sync commit exists.
+
+    The marker is written by execute_sync.py after the Pre-pull commit, so the first
+    commit that can contain it is the Sync commit.
+    """
+    result = subprocess.run(
+        ["git", "cat-file", "-e", "HEAD:./execute_sync_done.json"],
+        cwd=thread_dir,
+        capture_output=True,
+        check=False,
+    )
+    return result.returncode == 0
+
+
 def derive_stage(
     thread_dir: Path, accepted_sync_path: Path = ACCEPTED_SYNC_PATH
 ) -> StageDescriptor:
     """Derive the current stage descriptor for a sync thread.
 
-    `dynamic_plan.md` without `execute_sync_done.json` is still Stage 2 (2a-2d);
-    `execute_sync.py` runs in Stage 3 on the non-fast path. With
+    Off the fast path, `execute_sync.py` runs only after the user approves
+    `dynamic_plan.md`, so a plan without `execute_sync_done.json` is still Stage 2. With
     `retrospective.md` present, the thread is "Closed" once `accepted_sync_path`
     already records the manifest's `to_upstream_sha`; otherwise it awaits finalize.
 
-    Known limitation: on the non-fast-path, the Stage 3 -> Stage 4 verification
-    gate (all `dynamic_plan.md` items marked `[x]`) is not distinguished from
-    Stage 3 itself — that would require parsing `dynamic_plan.md` checkboxes,
-    which is out of scope. `derive_stage` only advances past Stage 3 once
-    `retrospective.md` exists.
+    Stage 3 becomes Stage 4 when the Sync commit lands (see `_sync_commit_landed`).
     """
     manifest_path = thread_dir / "prep_manifest.json"
     retrospective_path = thread_dir / "retrospective.md"
@@ -70,42 +90,42 @@ def derive_stage(
     if retrospective_path.exists():
         if _sync_is_accepted(manifest_path, accepted_sync_path):
             return StageDescriptor(
-                stage="Stage 4: Closed (sync accepted)",
-                next_command="none — sync closed; start a new sync thread with /update-upstream",
+                stage="Stage 4: Accepted (archive pending)",
+                next_command="git mv the thread to kamma/archive/, then prepare the Close commit.",
                 owner="ADVANCED",
                 dispatch="self",
                 gate_before=None,
-                gate_after=None,
+                gate_after="Close commit",
                 reads=["accepted_sync.json"],
-                produces=[],
-                stop_condition="n/a",
-                guide_anchor="### Stage 4: Verification & After-sync (ADVANCED Acceptance)",
+                produces=["archived thread"],
+                stop_condition="thread archived and Close commit prepared",
+                guide_anchor="### Stage 4: Verification & After-sync",
             )
         return StageDescriptor(
             stage="Stage 4: Verification & After-sync (finalize)",
             next_command=f"uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py {thread_dir}",
-            owner="FAST",
-            dispatch="sync-fast",
+            owner="ADVANCED",
+            dispatch="self (one scripted command)",
             gate_before="Stage 4 acceptance (user says 'all is good, proceed')",
-            gate_after=None,
+            gate_after="Close commit",
             reads=["retrospective.md"],
             produces=["accepted_sync.json (updated)"],
             stop_condition="finalize_accepted_sync.py completes",
-            guide_anchor="### Stage 4: Verification & After-sync (ADVANCED Acceptance)",
+            guide_anchor="### Stage 4: Verification & After-sync",
         )
 
     if not manifest_path.exists():
         return StageDescriptor(
             stage="Stage 1: Prep",
             next_command=f"uv run python3 kamma/upstream_sync/scripts/stage1.py {thread_dir}",
-            owner="FAST",
-            dispatch="sync-fast",
+            owner="ADVANCED",
+            dispatch="self (one scripted command)",
             gate_before=None,
-            gate_after="Commit 1 (upstream pull)",
+            gate_after=None,
             reads=[],
             produces=["prep_report.md", "prep_manifest.json"],
             stop_condition="prep_manifest.json exists and blocker_paths/discuss_paths resolved",
-            guide_anchor="### Stage 1: Prep (FAST Factual Collection)",
+            guide_anchor="### Stage 1: Prep",
         )
 
     manifest: dict[str, object] = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -115,30 +135,47 @@ def derive_stage(
         and not (thread_dir / "execute_sync_done.json").exists()
     ):
         return StageDescriptor(
-            stage="Stage 2: Analysis (2a-2d; execute_sync.py runs in Stage 3)",
-            next_command="Continue Stage 2 sub-stages 2a-2d, then run execute_sync.py (Stage 3 A3).",
+            stage="Stage 2: Analysis (plan drafted; pull not run)",
+            next_command=(
+                "Finish the plan and get user approval, land the Pre-pull commit, then run "
+                f"uv run python3 kamma/upstream_sync/scripts/execute_sync.py {thread_dir}"
+            ),
             owner="ADVANCED",
             dispatch="self",
             gate_before=None,
-            gate_after="Stage 2 approval (dynamic_plan.md presented to user)",
+            gate_after="Plan approval, then Pre-pull commit",
             reads=["prep_manifest.json", "prep_report.md", "dynamic_plan.md"],
-            produces=["dynamic_plan.md"],
-            stop_condition="dynamic_plan.md written and approved by user",
-            guide_anchor="### Stage 2: Analysis (ADVANCED Strategic Planning)",
+            produces=["dynamic_plan.md", "area_plans/", "execute_sync_done.json"],
+            stop_condition="plan approved, Pre-pull commit landed, execute_sync.py completed",
+            guide_anchor="### Stage 2: Analysis",
+        )
+
+    if dynamic_plan_path.exists() and _sync_commit_landed(thread_dir):
+        return StageDescriptor(
+            stage="Stage 4: Verification & After-sync",
+            next_command="uv run python3 tests/check_shadow_modifications.py, then the user's manual verification",
+            owner="ADVANCED",
+            dispatch="self",
+            gate_before="Sync commit",
+            gate_after="Stage 4 acceptance (user says 'all is good, proceed')",
+            reads=["dynamic_plan.md", "handoff.md"],
+            produces=["reviewed_shadow_noops.json (updated)", "retrospective.md"],
+            stop_condition="user accepted and retrospective.md written",
+            guide_anchor="### Stage 4: Verification & After-sync",
         )
 
     if dynamic_plan_path.exists():
         return StageDescriptor(
             stage="Stage 3: Execution & Verification",
-            next_command="Execute dynamic_plan.md item-by-item (FAST / sync-fast subagent).",
-            owner="FAST",
-            dispatch="sync-fast",
+            next_command="Dispatch area_plans/ in dynamic_plan.md order, one executing agent at a time.",
+            owner="ADVANCED",
+            dispatch="sync-pro / sync-fast, as assigned in dynamic_plan.md",
             gate_before=None,
-            gate_after="Commit 2 (manual merge)",
-            reads=["dynamic_plan.md", "prep_manifest.json"],
-            produces=["handoff.md (updated)"],
+            gate_after="Sync commit",
+            reads=["dynamic_plan.md", "area_plans/", "prep_manifest.json"],
+            produces=["merged worktree", "handoff.md (updated)"],
             stop_condition="All items in dynamic_plan.md marked [x]",
-            guide_anchor="### Stage 3: Execution & Verification (FAST Implementation)",
+            guide_anchor="### Stage 3: Execution & Verification",
         )
 
     if is_localized_noop(manifest):
@@ -146,63 +183,43 @@ def derive_stage(
             return StageDescriptor(
                 stage="Fast-path (Stage 4: write retrospective + finalize)",
                 next_command=(
-                    "Write retrospective.md, then run "
+                    "Prepare the Sync commit if it has not landed. After user verification, "
+                    "write retrospective.md, then run "
                     f"uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py {thread_dir}"
                 ),
-                owner="FAST",
-                dispatch="sync-fast",
+                owner="ADVANCED",
+                dispatch="self (one scripted command)",
                 gate_before="Stage 4 acceptance",
-                gate_after=None,
+                gate_after="Close commit",
                 reads=["prep_manifest.json", "execute_sync_done.json"],
                 produces=["retrospective.md", "accepted_sync.json (updated)"],
                 stop_condition="finalize_accepted_sync.py completes",
-                guide_anchor="### Stage 4: Verification & After-sync (ADVANCED Acceptance)",
+                guide_anchor="### Stage 4: Verification & After-sync",
             )
         return StageDescriptor(
-            stage="Fast-path (Stage 1 -> Commit 1 -> Stage 4)",
+            stage="Fast-path (Stage 1 -> pull -> Stage 4)",
             next_command=f"uv run python3 kamma/upstream_sync/scripts/execute_sync.py {thread_dir}",
-            owner="FAST",
-            dispatch="sync-fast",
-            gate_before=None,
-            gate_after="Commit 1 (upstream pull)",
+            owner="ADVANCED",
+            dispatch="self (one scripted command)",
+            gate_before="Pre-pull commit",
+            gate_after="Sync commit",
             reads=["prep_manifest.json"],
             produces=["retrospective.md (via Stage 4)"],
             stop_condition="execute_sync.py completes and Stage 4 retrospective written",
-            guide_anchor="### Stage 1: Prep (FAST Factual Collection)",
-        )
-
-    blockers_raw = manifest.get("blocker_paths") or []
-    blockers = blockers_raw if isinstance(blockers_raw, list) else []
-    discuss_raw = manifest.get("discuss_paths") or []
-    discuss = discuss_raw if isinstance(discuss_raw, list) else []
-    effective = effective_blocker_paths(thread_dir, blockers)
-    done = (thread_dir / "execute_sync_done.json").exists()
-
-    if not effective and not discuss and not done:
-        return StageDescriptor(
-            stage="Stage 1: Automated Pull",
-            next_command=f"uv run python3 kamma/upstream_sync/scripts/execute_sync.py {thread_dir}",
-            owner="FAST",
-            dispatch="sync-fast",
-            gate_before=None,
-            gate_after="Commit 1 (upstream pull)",
-            reads=["prep_manifest.json"],
-            produces=["worktree upstream pull (unstaged)", "execute_sync_done.json"],
-            stop_condition="execute_sync.py completes and Commit 1 prepared",
-            guide_anchor="### Stage 1: Prep (FAST Factual Collection)",
+            guide_anchor="### Stage 1: Prep",
         )
 
     return StageDescriptor(
         stage="Stage 2: Analysis",
-        next_command="Draft dynamic_plan.md (ADVANCED).",
+        next_command="Analyse, resolve decisions with the user, then write dynamic_plan.md.",
         owner="ADVANCED",
         dispatch="self",
         gate_before=None,
-        gate_after="Stage 2 approval (dynamic_plan.md presented to user)",
+        gate_after="Plan approval",
         reads=["prep_manifest.json", "prep_report.md"],
-        produces=["dynamic_plan.md"],
+        produces=["dynamic_plan.md", "area_plans/"],
         stop_condition="dynamic_plan.md written and approved by user",
-        guide_anchor="### Stage 2: Analysis (ADVANCED Strategic Planning)",
+        guide_anchor="### Stage 2: Analysis",
     )
 
 
@@ -265,7 +282,10 @@ def main() -> None:
     if args.section is not None:
         guide_text = GUIDE_PATH.read_text(encoding="utf-8")
         try:
-            section = extract_guide_section(guide_text, SECTION_ANCHORS[args.section])
+            section = "\n".join(
+                extract_guide_section(guide_text, anchor)
+                for anchor in SECTION_ANCHORS[args.section]
+            )
         except ValueError as exc:
             pr.red(str(exc))
             sys.exit(1)

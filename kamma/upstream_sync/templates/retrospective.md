@@ -28,3 +28,19 @@ running `finalize_accepted_sync.py`. A missing `retrospective.md` is a hard gate
 - Merge conflict in exporter/goldendict/data_classes.py: upstream added a field we already
   had locally. One-time collision, no recurring risk.
 -->
+
+
+## Sync figures
+*Copy facts from `handoff.md`, `dynamic_plan.md` and `git log`. Write "not recorded" rather than guess.*
+
+| Figure | This sync |
+|---|---|
+| Upstream commits / files changed | |
+| Sessions (main / close / docs), and why any were extra | |
+| Commits | |
+| `sync-pro` / `sync-fast` dispatches; any that could not be resumed | |
+| Decisions: `DECIDED` / `RESOLVED` | |
+| `DECIDED` items the user objected to | |
+| Questions the user found unnecessary | |
+| Problems found in manual testing | |
+| Token use or cost, if shown | |

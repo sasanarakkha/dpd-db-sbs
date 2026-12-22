@@ -8,28 +8,40 @@ All local sync-process documentation must stay inside `kamma/upstream_sync/`. Th
 
 ## Pre-Sync Entrypoint
 
-Run `scripts/cl_dps/dpd-kamma-sync` before Stage 1. This is the only sync-related Bash entrypoint.
+The user starts and resumes everything with `/update-upstream`. For a new sync, the orchestrator runs
+`scripts/cl_dps/dpd-kamma-sync` before Stage 1. This is the only sync-related Bash entrypoint.
 It backs up DPS localization tables, commits only the backup TSV changes as `backup dps data`, and
-creates the Kamma thread through `kamma/upstream_sync/scripts/init_sync_thread.py`.
+creates the Kamma thread through `kamma/upstream_sync/scripts/init_sync_thread.py`. Everything after
+that uses the Python scripts in `kamma/upstream_sync/scripts/`.
 
-Git commit/push policy is inherited from the global rules.
+---
 
-**Commit issue reference (MANDATORY).** The regular upstream sync is tracked in
-https://github.com/sasanarakkha/dpd-db-sbs/issues/51. Every commit made as part of the sync task
-(`backup dps data`, Commit 1/2/3, Docs Commit, and any fix/cleanup commit during the sync) MUST end
-its message body with this footer line, separated from the subject by a blank line:
+## Commits
+
+Git commit/push policy is inherited from the global rules. A sync has at most five commits:
+
+1. **Backup commit**: `backup dps data`, made by the wrapper if the data changed.
+2. **Pre-pull commit**: `#sync: pre-pull registry and plan YYYY-MM-DD`. Everything prep and planning
+   changed: thread files, `docs_translation_queue.md`, registry changes, no-op ledger entries and
+   shadow fixes. `execute_sync.py` requires a clean tree.
+3. **Sync commit**: `#sync: upstream pull <from>..<to>, <N> files, YYYY-MM-DD`. Pull and merge
+   together. The title must start with `#sync: upstream `, because `check_shadow_modifications.py`
+   finds its baseline that way. No other commit title may start with it.
+4. **Close commit**: `#sync: accept <to>`. Test fixes, no-op ledger, retrospective,
+   `accepted_sync.json`, and the archived thread.
+5. **Docs commit**: `#docs: translate/update docs_rus/ for sync <from>..<to>`.
+
+Each commit except the Backup commit is a ⛔ USER GATE: finish the work, update `handoff.md` as if
+the commit had landed, then prepare the commit message and stop. Do not
+split off extra commits for manifest or handoff updates; carry them into the next one listed.
+
+**Issue reference (MANDATORY).** Syncs are tracked in
+https://github.com/sasanarakkha/dpd-db-sbs/issues/51. Every sync commit message ends with this
+footer, after a blank line. Use `Refs`, never `Closes`/`Fixes`; the issue is a standing task.
 
 ```
 Refs sasanarakkha/dpd-db-sbs#51
 ```
-
-Use `Refs`, never `Closes`/`Fixes` — the issue is a standing task and must stay open. When
-preparing a commit message for the user, always include the footer.
-
-After that wrapper finishes, all sync work must use the Python scripts in
-`kamma/upstream_sync/scripts/` and the 4-stage workflow below. Do not use legacy shell sync wrappers.
-Docs translation runs separately as the async Docs Translation Track (see below) — it is never a
-numbered stage in the sync thread.
 
 ---
 
@@ -52,238 +64,190 @@ A broken shadow always means the sync is incomplete or inaccurate — not that t
 
 ---
 
-## Session Management
+## Orchestration
 
-Each stage runs in its own fresh session. The chat history is never the source of truth; the thread
-folder is. At every hard stop, the current agent must save enough state for the next fresh session to
-continue from files only.
+### Sessions
 
-**Every stop is one of two kinds — every handoff must say which:**
-- **⛔ USER GATE** — the user must act (verify, approve, commit, decide). State exactly
-  what the user must do and the exact phrase that releases the gate. Nothing proceeds —
-  in any session — until the user releases it.
-- **🔄 SESSION BOUNDARY** — no user action needed. Just start a fresh session with the
-  model and start prompt named in the handoff's "Next session" block.
-
-**Prefer frequent restarts.** Shorter sessions are better. Starting a fresh session is cheap; a degraded context window is expensive and causes errors. Bias toward stopping early and handing off rather than completing "one more task" in a heavy session.
-
-**Cheap resume (context cost rule):** Only the FIRST session of a sync reads
-`guide.md` in full. Every later session starts from:
-1. `<thread_dir>/handoff.md` (state + next action + "Next session" block), and
-2. `uv run python3 kamma/upstream_sync/scripts/sync_status.py <thread_dir> --instructions`
-   — prints only the current stage's guide section (`--section docs-track` for the
-   Docs Track).
-Read other guide sections only when the stage instructions reference them.
-
-**Required hard-stop artifacts:**
-- `<thread_dir>/handoff.md`
-- The current stage output:
-  - Stage 1: `prep_report.md` and `prep_manifest.json`
-  - Stage 2: `dynamic_plan.md`
-  - Stage 3: updated execution status and command/test evidence in `handoff.md`
-  - Stage 4: verification/finalization notes in `handoff.md`
-  - Docs Translation Track — Analysis phase: `docs_parity_report.md` and `docs_translation_plan.md`
-  - Docs Translation Track — Translation phase: translation execution status in `handoff.md`
-
-**`handoff.md` must include:**
-- Current stage and owner (`FAST` subagent or `ADVANCED` orchestrator).
-- Completed work.
-- Exact commands already run.
-- Exact outputs or failures summarized.
-- Files changed.
-- Open decisions.
-- Errors, issues, and repeated mistakes.
-- Exact next action.
-- **`## Next session` closing block (MANDATORY — never omit):**
-  - **Model:** FAST (Sonnet) or ADVANCED (Opus), per the Session Models map.
-  - **User action required first:** `none`, or an exact checklist (what to run, what
-    to check, what to say to release the gate).
-  - **Start prompt:** the exact prompt to paste into the fresh session.
-- Explicit instruction: "Do not continue in this session."
-
-**Hard Stop Triggers (each one is a 🔄 SESSION BOUNDARY unless labeled ⛔ USER GATE):**
-- After completing any full Stage (1, 2, 3, or 4), or any Docs Translation Track phase (Analysis or Translation).
-- After a commit lands (Commit 1, 2, 3, or docs). Preparing the commit message belongs to the SAME session that completed the stage — stage-end + commit-prep is ONE boundary, not two. The commit itself is a ⛔ USER GATE (user reviews and commits); after it lands, run the commit-closeout checklist, then stop.
-- When the `sync-fast` subagent encounters work requiring analysis, planning, judgment, or conflict resolution — it returns to the orchestrator.
-- When the orchestrator identifies mechanical work — it dispatches to `sync-fast`.
-- If output is too large, context feels stale, failures repeat, state becomes unclear, or the agent is relying on memory instead of files.
-
-Hard stop procedure: save artifacts -> append this session's friction/improvement notes to `## Friction notes` in `handoff.md` (or write `none`) -> update `handoff.md` including the `## Next session` block -> STOP. Do not continue in the same session.
-
-**Commit-closeout checklist (mandatory after each commit lands):** Before proceeding, update `handoff.md` Status + Next Action to reflect the commit that just landed, and mark resolved ledger/approval items DONE. A handoff written before this update causes the next dispatch to re-do already-finished work.
-
-**Orchestrator context-overflow handoff:** When the orchestrator itself must span sessions for context size, write `handoff.md` with the contract above and suggest the user restart with `/kamma:2-do <thread>`. The `sync-fast` subagent's dispatch prompt is its agent definition (`.claude/agents/sync-fast.md`); no restart-prompt template is needed for dispatched work.
-
-**Pre-Authorized Commands:**
-All commands listed in this guide (`uv run`, `rg`, `git diff`, `git log`, `ruff`, `pytest`, `python temp/`) are pre-authorized for the entire sync session. Use `rg` for repo searches. Write all ad-hoc logic to `temp/<name>.py` and run via `uv run python temp/<name>.py`. Never use inline `python -c "..."`. Delete temp files when done.
-
-**Shell and thread hygiene:** in zsh write `${SHA}:path`, never `$SHA:path` (modifier expansion). Park draft threads in `kamma/drafts/`, never `kamma/threads/` (the spec-gate hook blocks all edits otherwise).
-
-**Pre-commit hooks are inviolable.** Never use `--no-verify`; never suggest skipping,
-whitelisting, or ignoring a pre-commit hook error. Every reported error gets a real,
-behaviour-preserving fix (see CLAUDE.md "Pre-commit gate"). If the fix requires
-judgment, that is an ADVANCED decision — hand off; do not bypass.
-
----
-
-## Model Responsibility Contract
-
-The sync workflow is split by responsibility, not convenience.
-
-### Session Models
-
-| Tier | Model (current) | Used for |
+| Session | Covers | Ends |
 |---|---|---|
-| FAST | Sonnet | scripted stages, mechanical execution, bulk translation |
-| ADVANCED | Opus | analysis, planning, judgment, acceptance |
+| **Main** | Stages 1–3 | after the Sync commit is prepared |
+| **Close** | Stage 4 | after the Close commit is prepared |
+| **Docs** | Docs Translation Track | after the Docs commit is prepared |
 
-This table is the single source of truth for tier → model mapping. When models are
-renamed or upgraded, edit ONLY this table.
+Continue from one stage to the next in the same session. Restart early only when:
+- context is heavy, failures repeat, or you are relying on memory instead of files; or
+- the user will be away from a gate for a long time.
 
-**Initial model:** start `/update-upstream` on **FAST (Sonnet)** — the pre-sync
-entrypoint and Stage 1 are fully scripted.
+A fast-path or small sync may run Stages 1–4 in one session.
 
-**Per-session map:**
+**⛔ USER GATE** means the user must act: decisions, plan approval, each commit, manual testing, and
+the docs plan. State exactly what is needed and wait. A gate alone is not a reason to restart.
 
-| Session | Tier |
-|---|---|
-| Pre-sync entrypoint + Stage 1 + Commit 1 | FAST |
-| Stage 2 (2a–2d) | ADVANCED |
-| Stage 3 orchestration (mechanical bulk runs in `sync-fast` subagents, pinned to `sonnet`) | ADVANCED |
-| Stage 4 | ADVANCED |
-| Docs Track — Analysis | ADVANCED |
-| Docs Track — Translation | FAST |
+### Models and agents
 
-A normal code sync has exactly **one planned model switch** (FAST → ADVANCED after
-Commit 1), plus one more for the async Docs translation session. Never switch models
-mid-session; switch only at a stop, following the handoff's "Next session" block.
+| Tier | Model (current) | Agent | Used for |
+|---|---|---|---|
+| ADVANCED | Opus | orchestrator (main session) | scripted commands, user gates, index plan, registry, acceptance |
+| ADVANCED | Opus | `sync-pro` | area analysis, area plans, difficult edits |
+| FAST | Sonnet | `sync-fast` | literal edits, bulk translation |
 
-**FAST model owns mechanical work only:**
-- Run commands and scripted checks.
-- Read files named by the protocol or current plan.
-- Generate factual reports.
-- Apply literal edits from an approved plan.
-- Run formatting and tests.
-- Record exact failures.
+This table is the single source of truth for tier → model mapping. When models are renamed, edit
+this table and the `model:` line in `.claude/agents/sync-*.md`. Start every session on ADVANCED.
 
-FAST must stop when it needs to decide strategy, classify risk, interpret ambiguous failures, resolve conflicts, choose between alternatives, or edit beyond the literal plan.
+### Dispatch rules
 
-**ADVANCED model owns analysis and planning only:**
-- Interpret FAST outputs.
-- Classify risk and impact.
-- Resolve `discuss` items with the user.
-- Decide port/preserve/skip/translate strategy.
-- Write self-contained execution plans.
-- Review evidence and decide whether the sync is ready for user verification.
+- **Areas:** group changed paths into areas (webapp, goldendict, kindle, gui2, tools/db/scripts…).
+  One `sync-pro` per area, 5 at most; merge small areas. For a small sync use none: the
+  orchestrator then does all `sync-pro` work itself (analysis, area plan, difficult edits).
+- **Prompt:** give the thread directory, area, its paths, mode, and the plan file. Agents do not
+  read this guide in full; point them to the sections they need.
+- **Resume, don't replace:** send user decisions, follow-up plans and difficult edits to the same
+  `sync-pro` (SendMessage). If it cannot be resumed, start a new one from its findings file.
+- **Parallel analysis, serial edits:** analysis may run in parallel. Only one agent edits at a time,
+  because all agents share one working tree.
+- **File ownership:** agents write only their own `findings/` or `area_plans/` file and assigned
+  source files. Only the orchestrator writes `handoff.md`, `registry.json` and `dynamic_plan.md`.
+- **Keep context small:** read agents' summaries, not their full files or diffs. Verify results with
+  `git diff --stat` and the checks, not with the agent's own report.
 
-ADVANCED must stop when mechanical work is needed: broad file reading, command execution, copying files, applying merges, formatting, testing, or bulk translation.
+### Handoff
 
-**Boundary examples:**
-- FAST finds a missing anchor in `dynamic_plan.md` -> stop and hand off to ADVANCED.
-- FAST sees a test failure that is not explicitly covered by the plan -> stop and hand off to ADVANCED.
-- ADVANCED decides a shadow must be updated -> write exact instructions, then stop and hand off to FAST.
-- ADVANCED sees docs need translation -> write `docs_translation_plan.md`, then stop and hand off to FAST.
+Update `<thread_dir>/handoff.md` at every user gate and before every restart, so a fresh session can
+continue from files alone. Keep it short and current, replacing old status:
+- Status: stage, what is done, which commit landed.
+- Open decisions, failures, and repeated mistakes.
+- Running counts for the retrospective: sessions, commits, dispatches, and questions asked.
+- `## Friction notes`: append-only; Stage 4 harvests them.
+- `## Next session`: model, user action required first, and the start prompt, which is always
+  `/update-upstream`. Anything else the next session must know goes in this file, not the prompt.
 
-**Subagent Dispatch (Primary Execution Path):**
+**Resume:** read `handoff.md`, then run
+`uv run python3 kamma/upstream_sync/scripts/sync_status.py <thread_dir> --instructions` for the
+current stage, and the same script with `--section orchestration` for these rules. Do not re-read
+the whole guide.
 
-The orchestrator (ADVANCED) dispatches mechanical work to the `sync-fast` subagent (`.claude/agents/sync-fast.md`):
-- **Stage 1** (entire stage): the orchestrator may run `uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>` directly — a single pre-authorized, fully scripted stage command is mechanical by construction and needs no `sync-fast` dispatch for a clean run. Dispatch to `sync-fast` remains available when the script reports a failure needing mechanical follow-up.
-- **Stage 3** (batches): dispatch sequential batches to `sync-fast`. Batch size is at the orchestrator's discretion based on complexity and item count — there is no fixed cap.
-- **Docs Translation Track — Translation phase**: dispatch to `sync-fast`. This runs in its own
-  async session, independent of any sync thread.
+### Working rules
 
-All user-facing gates remain in the orchestrator: Stage 2 approval, Docs Translation Track discussion, commit gates, and Stage 4 acceptance. Subagent work is verified from files — read `handoff.md` and stage outputs after each dispatch; subagent self-reports are not trusted.
-
-**Dispatch prompts must embed stage instructions, not a whole-guide read.** Before dispatching, the orchestrator runs `uv run python3 kamma/upstream_sync/scripts/sync_status.py <thread_dir> --instructions` and pastes that output directly into the dispatch prompt. For the unnumbered Docs Translation Track (no `derive_stage` descriptor), run `uv run python3 kamma/upstream_sync/scripts/sync_status.py --section docs-track` instead and embed that output. `sync-fast` works from those embedded instructions plus the Iron Rule — it does not read `guide.md` wholesale.
-
-**Stage ownership:**
-- **Stage 1 (Prep)** — FAST; factual collection only.
-- **Stage 2 (Analysis)** — ADVANCED; strategic planning, resolve `discuss` flags, draft `dynamic_plan.md`.
-- **Stage 3 (Execution)** — FAST; mechanical implementation item-by-item per the plan.
-- **Stage 4 (Verification + After-sync)** — ADVANCED for acceptance decisions; may run `finalize_accepted_sync.py` directly (same scripted-command carve-out as Stage 1), or hand off to FAST for any other mechanical finalization.
-- **Docs Translation Track — Analysis phase** — ADVANCED; read FAST outputs, decide terminology and translation strategy, draft `docs_translation_plan.md`. Unnumbered, runs in its own session.
-- **Docs Translation Track — Translation phase** — FAST; execute `docs_translation_plan.md` file-by-file — translate or update each file, then prepare the commit message. Unnumbered, runs in its own session.
-
-**Handoff quality gate (ADVANCED -> FAST, Stage 2 -> 3):** Before switching to FAST for Stage 3, ADVANCED must verify that `dynamic_plan.md` passes this test: *"Could a mechanical executor complete every item without reading any file not explicitly referenced in the plan?"* If the answer is no, expand the plan before handing off. FAST must never be asked to analyze, judge, or discover — only execute.
-
-**Handoff quality gate (ADVANCED -> FAST, Docs Translation Track Analysis -> Translation):** Before switching to FAST for the Translation phase, ADVANCED must verify that `docs_translation_plan.md` includes: (1) a terminology glossary, (2) per-file instructions specifying source path, target path, and whether it is a full translation or a targeted update, (3) explicit rules for what to keep untranslated (Pali terms, product names, image paths, code blocks, URLs). FAST must never decide what to translate — only execute the plan.
-
-**The orchestrator manages stage boundaries.** Each stage ends with a handoff note before proceeding. The orchestrator never begins the next stage in the same dispatch that completed the previous one — it reads the subagent's `handoff.md` output first, then decides whether to dispatch the next stage or surface a gate to the user.
+- **Pre-authorized commands:** all commands in this guide (`uv run`, `rg`, `git diff`, `git log`,
+  `ruff`, `pytest`). For repo searches, use `rg`. Put ad-hoc logic in `temp/<name>.py`, never inline
+  `python -c "..."`, and delete it when done.
+- **Shell and thread hygiene:** in zsh write `${SHA}:path`, never `$SHA:path` (modifier expansion).
+  Park draft threads in `kamma/drafts/`, never `kamma/threads/` (the spec-gate hook blocks all edits
+  otherwise).
+- **Pre-commit hooks are inviolable.** Never use `--no-verify`; never skip, whitelist or ignore a
+  hook error. Every error gets a real, behaviour-preserving fix (CLAUDE.md "Pre-commit gate").
 
 ---
 
 ## The 4-Stage Sync Workflow
 
-Docs translation is not part of this numbered workflow — it runs as the async Docs Translation
-Track described after Stage 4.
-
-### Stage 1: Prep (FAST Factual Collection)
+### Stage 1: Prep
 **Goal**: Establish a baseline, validate the environment, and identify what changed upstream.
-**Owner**: FAST only. **The orchestrator (ADVANCED) may also run the stage command below directly** — a single pre-authorized, fully scripted command is mechanical by construction and needs no `sync-fast` dispatch for a clean run.
-**FAST must stop and request ADVANCED if** registry errors need policy interpretation, new files need classification, a `discuss: true` file changed, command output is ambiguous, or it cannot decide whether something is local, upstream-only, skipped, unique, or shadow.
+**Runs**: the orchestrator, directly.
 
-**Run the whole stage with one command:**
 ```
 uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>
 ```
-This chains steps 0–2 and step 4's fast-path verdict below, in order, stopping at the first failure
-and printing that step's output plus its remediation. Exit 0 means the chain is clean; it prints the
-resulting stage — fast-path or Stage 2 — and it exits 1 if a step fails or `blocker_paths`/
-`discuss_paths` remain unresolved. It does **not** run `execute_sync.py` — step 3 (Automated Pull)
-below stays a separate, human-reviewed action after the chain passes.
+This chains the steps below, stopping at the first failure and printing its remediation. It exits 1
+if a step fails or if `blocker_paths`/`discuss_paths` need Stage 2. It never pulls.
 
-The steps below document exactly what the chain runs, in order, and serve as the manual remediation
-reference when a step fails or when running a step by hand outside the chain.
+1. **Shadow health check** (`uv run python3 tests/check_shadow_modifications.py`), MANDATORY:
+   - The output must be clean. If not, inspect the upstream diff and either fix the drifted shadow
+     (it goes in the Pre-pull commit) or add an exact entry to
+     `kamma/upstream_sync/reviewed_shadow_noops.json`, then rerun.
+   - A no-op entry needs the exact `sync_commit`, `source`, `shadow`, full `changed_paths` list, and
+     a concrete `reason`. Do not use `unique_paths` for shadow no-ops.
+   - If the user confirms a no-op but gives no specific reason, use this reason exactly: "User reviewed and confirmed this upstream change does not need to be ported to the shadow."
+2. **Environment**:
+   - `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive,scripts/dps_archive --quiet`
+   - Archive policy: `archive/` and `scripts/archive/` are pulled verbatim but never linted or
+     analysed; `scripts/dps_archive/` is fork-local and excluded from every sync activity.
+   - Registry validation, `git fetch upstream`, and the start point in `accepted_sync.json`.
+3. **Factual diff** (`prep_analyzer.py`): writes `prep_report.md` and `prep_manifest.json`.
+   - If `prep_manifest.json.discuss_paths` is non-empty, STOP before `execute_sync.py`. Stage 2 resolves
+     them (see § Pull).
+   - If `prep_manifest.json.blocker_paths` is non-empty, STOP before `execute_sync.py`. Deletion
+     blockers may be acknowledged in `<thread_dir>/run_acknowledged_blockers.txt` (one path per line;
+     `#` comments allowed); this never enables the fast path. Collision blockers need registry
+     changes.
+   - These lists do not block the pull, but Stage 2 must classify them:
+     - `needs_classification_paths`: upstream additions, mirrored verbatim. Register one only if it
+       needs a local divergence.
+     - `unregistered_local_paths`: local files with no upstream counterpart; register them.
+     - `upstream_deleted_orphans`: keep as a registered divergence, or delete to match upstream.
+4. **Triage**: the fast path applies when nothing localized is touched (`docs/` paths go to the
+   translation queue and do not count). Then skip Stages 2–3: prepare the Pre-pull commit (thread
+   files), follow `sync_status.py --section pull`, prepare the Sync commit, and go to Stage 4. The verdict
+   is advisory.
 
-0. **Pre-sync Shadow Health Check (MANDATORY GATE)**:
-   - Run `uv run python3 tests/check_shadow_modifications.py`
-   - The output must be **clean** (zero modifications reported) before continuing.
-   - If drift is found: **STOP**. Inspect the upstream diff and either fix the drifted shadow files first
-     (message: `#pre-sync: fix shadow drift in <filenames>`) or, if ADVANCED confirms the change is intentionally irrelevant to the shadow, add an exact entry to `kamma/upstream_sync/reviewed_shadow_noops.json` and rerun the check.
-   - A reviewed no-op entry must include the exact `sync_commit`, `source`, `shadow`, full `changed_paths` list, and a concrete `reason`. Do not use `unique_paths` for shadow no-ops.
-   - If the user confirms the warning is intentionally a no-op but gives no specific reason, use this reason exactly: "User reviewed and confirmed this upstream change does not need to be ported to the shadow."
-   - Rationale: accumulated shadow drift that slips through one sync becomes a multi-hour
-     remediation in the next sync (see Stage 3.5 in the April 2026 sync thread).
-1. **Environmental Validation**:
-   - Run `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive,scripts/dps_archive --quiet` — catch undefined names and syntax/API breakage before sync work begins. (Syntax errors are always reported by ruff regardless of selection; the former `E999` rule id was removed in ruff 0.5+ and must not be selected.)
-   - Archive policy: `archive/` and `scripts/archive/` are pulled from upstream verbatim but their contents are never linted, analyzed, or worried about; `scripts/dps_archive/` is fork-local only and excluded from every sync activity.
-   - Run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`
-   - Run `git fetch upstream` — fetch before the factual diff. No need to search for new commits manually; the scripts derive the range from `accepted_sync.json`.
-   - Ensure `kamma/upstream_sync/accepted_sync.json` points at the last accepted upstream sync.
-2. **Factual Diff**:
-   - Run `uv run python3 kamma/upstream_sync/scripts/prep_analyzer.py <thread_dir>`.
-   - Generate `prep_report.md` and `prep_manifest.json` from the explicit upstream range in `accepted_sync.json`.
-   - Identify all modified, added, and deleted upstream files relative to the registry.
-   - If `prep_manifest.json.discuss_paths` is non-empty, STOP before `execute_sync.py`.
-   - If `prep_manifest.json.needs_classification_paths` is non-empty, those upstream additions have no local collision and are mirrored verbatim. Register one in `registry.json` only if Stage 2 decides it needs a local divergence. They do NOT block `execute_sync.py`.
-   - `prep_analyzer.py` also performs a full local-tree audit (independent of the commit-range diff) by comparing every git-tracked local file against the upstream tree and full upstream history at the target SHA:
-     - If `prep_manifest.json.unregistered_local_paths` is non-empty, those local files have no upstream counterpart (current or historical) and are not covered by any registry category; register them in `registry.json` during Stage 2 (typically `unique_paths`, or a shadow/inspired category). They do NOT block `execute_sync.py`.
-     - If `prep_manifest.json.upstream_deleted_orphans` is non-empty, those local files match a path upstream once had but has since deleted; decide during Stage 2 whether to keep them as an intentional fork divergence (register the decision) or delete them locally to match upstream. They do NOT block `execute_sync.py`.
-   - If `prep_manifest.json.blocker_paths` is non-empty, STOP before `execute_sync.py` (see `prep_analyzer.py` for how a deleted path becomes a blocker versus informational-only). Deletion blockers may be acknowledged by creating `<thread_dir>/run_acknowledged_blockers.txt` (one path per line; `#` comments allowed): `verify_manifest` and `stage1.py`'s triage step then clear them from their verdicts, but acknowledgment does NOT enable the fast-path — any `blocker_paths` entry still routes to Stage 2. Collision blockers require registry changes before `execute_sync.py`.
-3. **Automated Pull**:
-   - Perform the automated sync by running `uv run python3 kamma/upstream_sync/scripts/execute_sync.py <thread_dir>`.
-   - Review and add any run-specific exclusions to `<thread_dir>/run_exclusions.txt` before execution if needed.
-   - `execute_sync.py` pins `as_upstream` directly to the verified manifest SHA without switching branches.
-   - ⛔ USER GATE — user reviews the diff and commits. (Commit 1 gate). Message format: `#sync: upstream pull <from>..<to>, <N> files, YYYY-MM-DD`
-   - `execute_sync.py <thread_dir>` leaves changes unstaged by default. Review `git diff` before manual staging; use `--stage` only when you intentionally want the script to run `git add .`.
-   - **Upstream deletions propagate.** After the exclusion-restore step, `execute_sync.py`'s `propagate_upstream_deletions` pass removes files upstream deleted or renamed away since the last accepted sync (protected paths are never touched; see the function docstring for the exact diff command and protected set). Each removal is worktree-only and unstaged, surfacing in `git diff` for human review before Commit 1.
-   - **Staging rule:** NEVER use `git add -A -- <file list>` — gitignore'd paths will trigger errors. If you stage all sync changes manually, use `git add .` which respects `.gitignore` automatically. If you must stage selectively, pre-filter with `git add <file>` one path at a time or check first with `git check-ignore -v <path>`.
-4. **Fast-path triage (advisory):**
-   - The `stage1.py` chain runs this as its last step and prints the verdict; run `uv run python3 kamma/upstream_sync/scripts/sync_triage.py <thread_dir>` by hand only outside the chain (e.g. re-checking a manifest without re-running the whole chain). The verdict text lists the exact criteria it checked.
-   - Pass means this sync touches nothing localized (`docs/` paths are queued to the Docs Translation Track and never affect the verdict): skip Stages 2-3 and go straight to Stage 4 (retrospective + `finalize_accepted_sync.py`) after Commit 1.
-   - The verdict is advisory only — it never runs Stage 4 or any destructive step automatically. ADVANCED still makes the acceptance decision.
+### Stage 2: Analysis
+**Goal**: Decide how each upstream change enters the fork, get approval, then pull.
+**Runs**: the orchestrator, with one `sync-pro` per area.
 
-### Stage 2: Analysis (ADVANCED Strategic Planning)
-**Goal**: Determine how to integrate upstream changes into localized files.
-**Owner**: ADVANCED only.
-**ADVANCED must stop and request FAST if** files need to be copied, generated, formatted, tested, translated in bulk, or mechanically edited.
+1. **Analyse.** Dispatch areas in parallel (mode: analyse). Every changed path gets one class: port /
+   mirror / preserve / discuss / inspired / skip / docs. The analysis must also cover:
+   - The actual upstream diff of every path mapped to a shadow or `inspired_by_upstream` copy. Use
+     `mapped_actions[].local_target_path` when present, `local_path` otherwise.
+   - `git diff --name-status <from>..<to> -- tests/`, and local `tests/` that import upstream symbols
+     changed in range. Record upstream-test watch items in the source file's registry `watch_for`
+     (`tests/` is skip_sync and cannot hold registry entries).
+   - For framework major-version migrations, an AST scan of the framework's calls in local files,
+     with doubtful APIs probed via `uv run --no-project --with <pkg>==<ver> python <script>`.
+2. **Decide.** Most decisions are simple; settle those yourself and discuss only the complicated ones.
+   Read `kamma/upstream_sync/decision_history.md` first; do not ask again what it settles.
+   - **Decide yourself** when the registry rule, a past ruling or upstream makes the answer
+     clear, including for `discuss: true` items. Record it as `DECIDED` in `dynamic_plan.md`, with a
+     one-line reason.
+   - **Discuss first** (⛔ USER GATE), with a recommendation, when there is real doubt: reasonable
+     options with different results, conflicting local and upstream behaviour, a local feature or data
+     that would be lost, or a large migration. Record the outcome as `RESOLVED`.
 
-**Stage 2 sub-stage splitting (context safety):** Stage 2 routinely exceeds one session's context. Split it into restartable sub-stages, updating `handoff.md` at each boundary so a fresh session can resume from files alone:
-- **2a — Impact assessment:** read `prep_report.md` + `prep_manifest.json`; classify every changed path (port / mirror / preserve / discuss / inspired / skip / docs) in `dynamic_plan.md`, then hard stop (🔄 SESSION BOUNDARY). For every changed path with a registered shadow/`inspired_by_upstream` mapping, read the actual upstream diff at this stage (not later) and note whether it contains structural refactoring — see the "Structural refactor check" field required in 2c. Also classify every path in `unregistered_local_paths` (register in the appropriate registry category) and `upstream_deleted_orphans` (keep-as-divergence or delete-to-match-upstream). Run `git diff --name-status <from>..<to> -- tests/` and check local `tests/` for imports of upstream symbols changed in range; record upstream-test watch items in the owning source file's registry `watch_for` (`tests/` is skip_sync and cannot hold registry entries). For framework major-version migrations, AST-scan the framework's attribute/call usage in local files and probe doubtful APIs with `uv run --no-project --with <pkg>==<ver> python -c ...`.
-- **2b — Discuss resolution:** resolve each `discuss: true` item with the user one at a time; record each as RESOLVED in `dynamic_plan.md`, then hard stop (⛔ USER GATE per item, then 🔄 SESSION BOUNDARY).
-- **2c — Literal plan authoring:** write self-contained per-file instructions (anchors, literal edits, verify commands); split again after each major domain if context grows, then hard stop (🔄 SESSION BOUNDARY). Re-verify every 2a/2b factual claim against the files before writing a recipe on it; run every recipe `Verify` command once when writing it.
-- **2d — Approval gate:** present `dynamic_plan.md` for approval (⛔ USER GATE — released by the user approving dynamic_plan.md).
-A session must be restartable at any sub-stage boundary from files alone — never rely on chat history.
+   Never hide doubt behind `DECIDED`. Batch independent questions; take dependent ones in order. If
+   nothing needs discussion, continue. The user never has to edit a file.
+3. **Plan.** Resume each `sync-pro` with its decisions (mode: plan). Write `dynamic_plan.md` as a
+   short index: decisions, area order, the agent for each area plan, registry changes needed before
+   the pull, and items for the user to check in Stage 4.
+4. **Approve** (⛔ USER GATE). Summarise the plan for approval: `RESOLVED` decisions, every
+   `DECIDED` item in one line each so the user can object, intended behaviour of difficult edits,
+   risks, and deliberate skips. The user sees exact code in the diff later.
+5. **Pull**, once the plan is approved: follow § Pull below.
+
+#### Pull
+
+1. Apply the pre-pull registry changes. If they affect the manifest, rerun
+   `uv run python3 kamma/upstream_sync/scripts/prep_analyzer.py <thread_dir>` (not `stage1.py`, which
+   fetches). If `to_upstream_sha` changed, analyse the extra commits before continuing.
+2. In `prep_manifest.json`, set `discuss_paths` to `[]` once the user has approved the plan. A prep rerun
+   fills it again, so do this last. Acknowledge deletion blockers in `run_acknowledged_blockers.txt`
+   and drop lines that no longer apply; a stale line fails verification.
+3. Put run-specific exclusions in `<thread_dir>/run_exclusions.txt` if needed.
+4. Check with `uv run python3 kamma/upstream_sync/scripts/execute_sync.py <thread_dir> --dry-run`.
+5. Update `handoff.md`, then prepare the Pre-pull commit (⛔ USER GATE). Change no file between that
+   commit and the pull, or the clean-tree check fails.
+6. `uv run python3 kamma/upstream_sync/scripts/execute_sync.py <thread_dir>`
+   - It pulls the analysed `to_upstream_sha`, even if upstream has moved; newer commits wait for the
+     next sync. It stops if that SHA has left upstream history.
+   - It removes files upstream deleted, except protected paths and submodules (see the
+     `propagate_upstream_deletions` docstring).
+   - `execute_sync.py <thread_dir>` leaves changes unstaged by default; `--stage` runs `git add .`.
+
+#### Area plan contents
+
+Each item in `area_plans/<area>.md` is a `[ ]` checkbox assigned to one agent:
+- **`sync-fast` (literal):** exact path, exact anchor, exact code to insert, replace or delete, and a
+  verify command. It must be executable with no judgment and no other files.
+- **`sync-pro` (difficult):** exact paths, the upstream change to mirror, the intended behaviour, the
+  local changes to keep, and a verify command. Do not write out the code.
+
+Every item also needs:
+- **Structural refactor check.** Say whether the upstream diff restructures the file (type hints,
+  `os` → `pathlib`, `print()` → `pr.*`, dead code removal, signatures). If yes, every registered
+  shadow and `inspired_by_upstream` copy gets those changes too, not only the feature. If no, write
+  "none found".
+- **Union-type propagation.** When an upstream type or union changes (`TypeAlias`, `Literal`,
+  `TypedDict`), update ALL sibling localized classes (`_ru`, `_sbs`, `_dps`, `_ta`).
+
+"Figure out X" or "check Z" means the item is incomplete.
 
 #### Merge scope vs. verbatim pull
 
@@ -333,80 +297,64 @@ have local edits — register them or let them be overwritten," not "preserve th
   scope-filter upstream `AGENTS.md` rule additions against the fork mission in
   `kamma/project.md`.
 
-**Stage 2a guardrail:** Before flagging any path as discuss/preserve, assert it is
+**Stage 2 guardrail:** Before flagging any path as discuss/preserve, assert it is
 present in the registry; if not, classify as verbatim-pull or as a registration
 candidate — never open a discuss item for an unregistered path.
 
-1. **Dynamic Planning**:
-   - Create `dynamic_plan.md` in the thread folder.
-   - Use `prep_manifest.json` as the factual source of changed upstream files and mapped local destinations.
-   - For every modified upstream file mapped to a shadow/inspired copy, define the merge strategy.
-   - Use `mapped_actions[].local_target_path` when present for exact shadow/template target paths; use `local_path` only as a backward-compatible fallback.
-   - **Plan quality requirement (MANDATORY before handing off to Stage 3):** `dynamic_plan.md` must be self-contained enough for a mechanical executor with zero context and zero judgment. Every item must include:
-     - Exact file path(s) to edit.
-     - Exact anchor string or line reference to locate the change point.
-     - Exact code to insert, replace, or delete (literal, not paraphrased).
-     - Verification command to confirm the change landed correctly.
-     - Structural refactor check — state explicitly whether the upstream diff for this file contains structural refactoring (type hint modernisation, `os` → `pathlib`, `print()`/`rich.print()` → `pr.*`, dead code removal, method signature cleanup, or similar quality improvements). If yes, the shadow/inspired item must include those structural changes in addition to any feature change. If no, write "none found".
-   - If any item says "figure out X", "determine Y", or "check Z" — the plan is incomplete. ADVANCED must resolve those before handing off.
-   - **Union-type propagation (MANDATORY):** When an upstream type or union changes (e.g., a `TypeAlias`, `Literal`, or `TypedDict` field), propagate the change to ALL sibling localized data classes (`_ru`, `_sbs`, `_dps`, `_ta`). Applying the change to only one sibling silently breaks the others.
-   - **Shadow/inspired refactor porting check (MANDATORY when upstream change is structural):** For every upstream file in the dynamic plan whose diff shows structural refactoring — type hint modernisation, `os` → `pathlib`, `print()` / `rich.print()` → `pr.*`, dead code removal, method signature cleanup, or similar quality improvements — check `registry.json` for registered shadow copies (`russian_copies`, `sbs_copies`, `dps_copies`, `tamil_copies`) and `inspired_by_upstream` entries with that file as counterpart. If any exist, the `dynamic_plan.md` item for each copy must include those structural changes in addition to any feature change. Do not port a feature change in isolation when the upstream source was also structurally improved in the same commit range.
-2. **Discussion Flags**:
-   - Check `discuss` flags in `registry.json`. If `true`, resolve with the user before planning.
-   - **Discussion flow**: Discuss each flagged item in chat, one at a time. Do not ask the user to edit any file. Once a decision is reached, mark the item `RESOLVED` in `dynamic_plan.md` with the agreed strategy. Only then proceed.
-3. **Draft Plan Review** (⛔ USER GATE):
-   - Present the `dynamic_plan.md` to the user for approval. Say: "Please review and reply with proceed / skip / or any objection for each item."
-
 **Shadow category rule**: one local shadow path may appear in exactly one registry category. `dps_copies` is the single category for mixed/shared fork shadows, including files that combine Russian, SBS, Tamil, or general DPS behavior. Do not duplicate a DPS shadow into `russian_copies`, `sbs_copies`, or `tamil_copies`.
 
-### Stage 3: Execution & Verification (FAST Implementation)
-**Goal**: Apply changes, verify integrity, and clean up.
-**Owner**: FAST only.
-**FAST must stop and request ADVANCED if** a plan item is incomplete, an expected anchor is missing, a merge conflict requires judgment, a test failure is not covered by the plan, or it believes a different implementation would be better.
+### Stage 3: Execution & Verification
+**Goal**: Apply the approved plan on top of the pull and prove it works.
+**Runs**: `sync-pro` and `sync-fast`, one at a time, in `dynamic_plan.md` order.
 
-1. **Implementation**:
-   - Execute `dynamic_plan.md` item-by-item following the **Iron Rule**.
-2. **Verification**:
-   - Run `uv run pytest tests/test_shadow_parity.py tests/test_shadow_cleanup.py tests/test_namespace_isolation.py tests/test_template_syntax.py -v` (Sync-related suites).
-   - Run `uv run python3 tests/check_shadow_modifications.py`.
-   - Run `uv run python tests/smoke_test_sync.py` — full pipeline smoke test (mini DB + all exporters + webapp + GUI).
-   - Perform manual verification (GoldenDict/webapp).
-3. **Cleanup**:
-   - Run `uv run python3 tests/test_shadow_cleanup.py --folder <folder> [--apply]` to review or archive orphans.
-   - Update `registry.json` to reflect the new state.
-   - Run `uv run python tests/smoke_test_sync.py` — re-run after orphan archiving to confirm nothing was broken.
-4. **Template Audit** (every sync):
-   - For each local template dir (`ru_components/templates/`, `sbs_templates/`, `ru_templates/`):
-     - List all `.jinja` and `.html` files.
-     - For each file, use `rg` to search the filename across the entire repo (`.py`, `.jinja`, `.html`, `.js`).
-     - Any template with **zero references** is a dead template candidate.
-   - For each dead candidate, check if upstream has a corresponding template in its own `templates/` dir:
-     - If upstream **does not** have an equivalent → the file is likely a local artefact; delete or archive it.
-     - If upstream **does** have an equivalent → investigate: was it replaced by inline rendering? If so, delete the local dead copy.
-   - Document findings and decisions in `handoff.md` before deleting anything.
+1. **Execute** each area plan following the **Iron Rule**. After each dispatch check the item marks
+   and `git diff --stat`. If `sync-fast` stops on a missing anchor or an uncovered failure, send it to
+   that area's `sync-pro`. If a decision must change,
+   or a new complicated question appears, stop and ask the user first.
+2. **Verify** (orchestrator):
+   - `uv run pytest tests/test_shadow_parity.py tests/test_shadow_cleanup.py tests/test_namespace_isolation.py tests/test_template_syntax.py -v`
+   - `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`
+   - `uv run python tests/smoke_test_sync.py`: mini DB, all exporters, webapp and GUI. Run it again
+     if cleanup removes anything.
+   - The checks in § Stage 3 gotchas.
+3. **Clean up:**
+   - `uv run python3 tests/test_shadow_cleanup.py --folder <folder>` lists orphans; ask the user
+     before using `--apply`.
+   - **Template audit:** in `ru_components/templates/`, `sbs_templates/` and `ru_templates/`, use `rg`
+     to find `.jinja`/`.html` files no code references. If upstream has no equivalent, delete or
+     archive it. If it does, check that inline rendering replaced it before deleting. Record findings
+     in `handoff.md` first.
+   - Update `registry.json` to the new state.
+4. **Prepare the Sync commit** (⛔ USER GATE). The user reviews `git diff`. Stage with `git add .`,
+   which respects `.gitignore`; never `git add -A -- <file list>`. Exclude `resources/` submodule
+   pointers unless the user asks. Give the user the Stage 4 test checklist, write the handoff, and end
+   the Main session.
 
-### Stage 4: Verification & After-sync (ADVANCED Acceptance)
-**Goal**: Final human verification and close out the sync record.
-**Owner**: ADVANCED for acceptance decisions. If mechanical finalization is needed, ADVANCED writes exact instructions and hands off to FAST.
-**ADVANCED hard stop (Stage 4):** ADVANCED reads outputs and makes the acceptance decision. It MUST NOT run any command that mutates state, builds, or runs tests (no `uv sync`, no exporters, no `pytest`, no source edits). If ADVANCED finds itself about to run such a command, STOP and hand off to FAST immediately. All verification commands belong to FAST. **Exception:** once the user has accepted (Stage 4 step 1), ADVANCED may run `uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py <thread_dir>` directly — like the Stage 1 carve-out, a single pre-authorized, fully scripted command with its own hard gates (retrospective presence + manifest verification) is mechanical by construction and needs no `sync-fast` dispatch. Otherwise, write exact FAST instructions and hand off.
+### Stage 4: Verification & After-sync
+**Goal**: Human verification, then close the sync record.
+**Runs**: the orchestrator; difficult fixes may go to a `sync-pro`.
 
-1. **⛔ USER GATE — full manual verification (the user acts, not the agent):**
-   - The handoff must tell the user exactly what to run and what to check (e.g. build
-     via `dpd-makedict` / `scripts/cl_dps/dpd-build-db`, spot-check RU + SBS output in
-     GoldenDict/webapp, plus any sync-specific watch items named in the plan).
-   - The user runs these at their own pace and reports issues; each fix round happens
-     in a fresh session. This gate does NOT mean "start a new session" — it means the
-     agent stops and the user tests.
-   - The gate is released ONLY by the user saying **"all is good, proceed."** Until
-     then: no retrospective, no finalize, no next step in any session.
-2. **Write retrospective.md (REQUIRED before finalize)**
-   - Copy `kamma/upstream_sync/templates/retrospective.md` to `<thread_dir>/retrospective.md`.
-   - Fill the three buckets: **landed** (fixed in code this sync), **promote** (becomes a guide rule / validator / archive entry — do it now), **drop** (genuine one-off, with reason).
-   - Harvest `## Friction notes` from `handoff.md` first — every note lands in one of the three buckets. This section exists so improvements are captured per-session, not reconstructed from memory at the end.
-   - A `promote` item is done only when its rule/code change is applied now, or when it is recorded in `archive_improvements.md` AND a follow-up thread exists in `kamma/drafts/`, named under the retrospective's "Open after finalize". Archive entries alone are not done.
-   - `finalize_accepted_sync.py` will refuse to run if `retrospective.md` is absent (hard code gate).
-3. **After sync**
-   - If accepted, write exact FAST handoff instructions to run `uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py <thread_dir>`.
+1. **Shadow no-ops.** Once the Sync commit exists, run
+   `uv run python3 tests/check_shadow_modifications.py`. For each deliberate skip in the plan, add a
+   ledger entry with that commit's full SHA and the plan's reason. Fix anything else it reports.
+2. **Manual verification** (⛔ USER GATE). Say exactly what to run and check: build via
+   `dpd-makedict` or `scripts/cl_dps/dpd-build-db`, spot-check RU and SBS output in GoldenDict and the
+   webapp, plus the plan's watch items. Fix what the user reports, in this session. Only **"all is
+   good, proceed"** releases the gate; until then, no retrospective and no finalize.
+3. **Retrospective.** Copy `kamma/upstream_sync/templates/retrospective.md` to
+   `<thread_dir>/retrospective.md` and sort every friction note into:
+   - **landed**: fixed in code this sync.
+   - **promote**: apply the rule or code change now, or record it in `archive_improvements.md` AND
+     create a follow-up thread in `kamma/drafts/`, named under "Open after finalize".
+   - **drop**: a one-off, with the reason.
+   Add recurring decisions and the user's objections to `decision_history.md`, and fill in the
+   "Sync figures" table. Once 5 archived retrospectives have that table, suggest the improvement
+   review described in `archive_improvements.md` §31 to the user; do not start it unasked.
+4. **Finalize.** If accepted, run `uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py <thread_dir>`.
+   It refuses to run without `retrospective.md`.
+5. **Archive** the thread with `git mv <thread_dir> kamma/archive/`, then prepare the Close commit
+   (⛔ USER GATE). `kamma/archive/` is gitignored, so a plain move would drop the thread from git; add
+   files not tracked yet with `git add -f <file>`.
 
 ---
 
@@ -419,8 +367,6 @@ During Stage 1 prep, `prep_analyzer.py` appends any changed `docs/` paths in the
 `kamma/upstream_sync/docs_translation_queue.md` (one unchecked item per path; a path already queued
 unchecked is not duplicated, but a path whose only queue entry was checked off is re-added). The
 code sync commit does **not** block on translation — the queue is drained in a separate session.
-ADVANCED reviews the queue and assigns a strategy (full translation, targeted update, or
-no-translate redirect); FAST executes translations and checks items off.
 
 See the queue file for pending items: `kamma/upstream_sync/docs_translation_queue.md`.
 
@@ -436,27 +382,27 @@ accepted SHA through `HEAD` instead of a manifest range, and skips writing `docs
 (report output is thread-scoped and optional). Pass a `thread_dir` only when the session needs a
 written report for handoff.
 
-**Analysis phase (ADVANCED model)**:
-FAST must run `uv run python3 kamma/upstream_sync/scripts/check_docs_parity.py <thread_dir>` before handing off to the Analysis phase.
-The script reads `<thread_dir>/prep_manifest.json` and reports docs changes from the exact
-`from_upstream_sha -> to_upstream_sha` sync range, not from a moving `HEAD` range.
-
-1. Read `docs_parity_report.md`.
-2. Read 3–5 existing `docs_rus/` files to build a terminology glossary (key EN → RU mappings specific to DPD: headword, inflection template, root family, deconstructor, lookup, etc.).
-3. For each stale file listed in the report, use the exact diff evidence in `docs_parity_report.md`. If the diff evidence is missing, stop and request FAST.
-4. Write `docs_translation_plan.md` in the working folder containing:
-   - **Terminology glossary** — EN → RU pairs extracted from existing translations.
-   - **Translation rules** — keep Pali terms as-is; keep image paths, code blocks, and URLs unchanged; translate heading text and alt text; keep HTML anchor IDs unchanged.
-   - **Per-file tasks** — for each missing file: source path, target path, "full translation". For each stale file: source path, target path, the exact diff evidence from `docs_parity_report.md`, "update only changed sections".
-5. ⛔ USER GATE — present `docs_translation_plan.md` to user for approval.
-
-**Translation phase (FAST model)**:
-1. Read `docs_translation_plan.md` — do not read any other file not referenced there.
-2. Execute file-by-file in order: missing files first (create + translate), stale files second (targeted update).
-3. After all files are written, update `mkdocs_ru.yaml` nav if any new files were added.
-4. Run `uv run python3 kamma/upstream_sync/scripts/check_docs_parity.py <thread_dir> --strict` and record the result in `handoff.md`.
-5. Prepare commit: `#docs: translate/update docs_rus/ for sync <from>..<to>`.
-6. Stop and request ADVANCED if terminology, scope, or source diff interpretation is unclear.
+**One session, on ADVANCED:**
+1. **Check.** Run `uv run python3 kamma/upstream_sync/scripts/check_docs_parity.py <thread_dir>`. The
+   sync thread may already be archived; use its archive path. It reports the manifest's exact
+   `from_upstream_sha -> to_upstream_sha` range and writes `docs_parity_report.md`.
+2. **Plan.** For each queued path choose: full translation, targeted update, or no-translate redirect.
+   Write `docs_translation_plan.md` in the working folder with:
+   - **Terminology glossary**: EN → RU pairs taken from 3–5 existing `docs_rus/` files (headword,
+     inflection template, root family, deconstructor, lookup, etc.).
+   - **Translation rules**: keep Pāḷi terms, product names, image paths, code blocks, URLs and HTML
+     anchor IDs unchanged; translate headings and alt text.
+   - **Per-file tasks**: source path, target path, and "full translation", or the exact diff and
+     "update only changed sections".
+3. ⛔ USER GATE: present `docs_translation_plan.md` for approval.
+4. **Translate.** Dispatch `sync-fast` with the plan: missing files first, then stale ones, then
+   `mkdocs_ru.yaml` nav for new files. It sends unclear terminology back to you.
+5. **Verify.** Read a sample of the translations against their sources, run
+   `uv run python3 kamma/upstream_sync/scripts/check_docs_parity.py <thread_dir> --strict`, and check
+   off the finished queue items. `STALE` only means the English page changed in range, so the command
+   exits 1 even after an update: pass means nothing is `MISSING` or `UNEXPECTED`, and every `STALE`
+   file was updated per the plan.
+6. Prepare the Docs commit (⛔ USER GATE).
 
 ---
 
@@ -541,16 +487,20 @@ Enforced via `tests/test_namespace_isolation.py`:
 ## Discussion Flag Protocol
 
 If a file has `discuss: true` in `registry.json`:
-1. **STOP**. Do not modify.
-2. Present the relevant upstream diff from the active Prep range and the `discuss_reason` to the user.
-3. ⛔ USER GATE — wait for explicit approval before proceeding.
+1. **STOP**. Do not modify it before the plan is approved.
+2. Read the upstream diff and the `discuss_reason`, then handle it by § Stage 2 step 2: discuss it if
+   there is real doubt, otherwise list it as `DECIDED` for the plan approval.
+3. ⛔ USER GATE: the plan approval is the explicit approval for these files.
 
 ---
 
 ## Sync State Artifacts
 
 - `accepted_sync.json`: durable record of the last accepted upstream SHA, date, and ref.
-- `prep_manifest.json`: Stage 1 machine-readable snapshot of the active upstream range, including `blocker_paths` that must be resolved before automated pull.
-- `reviewed_shadow_noops.json`: durable ledger of reviewed upstream shadow changes that intentionally needed no local edit. Entries are exact to the upstream-pull commit and changed path set, so future upstream changes to the same source still get flagged.
-
-These files support the 4-stage workflow. They are not a separate stage.
+- `prep_manifest.json`: Stage 1 machine-readable snapshot of the analysed upstream range.
+- `dynamic_plan.md`: Stage 2 index of decisions, order and agent assignments.
+- `findings/<area>.md`, `area_plans/<area>.md`: per-area analysis and executable plans.
+- `execute_sync_done.json`: written by `execute_sync.py` once the pull completes.
+- `reviewed_shadow_noops.json`: durable ledger of reviewed upstream shadow changes that needed no
+  local edit. Entries are exact to the Sync commit and changed path set, so future upstream changes to
+  the same source still get flagged.

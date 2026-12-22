@@ -70,7 +70,7 @@ def test_build_default_steps_returns_six_steps_in_spec_order(tmp_path: Path) -> 
 
     assert [step.name for step in steps] == [
         "shadow health check",
-        "lint gate (F821,E999)",
+        "lint gate (F821)",
         "registry validation",
         "git fetch upstream",
         "prep analyzer",

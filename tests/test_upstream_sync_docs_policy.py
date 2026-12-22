@@ -20,17 +20,32 @@ def test_guide_has_no_stale_backup_todo_or_grep_command() -> None:
     assert "use `rg`" in guide
 
 
-def test_guide_keeps_docs_track_analysis_command_execution_with_fast() -> None:
+def test_guide_docs_track_plans_on_advanced_and_translates_with_sync_fast() -> None:
     guide = Path("kamma/upstream_sync/guide.md").read_text(encoding="utf-8")
 
-    assert (
-        "FAST must run `uv run python3 kamma/upstream_sync/scripts/check_docs_parity.py "
-        "<thread_dir>` before handing off to the Analysis phase."
-    ) in guide
-    assert (
-        "Run `uv run python3 kamma/upstream_sync/scripts/check_docs_parity.py "
-        "<thread_dir>`"
-    ) not in guide
+    assert "**One session, on ADVANCED:**" in guide
+    assert "**Translate.** Dispatch `sync-fast` with the plan" in guide
+
+
+def test_guide_defines_flow_sessions_and_single_editor_rule() -> None:
+    guide = Path("kamma/upstream_sync/guide.md").read_text(encoding="utf-8")
+    sync_pro = Path(".claude/agents/sync-pro.md").read_text(encoding="utf-8")
+    sync_fast = Path(".claude/agents/sync-fast.md").read_text(encoding="utf-8")
+
+    assert "Prefer frequent restarts" not in guide
+    assert "Only one agent edits at a time" in guide
+    assert "the only agent editing at that time" in sync_pro
+    assert "You are the only agent editing while you run" in sync_fast
+    for agent in (sync_pro, sync_fast):
+        assert "Never write `handoff.md`, `registry.json` or `dynamic_plan.md`" in agent
+
+
+def test_guide_sync_commit_title_matches_shadow_check_baseline() -> None:
+    guide = Path("kamma/upstream_sync/guide.md").read_text(encoding="utf-8")
+    checker = Path("tests/check_shadow_modifications.py").read_text(encoding="utf-8")
+
+    assert 'SYNC_COMMIT_PREFIX = "#sync: upstream "' in checker
+    assert "**Sync commit**: `#sync: upstream pull " in guide
 
 
 def test_guide_stops_before_execute_sync_when_discuss_paths_exist() -> None:
@@ -56,22 +71,18 @@ def test_guide_and_plan_stop_before_execute_sync_when_blocker_paths_exist() -> N
     assert required in plan
 
 
-def test_stage_five_finalization_is_fast_mechanical_handoff() -> None:
+def test_finalize_runs_only_after_acceptance() -> None:
     plan = Path("kamma/upstream_sync/templates/sync_thread_plan.md").read_text(
         encoding="utf-8"
     )
     guide = Path("kamma/upstream_sync/guide.md").read_text(encoding="utf-8")
-    command = "uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py <thread_dir>"
+    required = (
+        "If accepted, run `uv run python3 "
+        "kamma/upstream_sync/scripts/finalize_accepted_sync.py <thread_dir>`."
+    )
 
-    assert f"If accepted, run `{command}`." not in plan
-    assert (
-        f"If accepted, write exact FAST handoff instructions to run `{command}`."
-        in plan
-    )
-    assert (
-        f"If accepted, write exact FAST handoff instructions to run `{command}`."
-        in guide
-    )
+    assert required in plan
+    assert required in guide
 
 
 def test_stage_1_requires_api_health_check() -> None:
@@ -80,22 +91,12 @@ def test_stage_1_requires_api_health_check() -> None:
         encoding="utf-8"
     )
     command = (
-        "uv run ruff check tools/ scripts/ db/ exporter/ --select F821,E999 --quiet"
+        "uv run ruff check tools/ scripts/ db/ exporter/ --select F821 "
+        "--extend-exclude scripts/archive,scripts/dps_archive --quiet"
     )
 
     assert command in guide
     assert command in plan
-
-
-def test_smd_coverage_wording_matches_checker_scope() -> None:
-    readme = Path("kamma/upstream_sync/README.md").read_text(encoding="utf-8")
-    checker = Path("kamma/upstream_sync/scripts/verify_smd_coverage.py").read_text(
-        encoding="utf-8"
-    )
-
-    assert "every sync-relevant registry entry" in readme
-    assert "Verify sync-relevant registry entries" in checker
-    assert "every registry entry has" not in readme
 
 
 def test_unique_paths_are_documented_as_cleanup_inventory_not_sync_targets() -> None:
@@ -177,8 +178,9 @@ def test_agents_requires_shadow_documentation_gate() -> None:
 
     assert "Shadow Documentation Gate" in agents
     assert (
-        "registry.json and the matching `kamma/upstream_sync/smd/*.md` entry" in agents
-    )
+        "MUST update registry.json with its metadata "
+        "(sync_rule, local_changes, watch_for)"
+    ) in agents
     assert "one local path may appear in exactly one registry category" in agents
 
 
@@ -228,13 +230,14 @@ def test_dpd_kamma_sync_checks_branch_before_backup_commit() -> None:
     )
 
 
-def test_init_sync_thread_prints_exact_stage_one_restart_prompt() -> None:
+def test_init_sync_thread_points_to_stage_one_on_advanced() -> None:
     init_script = Path("kamma/upstream_sync/scripts/init_sync_thread.py").read_text(
         encoding="utf-8"
     )
     legacy_index = "kamma/" + "threads" + ".md"
 
-    assert "Dispatch Stage 1 to the sync-fast subagent" in init_script
+    assert "Run Stage 1 in the main session (ADVANCED)" in init_script
+    assert "**Model:** ADVANCED (Opus)" in init_script
     assert "Run `/kamma:2-do` to start the sync." not in init_script
     assert legacy_index not in init_script
     assert "THREADS_FILE" not in init_script

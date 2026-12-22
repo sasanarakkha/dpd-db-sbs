@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import subprocess
 from pathlib import Path
 from types import ModuleType
@@ -47,35 +48,34 @@ def test_get_shadow_mappings_by_category_includes_dps() -> None:
     assert mappings["dps_copies"] == {"a_dps.py": ShadowCopyEntry(upstream="a.py")}
 
 
-def test_get_last_sync_commit_uses_latest_upstream_pull(
-    monkeypatch: pytest.MonkeyPatch,
+def test_get_last_sync_commit_matches_both_title_styles_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The newest sync commit wins, whatever its title style; other #sync commits never do."""
     module = load_shadow_modification_script()
-    mock_run = MagicMock()
-    mock_run.return_value = subprocess.CompletedProcess(
-        args=[],
-        returncode=0,
-        stdout=f"{'a' * 40}\n",
-        stderr="",
-    )
-    monkeypatch.setattr(module.subprocess, "run", mock_run)
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
 
-    commit = module.get_last_sync_commit()
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t.t", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
 
-    assert commit == "a" * 40
-    mock_run.assert_called_once_with(
-        [
-            "git",
-            "log",
-            "--grep=#sync: upstream pull",
-            "--format=%H",
-            "-n",
-            "1",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    git("init", "-q")
+    git("commit", "-q", "--allow-empty", "-m", "#sync: upstream pull aaa..bbb")
+    git("commit", "-q", "--allow-empty", "-m", "#sync: upstream bbb..ccc (2026-11-05)")
+    expected = git("rev-parse", "HEAD")
+    git("commit", "-q", "--allow-empty", "-m", "#sync: pre-pull registry and plan")
+    git("commit", "-q", "--allow-empty", "-m", "#sync: accept upstream ccc")
+    git("commit", "-q", "--allow-empty", "-m", "docs: x", "-m", "#sync: upstream x..y")
+    monkeypatch.chdir(tmp_path)
+
+    assert module.get_last_sync_commit() == expected
 
 
 def test_get_modified_files_runs_git_without_shell(

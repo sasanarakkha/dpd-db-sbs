@@ -5,12 +5,14 @@ Canonical sync process and tooling for the DPD SBS-RU fork.
 All local sync-process documentation lives in `kamma/upstream_sync/`. Do not add sync-process
 docs under upstream-owned `docs/`. Git commit/push policy is inherited from the global rules.
 
-For the full protocol, model responsibilities, registry categories, and the Iron Rule, see
+For the full protocol, sessions and agents, registry categories, and the Iron Rule, see
 [guide.md](./guide.md).
 
 ## Entry Commands
 
-- **Start a new sync**: run `scripts/cl_dps/dpd-kamma-sync`. This is the only sync-related Bash
+- **Start or resume anything**: type `/update-upstream`. It resumes an open sync thread, offers pending
+  docs translation, or starts a new sync.
+- **What a new sync runs first**: `scripts/cl_dps/dpd-kamma-sync`. This is the only sync-related Bash
   entrypoint — it backs up DPS localization tables, commits only the backup TSV changes, and
   initializes the Kamma sync thread through `kamma/upstream_sync/scripts/init_sync_thread.py`.
   All actual sync execution then runs through the Python scripts in
@@ -23,11 +25,12 @@ For the full protocol, model responsibilities, registry categories, and the Iron
 
 | File | Purpose |
 |---|---|
-| `guide.md` | Canonical protocol: Iron Rule, model responsibilities, registry categories. See **[guide.md § Registry Categories](./guide.md#registry-categories)**. |
+| `guide.md` | Canonical protocol: Iron Rule, sessions and agents, registry categories. See **[guide.md § Registry Categories](./guide.md#registry-categories)**. |
 | `registry.json` | Source of truth for file mappings, categories, and per-file merge guidance. |
 | `accepted_sync.json` | Last accepted upstream SHA/date/ref. |
 | `reviewed_shadow_noops.json` | Reviewed no-op ledger for upstream shadow-source changes that intentionally need no local edit. |
 | `docs_translation_queue.md` | Pending `docs/` paths for the async Docs Translation Track. |
+| `decision_history.md` | Owner rulings from past syncs: what to decide without asking, and what to discuss. |
 | `archive_improvements.md` | Accumulated lessons from past sync runs. |
-| `templates/` | `plan.md` / `spec.md` starters for new sync Kamma threads. |
+| `templates/` | `plan.md` / `spec.md` starters for new sync Kamma threads, and the retrospective with its per-sync figures. |
 | `scripts/` | All sync Python scripts (`stage1.py`, `sync_status.py`, `execute_sync.py`, `finalize_accepted_sync.py`, `validate_registry.py`, etc). |

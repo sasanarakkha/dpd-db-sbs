@@ -29,7 +29,6 @@ def effective_blocker_paths(
 def verify_manifest(
     thread_dir: str | Path,
     accepted_sync_state: AcceptedSyncState | None = None,
-    target_sha: str | None = None,
     allow_discuss: bool = True,
     allow_blockers: bool = True,
 ) -> int:
@@ -56,12 +55,6 @@ def verify_manifest(
                     f"{manifest.target_upstream_ref} != {accepted_sync_state.last_accepted_upstream_ref}"
                 )
                 return 1
-        if target_sha is not None and manifest.to_upstream_sha != target_sha:
-            pr.red(
-                "Manifest to_upstream_sha is stale for current target ref: "
-                f"{manifest.to_upstream_sha} != {target_sha}"
-            )
-            return 1
         if not allow_discuss and manifest.discuss_paths:
             pr.red("Manifest contains discuss paths. Stop before automated pull:")
             for path in manifest.discuss_paths:

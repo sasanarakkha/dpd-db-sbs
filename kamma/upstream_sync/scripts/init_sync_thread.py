@@ -48,7 +48,7 @@ def render_handoff(date_human: str) -> str:
         "## Status\n\n"
         "Not started.\n\n"
         "## Current Stage\n\n"
-        "Stage 1 FAST Prep pending.\n\n"
+        "Stage 1 Prep pending.\n\n"
         "## Last upstream sync\n\n"
         f"- **Commit / tag**: `{short_sha(from_sha)}`\n"
         f"- **Full SHA**: `{from_sha}`\n"
@@ -66,30 +66,13 @@ def render_handoff(date_human: str) -> str:
         "- None yet.\n\n"
         "## Errors, Issues, And Repeated Mistakes\n\n"
         "- None yet.\n\n"
-        "## Next Model\n\n"
-        "FAST\n\n"
-        "## Restart Prompt\n\n"
-        "```text\n"
-        "Dispatch Stage 1 to the sync-fast subagent (.claude/agents/sync-fast.md).\n\n"
-        "Continue upstream sync thread: <thread_dir>.\n"
-        "First read:\n"
-        "1. <thread_dir>/handoff.md\n"
-        "2. Run `uv run python3 kamma/upstream_sync/scripts/sync_status.py <thread_dir> "
-        "--instructions` for the current stage's guide section.\n"
-        "3. <thread_dir>/plan.md\n\n"
-        "Task: run `uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>`.\n"
-        "Do not perform analysis or strategic planning.\n"
-        "Stop before Stage 2 and update handoff.md.\n"
-        "```\n\n"
         "## Friction notes\n\n"
         "(append-only — one bullet per session; harvested into retrospective.md at Stage 4)\n\n"
         "- none yet\n\n"
         "## Next session\n\n"
-        "- **Model:** FAST (Sonnet)\n"
+        "- **Model:** ADVANCED (Opus)\n"
         "- **User action required first:** none\n"
-        "- **Start prompt:** Continue the sync: run Stage 1 via "
-        "`uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>`\n\n"
-        "Do not continue in this session.\n"
+        "- **Start prompt:** `/update-upstream` — continue this thread at Stage 1\n"
     )
 
 
@@ -139,29 +122,12 @@ def main() -> None:
     pr.green(f"Thread ready: {thread_dir}")
     pr.green("Next steps:")
     pr.green(f"  1. Review the auto-filled upstream diff range in {thread_dir}/spec.md")
+    pr.green("  2. Run Stage 1 in the main session (ADVANCED):")
+    pr.green(f"     uv run python3 kamma/upstream_sync/scripts/stage1.py {thread_dir}")
+    pr.green("  3. Continue through the stages in guide.md:")
     pr.green(
-        "  2. Dispatch Stage 1 to the sync-fast subagent (.claude/agents/sync-fast.md)."
-    )
-    pr.green(f"     Continue upstream sync thread: {thread_dir}.")
-    pr.green("     First read:")
-    pr.green(f"       - {thread_dir}/handoff.md")
-    pr.green(
-        "       - uv run python3 kamma/upstream_sync/scripts/sync_status.py "
+        "     uv run python3 kamma/upstream_sync/scripts/sync_status.py "
         f"{thread_dir} --instructions"
-    )
-    pr.green(f"       - {thread_dir}/plan.md")
-    pr.green(
-        "     Task: run `uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>`."
-    )
-    pr.green("     Do not perform analysis or strategic planning.")
-    pr.green("     Stop before Stage 2 and update handoff.md.")
-    pr.green("After the sync completes:")
-    pr.green(
-        "  3. Write <thread_dir>/retrospective.md (copy from "
-        "kamma/upstream_sync/templates/retrospective.md) before finalize."
-    )
-    pr.green(
-        "  4. Run `/kamma:3-review`, then `/kamma:4-finalize` to close the thread."
     )
     pr.toc()
 

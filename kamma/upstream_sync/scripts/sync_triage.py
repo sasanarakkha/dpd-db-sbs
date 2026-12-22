@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Derive whether a Stage 1 prep manifest touches nothing localized, enabling the Stage 1 -> Commit 1 -> Stage 4 fast-path."""
+"""Derive whether a Stage 1 prep manifest touches nothing localized, enabling the Stage 1 -> pull -> Stage 4 fast-path."""
 
 import json
 import sys

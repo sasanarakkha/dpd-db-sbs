@@ -18,6 +18,7 @@ from tools.printer import printer as pr
 
 REGISTRY_PATH = Path("kamma/upstream_sync/registry.json")
 NOOP_LEDGER_PATH = Path("kamma/upstream_sync/reviewed_shadow_noops.json")
+SYNC_COMMIT_PREFIX = "#sync: upstream "
 
 
 @dataclass(frozen=True)
@@ -37,23 +38,17 @@ def get_modified_files(command: list[str]) -> set[str]:
 
 
 def get_last_sync_commit() -> str:
+    """Return the newest commit whose subject (not body) marks an upstream sync."""
     result = subprocess.run(
-        [
-            "git",
-            "log",
-            "--grep=#sync: upstream pull",
-            "--format=%H",
-            "-n",
-            "1",
-        ],
+        ["git", "log", f"--grep=^{SYNC_COMMIT_PREFIX}", "--format=%H %s"],
         capture_output=True,
         text=True,
         check=False,
     )
-    if result.stdout:
-        match = FULL_SHA_RE.match(result.stdout.strip())
-        if match:
-            return result.stdout.strip()
+    for line in result.stdout.splitlines():
+        commit, _, subject = line.partition(" ")
+        if FULL_SHA_RE.fullmatch(commit) and subject.startswith(SYNC_COMMIT_PREFIX):
+            return commit
     return "HEAD^"
 
 

@@ -40,3 +40,6 @@
 - 2026-11-16 [POSITIVE] Recording a "Not Verified" list (live judge path, in-memory-only apply/clear paths) in review.md let the issue comment state honestly what was and was not proven.
 - 2026-11-25 [CONFUSION] SBS consistency request ('move fields 2 to 1') meant an automatic fixer in scripts/change_in_db/ run from update_decks.sh (like dhp_examples_copy.py), not a report-only check
 - 2026-11-25 [WORKFLOW] Bash tool runs zsh, which does not word-split $VAR; pass multiple file paths literally to ruff/pyright
+- 2026-12-23 [BEHAVIOR] Reported past sync decisions as covered after reading only three of six archived syncs; the user had to ask. State the sample read, and read all of it before calling a history complete.
+- 2026-12-23 [POSITIVE] An independent zero-context review that traced the flow as a fresh agent found a blocking dead end (Stage 4 unreachable) that the author's own stage walkthrough missed.
+- 2026-12-23 [WORKFLOW] `kamma/archive/` is gitignored: `git mv` keeps a tracked thread in git, while a plain move silently drops it.

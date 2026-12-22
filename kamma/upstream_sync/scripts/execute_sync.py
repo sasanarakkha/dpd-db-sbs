@@ -11,8 +11,10 @@ from pathlib import Path
 
 from kamma.upstream_sync.scripts.registry_helper import (
     get_modified_upstream_paths,
+    get_prep_manifest_path,
     get_strict_shadow_mappings,
     load_accepted_sync_state,
+    load_prep_manifest,
     load_registry,
     read_line_list,
 )
@@ -76,6 +78,34 @@ def run_git(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
         if e.stderr:
             pr.red(f"Error output: {e.stderr.strip()}")
         raise GitError(f"Command failed: {' '.join(args)}") from e
+
+
+def resolve_target_sha(
+    manifest_sha: str, tip_sha: str, repo_root: Path | None = None
+) -> str | None:
+    """Return the analysed manifest SHA to pull, or None if upstream no longer contains it.
+
+    The pull never chases a moving upstream tip: newer commits wait for the next sync.
+    """
+    if manifest_sha == tip_sha:
+        return manifest_sha
+    ancestry = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", manifest_sha, tip_sha],
+        capture_output=True,
+        cwd=repo_root,
+        check=False,
+    )
+    if ancestry.returncode != 0:
+        pr.red(
+            f"Analysed SHA {manifest_sha} is not in the history of {tip_sha}. "
+            "Upstream history changed; rerun Stage 1."
+        )
+        return None
+    pr.amber(
+        f"Upstream has moved to {tip_sha}. Pulling the analysed {manifest_sha}; "
+        "newer commits wait for the next sync."
+    )
+    return manifest_sha
 
 
 def get_protected_paths(run_exclusions: list[str] | None = None) -> set[str]:
@@ -229,7 +259,7 @@ def run_sync_assertions(previous_sha: str) -> int:
     if "db/models.py" in changed_files:
         pr.amber(
             "db/models.py changed; verify SBS, Russian, Tamil, and Sinhala schema "
-            "extensions during Stage 2."
+            "extensions during Stage 3."
         )
     else:
         pr.yes("no db/models.py change")
@@ -277,13 +307,13 @@ def execute_sync(
         return 1
 
     try:
-        # 1. Discover target ref
-        pr.green("discovering target ref")
+        # 1. Discover upstream tip
+        pr.green("discovering upstream tip")
         state = load_accepted_sync_state()
         target_ref = state.last_accepted_upstream_ref
         run_git(["git", "fetch", "upstream"])
-        target_sha = run_git(["git", "rev-parse", target_ref]).stdout.strip()
-        pr.yes(f"{target_ref} -> {target_sha}")
+        tip_sha = run_git(["git", "rev-parse", target_ref]).stdout.strip()
+        pr.yes(f"{target_ref} -> {tip_sha}")
 
         # 2. Verify manifest
         pr.green("verifying manifest")
@@ -291,7 +321,6 @@ def execute_sync(
             verify_manifest(
                 thread_dir,
                 accepted_sync_state=state,
-                target_sha=target_sha,
                 allow_discuss=False,
                 allow_blockers=False,
             )
@@ -299,8 +328,12 @@ def execute_sync(
         ):
             pr.red("Manifest verification failed. Stop before checkout.")
             return 1
-        else:
-            pr.yes("ok")
+        pr.yes("ok")
+
+        manifest = load_prep_manifest(get_prep_manifest_path(thread_dir))
+        target_sha = resolve_target_sha(manifest.to_upstream_sha, tip_sha)
+        if target_sha is None:
+            return 1
 
         # 3. Gather exclusions
         pr.green("gathering exclusions")
@@ -431,7 +464,7 @@ def execute_sync(
             json.dumps(marker, indent=2), encoding="utf-8"
         )
 
-        pr.green("✅ Sync execution complete. Ready for Stage 2 (Analysis).")
+        pr.green("✅ Pull complete. Run sync_status.py for the next step.")
         return 0
 
     except Exception as e:  # noqa: BLE001
