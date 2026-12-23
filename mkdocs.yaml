@@ -1,4 +1,9 @@
 site_name: Digital Pāḷi Dictionary Docs
+site_url: https://digitalpalidictionary.github.io/
+# Quoted: the ": " in the value breaks the YAML otherwise, and with it
+# docs_add_indexes.py in CI.
+site_description: "Guides for the Digital Pāḷi Dictionary (DPD), a free Pāḷi-English dictionary: installation, features, feedback and how to cite."
+site_author: Bodhirasa Bhikkhu
 docs_dir: "docs"
 repo_url: https://github.com/digitalpalidictionary/dpd-db
 site_dir: "docs_site"
@@ -42,14 +47,19 @@ nav:
       - Dictionary display: "webapp/dictionary_display.md"
       - Settings: "webapp/settings.md"
       - CST Bold Definitions: "webapp/cst_bold_def.md"
+      - Database Query: "webapp/database_query.md"
       - API in GoldenDict: "webapp/api_goldendict.md"
       - API in DictTango: "webapp/api_dicttango.md"
   - Software Integrations:
       - integrations/index.md
+      - A Collated Tipiṭaka: "integrations/collated_tipitaka.md"
       - Dhamma.gift website: "integrations/dhamma_gift.md"
       - ePitaka: "integrations/epitaka.md"
+      - PaliVerse: "integrations/paliverse.md"
       - Simsapa Dhamma Reader: "integrations/simsapa.md"
       - Sutamaya: "integrations/sutamaya.md"
+      - Sutta Central Express: "integrations/sutta_central_express.md"
+      - Sutta Central Now: "integrations/sutta_central_now.md"
       - Sutta Central Website: "integrations/sutta_central.md"
       - The Buddha's Words: "integrations/tbw.md"
       - Tipitaka Pali Reader: "integrations/tpr.md"
@@ -65,7 +75,9 @@ nav:
       - Pāḷi: "contributing/pali.md"
       - Code: "contributing/code.md"
       - Resources: "contributing/resources.md"
+  - Missing Words: "missing_words.md"
   - Other Dictionaries: other_dicts.md
+  - Pāḷi Resources: pali_resources.md
   - What Users Say: users_say.md
   - Abbreviations: "abbreviations.md"
   - Bibliography: "bibliography.md"
@@ -75,7 +87,6 @@ nav:
   - License: "license.md"
   - Changelog: "changelog.md"
   - Newsletters: "newsletters.md"
-  - Pāḷi Notes: "pali_notes/index.md"
   - Developer Docs:
       - "technical/index.md"
       - Quick Start Guide: "technical/quick_start.md"
@@ -127,6 +138,11 @@ theme:
 extra_css:
   - stylesheets/dpd-variables.css
   - stylesheets/extra.css
+  - stylesheets/pali_resources.css
+
+# device filter for docs/pali_resources.md; does nothing on other pages
+extra_javascript:
+  - javascripts/pali_resources.js
 
 extra:
   alternate:
@@ -143,6 +159,9 @@ extra:
 markdown_extensions:
   # allows adding {target="_blank"} after links
   - attr_list
+
+  # lets a div with a markdown attribute hold markdown, used by docs/missing_words.md
+  - md_in_html
 
   - pymdownx.highlight:
       anchor_linenums: true

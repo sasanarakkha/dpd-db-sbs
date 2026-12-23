@@ -22,7 +22,7 @@ from tools.printer import printer as pr
 
 REPO = Path(__file__).resolve().parents[4]
 REL = "exporter/sutta_central/sutta_central_exporter_ru.py"
-OLD_COMMIT = "9ee551261"
+OLD_COMMIT = "HEAD"
 NEW_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / REL
 MODES: list[tuple[bool, bool]] = [(False, False), (True, False), (True, True)]
 

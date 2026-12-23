@@ -121,6 +121,22 @@ def test_each_user_gets_their_own_login_realm(tmp_path: Path) -> None:
     assert 'auth_basic "DPD contributor alice";' in conf
 
 
+def test_a_down_instance_shows_the_offline_page(tmp_path: Path) -> None:
+    add(tmp_path, "alice", "8551")
+
+    conf = (tmp_path / "etc" / "nginx" / "dpd" / "alice.conf").read_text()
+    assert "error_page 502 503 504 /alice/_dpd/offline.html;" in conf
+
+
+def test_the_site_serves_both_static_pages_for_any_user_prefix() -> None:
+    site = Path("scripts/server_contrib/nginx_contrib.conf.template").read_text(
+        encoding="utf-8"
+    )
+
+    assert r'location ~ "^/[a-z][a-z0-9_]{0,31}/_dpd/(asleep|offline)\.html$"' in site
+    assert "alias /var/www/dpd-pages/$1.html;" in site
+
+
 def test_each_instance_lives_under_its_own_prefix(tmp_path: Path) -> None:
     """Flet asks for its engine files at the mount path. Mounted at the root,
     every user's page asks the domain root, which only one instance can serve,
@@ -133,3 +149,28 @@ def test_each_instance_lives_under_its_own_prefix(tmp_path: Path) -> None:
     # /bob answers 404 to what is left.
     conf = (tmp_path / "etc" / "nginx" / "dpd" / "bob.conf").read_text()
     assert "proxy_pass http://127.0.0.1:8552;" in conf
+
+
+def test_the_forced_change_marker_is_written_last_with_mode_600(
+    tmp_path: Path,
+) -> None:
+    """The password service reads <user>.initial to force a first change; the
+    only reader is the root-run service, so 600 is deliberate. Written last,
+    a failure above leaves no marker rather than an armed-but-broken user."""
+    add(tmp_path, "dave", "8554")
+
+    marker = tmp_path / "etc" / "nginx" / "dpd" / "dave.initial"
+    assert marker.is_file()
+    assert (marker.stat().st_mode & 0o777) == 0o600
+
+
+def test_a_site_file_without_the_gate_location_warns(tmp_path: Path) -> None:
+    """A rendered conf carries auth_request; without the internal location in
+    the site file that user's URL answers 500 (runbook Step 7e fixes it)."""
+    site = tmp_path / "etc" / "nginx" / "sites-available" / "dpd-contrib"
+    site.parent.mkdir(parents=True)
+    site.write_text("server {\n}\n", encoding="utf-8")
+
+    result = add(tmp_path, "erin", "8555")
+    assert result.returncode == 0
+    assert "_dpd_pw_check" in result.stderr

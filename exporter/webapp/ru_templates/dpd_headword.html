@@ -235,6 +235,17 @@
         </tr>
         {% endif %}
 
+        {% if d.su.epitaka_link %}
+        <tr>
+            <th>
+                ePitaka
+            </th>
+            <td>
+                <a href="{{ d.su.epitaka_link }}">Открыть в ePitaka</a>
+            </td>
+        </tr>
+        {% endif %}
+
         <!-- page numbers -->
 
         {% if d.su.cst_m_page %}
@@ -435,6 +446,9 @@
                 {% endif %}
                 {% if d.su.sc_express_link %}
                 <a href="{{ d.su.sc_express_link }}" target="_blank">SC Express</a><br>
+                {% endif %}
+                {% if d.su.sc_now_link %}
+                <a href="{{ d.su.sc_now_link }}" target="_blank">SC Now</a><br>
                 {% endif %}
                 {% if d.su.sc_voice_link %}
                 <a href="{{ d.su.sc_voice_link }}" target="_blank">sc-voice.net</a><br>

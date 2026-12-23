@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import copy
 import csv
+from typing import cast
 
 import flet as ft
 
@@ -172,22 +173,25 @@ class DpsView(ft.Column, PopUpMixin):
 
         self._top_section = ft.Container(
             content=ft.Column(
-                controls=[
-                    ft.Row(
-                        controls=[
-                            self._enter_id_or_lemma_field,
-                            self._translation_hint_button,
-                            self._types_of_comp_button,
-                            self._next_ru_button,
-                            self._next_note_button,
-                            self._clear_button,
-                            self._history_dropdown,
-                        ],
-                        spacing=10,
-                        alignment=ft.MainAxisAlignment.START,
-                    ),
-                    ft.Row([self._message_field, self._filter_radios]),
-                ],
+                controls=cast(
+                    list[ft.Control],
+                    [
+                        ft.Row(
+                            controls=[
+                                self._enter_id_or_lemma_field,
+                                self._translation_hint_button,
+                                self._types_of_comp_button,
+                                self._next_ru_button,
+                                self._next_note_button,
+                                self._clear_button,
+                                self._history_dropdown,
+                            ],
+                            spacing=10,
+                            alignment=ft.MainAxisAlignment.START,
+                        ),
+                        ft.Row([self._message_field, self._filter_radios]),
+                    ],
+                ),
             ),
             border=ft.Border(
                 top=ft.BorderSide(1, HIGHLIGHT_COLOUR),
@@ -204,22 +208,25 @@ class DpsView(ft.Column, PopUpMixin):
 
         self._bottom_section = ft.Container(
             content=ft.Column(
-                controls=[
-                    ft.Row(
-                        [
-                            ft.Button(
-                                "Test",
-                                on_click=self._click_run_tests,
-                                width=BUTTON_WIDTH,
-                            ),
-                            ft.Button(
-                                "Update DB",
-                                on_click=self._click_update_db,
-                                width=BUTTON_WIDTH,
-                            ),
-                        ],
-                    ),
-                ],
+                controls=cast(
+                    list[ft.Control],
+                    [
+                        ft.Row(
+                            [
+                                ft.Button(
+                                    "Test",
+                                    on_click=self._click_run_tests,
+                                    width=BUTTON_WIDTH,
+                                ),
+                                ft.Button(
+                                    "Update DB",
+                                    on_click=self._click_update_db,
+                                    width=BUTTON_WIDTH,
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
                 spacing=10,
             ),
             padding=ft.Padding.all(10),
@@ -260,11 +267,11 @@ class DpsView(ft.Column, PopUpMixin):
         self._message_field.value = message
         self._page.update()
 
-    def _disable_id_field_autofocus(self, e: ft.ControlEvent) -> None:
+    def _disable_id_field_autofocus(self, e: ft.Event[ft.TextField]) -> None:
         if self._enter_id_or_lemma_field.autofocus:
             self._enter_id_or_lemma_field.autofocus = False
 
-    def _handle_filter_change(self, e: ft.ControlEvent) -> None:
+    def _handle_filter_change(self, e: ft.Event[ft.RadioGroup]) -> None:
         """Handles changes in the field filter RadioGroup."""
         filter_type = e.control.value
         visible_fields = None  # Default to all
@@ -277,7 +284,10 @@ class DpsView(ft.Column, PopUpMixin):
         self.dps_fields.filter_fields(visible_fields)
         self._page.update()
 
-    def _click_edit_headword(self, _e: ft.ControlEvent) -> None:
+    def _click_edit_headword(
+        self,
+        _e: ft.Event[ft.TextField] | ft.Event[ft.Button] | ft.Event[ft.Dropdown],
+    ) -> None:
         id_or_lemma = (self._enter_id_or_lemma_field.value or "").strip()
         if not id_or_lemma:  # Check if the field was empty
             self.update_message("Enter an ID or Lemma.")
@@ -298,7 +308,7 @@ class DpsView(ft.Column, PopUpMixin):
         self.add_headword_to_dps_examples()  # Populate word_to_find fields with stem
         self.update_message(f"Loaded {headword.lemma_1}")
 
-    def _click_next_ru(self, e: ft.ControlEvent) -> None:
+    def _click_next_ru(self, e: ft.Event[ft.Button]) -> None:
         """Find and load the next headword needing Russian meaning review."""
         self.update_message("Searching for next 'Ru' word...")
         word_id, count = self._get_next_word_ru()
@@ -310,7 +320,7 @@ class DpsView(ft.Column, PopUpMixin):
         else:
             self.update_message("No more 'Ru' words to process.")
 
-    def _click_next_note(self, e: ft.ControlEvent) -> None:
+    def _click_next_note(self, e: ft.Event[ft.Button]) -> None:
         """Find and load the next headword needing Russian note review."""
         self.update_message("Searching for next 'Note' word...")
         word_id, count = self._get_next_note_ru()
@@ -385,7 +395,7 @@ class DpsView(ft.Column, PopUpMixin):
         self._history_dropdown.options = options
         # Remove self._history_dropdown.update() - let page update handle it
 
-    def _handle_history_selection(self, e: ft.ControlEvent) -> None:
+    def _handle_history_selection(self, e: ft.Event[ft.Dropdown]) -> None:
         """Load selected headword from DPS history"""
         selected_id = self._history_dropdown.value
         if selected_id:
@@ -421,7 +431,7 @@ class DpsView(ft.Column, PopUpMixin):
                     field.word_to_find_field.value = stem
                     field.word_to_find_field.update()  # Force UI update
 
-    def _click_clear_all(self, _e: ft.ControlEvent | None = None) -> None:
+    def _click_clear_all(self, _e: ft.Event[ft.Button] | None = None) -> None:
         """Clear all fields by rebuilding the middle section."""
         # Rebuild middle section to ensure a clean state for all controls
         self._middle_section = self._build_middle_section()
@@ -430,25 +440,18 @@ class DpsView(ft.Column, PopUpMixin):
         self.controls = [self._top_section, self._middle_section, self._bottom_section]
 
         # Re-apply the current filter to the newly created fields
-        current_filter = self._filter_radios.value
-        if current_filter != "all":
-            if self._filter_radios.uid:
-                self._handle_filter_change(
-                    ft.ControlEvent(
-                        target=self._filter_radios.uid,
-                        name="change",
-                        data=current_filter,
-                        control=self._filter_radios,
-                        page=self._page,
-                    )
-                )
+        if self._filter_radios.value == "vib":
+            self.dps_fields.filter_fields(VIB_FIELDS)
+        elif self._filter_radios.value == "class":
+            self.dps_fields.filter_fields(CLASS_FIELDS)
+
         # Clear relevant top-section fields and reset state
         self._enter_id_or_lemma_field.value = ""
         self.tests_passed = False
         self.update_message("Fields cleared.")
         self._page.update()
 
-    def _click_run_tests(self, _e: ft.ControlEvent) -> None:
+    def _click_run_tests(self, _e: ft.Event[ft.Button]) -> None:
         """Run tests on current field values - using enhanced DPS test manager"""
         self.update_message("Loading tests...")
 
@@ -461,7 +464,7 @@ class DpsView(ft.Column, PopUpMixin):
         # Run DPS tests using enhanced test manager with interactive dialog
         self.dps_test_manager.run_all_tests(self, test_values)
 
-    def _click_update_db(self, e: ft.ControlEvent) -> None:
+    def _click_update_db(self, e: ft.Event[ft.Button]) -> None:
         # Check if tests have been run and passed
         if not self.tests_passed:
             self.update_message("tests first")
@@ -622,7 +625,7 @@ class DpsView(ft.Column, PopUpMixin):
 
     def _get_current_field_values(self) -> dict[str, str | None]:
         """Get current values from all DPS fields"""
-        values = {}
+        values: dict[str, str | None] = {}
         for field_name, field_control in self.dps_fields.fields.items():
             # Preserve None values for dropdowns, convert empty strings to None for text fields
             if isinstance(field_control, ft.Dropdown):
@@ -631,8 +634,8 @@ class DpsView(ft.Column, PopUpMixin):
                 values[field_name] = dropdown_value or None
             else:
                 # For other fields, convert empty strings to None
-                values[field_name] = (
-                    field_control.value if field_control.value else None
+                values[field_name] = cast(
+                    str | None, field_control.value if field_control.value else None
                 )
 
         return values

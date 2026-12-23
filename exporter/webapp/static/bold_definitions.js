@@ -21,6 +21,16 @@ const bdFuzzyButton = document.getElementById("option3");
 const bdClearButton = document.querySelector(".bd-search-option-clear");
 
 function clearBdResults() {
+  if (typeof appState !== "undefined") {
+    cancelRequests(["bd"]);
+    appState.bd.searchTerm1 = "";
+    appState.bd.searchTerm2 = "";
+    appState.bd.resultsHTML = "";
+    appState.bd.needsRefetch = false;
+    appState.bd.error = "";
+    // Without this, a reload or Back returns to the cleared search.
+    window.history.pushState(navigationState(), "", window.location.pathname);
+  }
   bdResults.innerHTML = "";
   bdSearchBox1.value = "";
   bdSearchBox2.value = "";

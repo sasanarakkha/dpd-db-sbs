@@ -16,7 +16,7 @@ Line numbers are left out because the four edits move them. F1-F4 are independen
 
 ## Before the edits
 
-### [ ] P1. Dependencies are in place (`sync-pro`)
+### [x] P1. Dependencies are in place (`sync-pro`)
 
 Run in parallel. If any fails, stop and report; do not fix another area's file.
 
@@ -28,7 +28,7 @@ Run in parallel. If any fails, stop and report; do not fix another area's file.
 
 ## Edits
 
-### [ ] F1. RU: ePitaka row (`sync-fast`)
+### [x] F1. RU: ePitaka row (`sync-fast`)
 
 File: `exporter/goldendict/ru_components/templates/dpd_headword_ru.jinja`
 
@@ -59,7 +59,7 @@ New code (it ends with one blank line):
 
 Verify: `grep -c 'd.su.epitaka_web_link' exporter/goldendict/ru_components/templates/dpd_headword_ru.jinja` prints `2`.
 
-### [ ] F2. RU: SC Now row (`sync-fast`)
+### [x] F2. RU: SC Now row (`sync-fast`)
 
 File: `exporter/goldendict/ru_components/templates/dpd_headword_ru.jinja`
 
@@ -88,7 +88,7 @@ New code (it ends with one blank line):
 
 Verify: `grep -c 'd.su.sc_now_link' exporter/goldendict/ru_components/templates/dpd_headword_ru.jinja` prints `3`.
 
-### [ ] F3. SBS: ePitaka row (`sync-fast`)
+### [x] F3. SBS: ePitaka row (`sync-fast`)
 
 File: `exporter/goldendict/sbs_templates/dpd_headword_sbs.jinja`
 
@@ -119,7 +119,7 @@ New code (it ends with one blank line):
 
 Verify: `grep -c 'd.su.epitaka_web_link' exporter/goldendict/sbs_templates/dpd_headword_sbs.jinja` prints `2`.
 
-### [ ] F4. SBS: SC Now row (`sync-fast`)
+### [x] F4. SBS: SC Now row (`sync-fast`)
 
 File: `exporter/goldendict/sbs_templates/dpd_headword_sbs.jinja`
 
@@ -150,7 +150,7 @@ Verify: `grep -c 'd.su.sc_now_link' exporter/goldendict/sbs_templates/dpd_headwo
 
 ## After the edits
 
-### [ ] V1. Render check (`sync-pro`)
+### [x] V1. Render check (`sync-pro`)
 
 `uv run python kamma/threads/20261222_upstream_sync/artifacts/render_sutta_rows.py`
 
@@ -159,7 +159,7 @@ Exit code 0 and 14 `ok` lines. It renders both templates with hand-made `SuttaIn
 - saṃyutta page SN1: SC links appear, but no ePitaka row;
 - a word without sutta info: neither row.
 
-### [ ] V2. Tests (`sync-pro`)
+### [x] V2. Tests (`sync-pro`)
 
 Run in parallel:
 - `uv run pytest tests/test_template_structure.py tests/test_template_syntax.py tests/test_dead_templates.py -q`
@@ -170,17 +170,17 @@ Run in parallel:
   `[dictionary] link_url` from `config.ini`, which is set to `buddhas-words.sbs.rocks` on this machine. Any other
   failure is new. This belongs to infra (`findings/infra.md`, `tbw` note); do not change it here.
 
-### [ ] V3. No stray files (`sync-pro`)
+### [x] V3. No stray files (`sync-pro`)
 
 `ls exporter/goldendict/ru_components/javascript/variants.js` must fail: that file is not created (see findings).
 
-## Addition: two sync tests that fail before the pull (NOT YET APPROVED by the user)
+## Addition: two sync tests that fail before the pull (approved by the user)
 
 `guide.md` § Sync Scope requires these fixes. Run after the pull, infra and webapp. The webapp plan's item 4 edits
 the `main_ru.py` entry of the same WHITELIST; no anchor below touches that entry, so the order does not matter.
 Use one editor at a time on that file.
 
-### [ ] SC1. Port upstream's structure into the RU Sutta Central exporter (`sync-pro`)
+### [x] SC1. Port upstream's structure into the RU Sutta Central exporter (`sync-pro`)
 
 File: `exporter/sutta_central/sutta_central_exporter_ru.py`. Mirror `exporter/sutta_central/sutta_central_exporter.py`
 (upstream commits e5612b656, 30a2a7bc0, bbfce5364; the file does not change in this range).
@@ -208,7 +208,7 @@ Keep:
 Verify in parallel: `uv run ruff check <file>`, `uv run ruff format --check <file>`, `uv run pyright <file>`,
 `uv run --with pyrefly pyrefly check --min-severity warn <file>`, with the literal path above for `<file>`.
 
-### [ ] SC2. Update the tests that depend on the old structure (`sync-pro`)
+### [x] SC2. Update the tests that depend on the old structure (`sync-pro`)
 
 File: `tests/test_sutta_central_exporter_ru.py`. In a trial port, 47 of 61 tests passed unchanged, including every test of
 entry text, `flip`, matching and compiling. Do not edit those. Change only these, keeping what each one proves:
@@ -224,19 +224,19 @@ entry text, `flip`, matching and compiling. Do not edit those. Change only these
 
 Verify: `uv run pytest tests/test_sutta_central_exporter_ru.py -v`
 
-### [ ] SC3. Prove the output is unchanged (`sync-pro`)
+### [x] SC3. Prove the output is unchanged (`sync-pro`)
 
 `uv run python kamma/threads/20261222_upstream_sync/artifacts/compare_sc_ru_output.py`
 
-Exit code 0 and three `identical` lines: default options, `--with-ai`, and both options. It runs the exporter from commit
-`9ee551261` and the working-tree exporter in one process, with the same texts and data. It opens `dpd.db` with `mode=ro`
+Exit code 0 and three `identical` lines: default options, `--with-ai`, and both options. It runs the exporter from
+`HEAD` and the working-tree exporter in one process, with the same texts and data. It opens `dpd.db` with `mode=ro`
 and writes only to a temporary folder. It takes about 1 minute and 7 GB of memory, so run it alone. If a line says
 `DIFFERENT`, stop and report.
 
 The pull changes `tools/cst_sc_text_sets.py`. Both exporters use the same version of it here, so this check covers the port
 only, not a change in the word list compared with the last release.
 
-### [ ] W1. kindle: drop three dead functions (`sync-fast`)
+### [x] W1. kindle: drop three dead functions (`sync-fast`)
 
 File: `tests/test_shadow_parity.py`. The old text occurs once.
 
@@ -257,7 +257,7 @@ with:
 
 Verify: `uv run ruff check tests/test_shadow_parity.py`
 
-### [ ] W2. kindle: drop two dead imports (`sync-fast`)
+### [x] W2. kindle: drop two dead imports (`sync-fast`)
 
 File: `tests/test_shadow_parity.py`. The old text occurs once.
 
@@ -281,7 +281,7 @@ with:
 
 Verify: `uv run ruff check tests/test_shadow_parity.py`
 
-### [ ] W3. Sutta Central: whitelist the RU class name (`sync-fast`)
+### [x] W3. Sutta Central: whitelist the RU class name (`sync-fast`)
 
 File: `tests/test_shadow_parity.py`. The old text occurs once.
 
@@ -301,7 +301,7 @@ with:
 
 Verify: `uv run ruff check tests/test_shadow_parity.py`
 
-### [ ] W4. dps_example_field: drop the old remove_bold_tags path (`sync-fast`)
+### [x] W4. dps_example_field: drop the old remove_bold_tags path (`sync-fast`)
 
 File: `tests/test_shadow_parity.py`. The old text occurs once.
 
@@ -318,7 +318,7 @@ with:
 
 Verify: `uv run ruff check tests/test_shadow_parity.py`
 
-### [ ] W5. dps_example_field: drop two more old import paths (`sync-fast`)
+### [x] W5. dps_example_field: drop two more old import paths (`sync-fast`)
 
 File: `tests/test_shadow_parity.py`. The old text occurs once.
 
@@ -336,7 +336,7 @@ with:
 
 Verify: `uv run ruff check tests/test_shadow_parity.py`
 
-### [ ] W6. dps_meaning_field: drop two dead functions (`sync-fast`)
+### [x] W6. dps_meaning_field: drop two dead functions (`sync-fast`)
 
 File: `tests/test_shadow_parity.py`. The old text occurs once.
 
@@ -365,7 +365,7 @@ Why each entry goes (checked against `8dd95f5c0`):
 
 W1-W6 have no structural refactor or union types.
 
-### [ ] W7. Both tests pass (`sync-pro`, after SC1 and W1-W6)
+### [x] W7. Both tests pass (`sync-pro`, after SC1 and W1-W6)
 
 `uv run pytest tests/test_shadow_parity.py tests/test_whitelist_liveness.py -v`
 
@@ -404,3 +404,18 @@ W1-W6 have no structural refactor or union types.
 - W1-W6, applied to a copy: ruff passes; the result is the same before or after webapp's item 4. Against the target commit,
   no dead or missing entry is left for the kindle, Sutta Central or `gui2/dps_*` shadows.
 - W7: fails now with exactly the two known failures (35 passed).
+
+## Execution results (2026-12-23, after the pull, infra and webapp)
+
+- P1, F1-F4, V1, V3: done. V1 gave 14 `ok`, exit 0.
+- V2: 259 passed; 49 passed; 75 passed and 1 failed, the known `test_sutta_info_tbw_range_code_has_no_hyphen_in_book_folder`.
+- SC1, SC2: done. ruff, format, pyright and pyrefly are clean; 62 tests pass. The only remaining differences from the
+  upstream exporter are the RU ones listed under "Keep".
+- SC3: byte-identical in all three modes (sha256 `1c21b241e088`, `fc007093be14`, `2a626177d4e4`), the same hashes as the
+  trial before the pull. `dpd.db` size and modification time did not change.
+- W1-W6: done. W7: `test_shadow_parity.py` 32 passed, `test_whitelist_liveness.py` 5 passed.
+
+Deviations:
+- SC3 takes the old exporter from `HEAD`, as the orchestrator asked. After the sync commit, `HEAD` holds the new exporter,
+  so the script then compares it with itself. To repeat the check later, set `OLD_COMMIT` to `a60d0c182`.
+- SC2 adds one test beyond the plan: saving works when the folder already exists.

@@ -2,17 +2,20 @@
 
 Flow (each branch logged to `logs/maintenance_YYYYMMDD.log`):
 
-    stop instances
+    announce the stop in the notice file, wait (only with --warn-minutes)
+      → stop instances
       → capture rollback (db copy, HEAD, every delivered contributor file)
       → dirty-tree check (refuse, nothing touched)
       → git pull --ff-only + submodule update
       → reconcile (drop what main has processed or merged)
       → push the contributions branch (a failure is logged, the window goes on)
+      → make sure the translation db is on disk (a failure is logged, the window goes on)
       → rebuild the db only if HEAD differs from `logs/last_built_commit`
            rebuild → generate → health check → re-apply WAL
            then restore the tracked files the build rewrote
       on ANY failure after the pull: restore db, HEAD and contributor files
     start instances (always, in a finally)
+      → remove the notice file
 
 A failed dirty-tree check or pull skips reconcile, push and rebuild. A failed
 rebuild restores the contributor files too, so the overlay matches the old db
@@ -29,15 +32,17 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from pathlib import Path
 
 from scripts.server_contrib.contrib_push import push_contributions
 from scripts.server_contrib.contrib_reconcile import reconcile_all
 from tools.contrib_entry import delivered_files
+from tools.contrib_notice import NOTICE_FILE, remove_notice, write_notice
 
 # Sanity floors for the post-rebuild health check (dpd has ~80k headwords /
 # ~800k lookup rows; these are deliberately low guards against a broken build).
@@ -66,6 +71,9 @@ class WindowConfig:
     # Where the browser-readable outcome goes. Defaults to the log folder,
     # which only root can read; nginx needs a path it can reach.
     status_file: Path | None = None
+    # Minutes between the announcement and the stop. 0 = no notice, no wait.
+    warn_minutes: int = 0
+    notice_file: Path = NOTICE_FILE
 
 
 @dataclass
@@ -75,6 +83,8 @@ class WindowSteps:
     rebuild: Callable[[WindowConfig], None]
     generate: Callable[[WindowConfig], None]
     health_check: Callable[[WindowConfig], None]
+    translation_db: Callable[[WindowConfig], None]
+    wait: Callable[[float], None] = time.sleep
 
 
 @dataclass
@@ -88,6 +98,12 @@ class Rollback:
 # call can't strand the window with instances stopped.
 STEP_TIMEOUT = 3600
 LAST_BUILT_FILE = "last_built_commit"
+
+# The editors read the notice every 15 s (TICK_SECONDS in gui2/server_lifecycle.py)
+# and need about 3 s to flush the move to the offline page, and they only move
+# once the stop time has passed. The stop must come after both, or the process
+# dies before any editor sees the stop time.
+OFFLINE_GRACE_SECONDS = 25
 
 # The browser-readable failure surface: one small text file the window rewrites
 # at the end of every run, served at /status behind the maintainer's login.
@@ -154,6 +170,13 @@ def _default_health_check(config: WindowConfig) -> None:
         raise RuntimeError(f"health check failed: {lookups} lookup rows < {MIN_LOOKUP}")
 
 
+def _default_translation_db(config: WindowConfig) -> None:
+    _run(
+        ["uv", "run", "scripts/server_contrib/ensure_translation_db.py"],
+        config.project_root,
+    )
+
+
 def default_steps() -> WindowSteps:
     return WindowSteps(
         pull=_default_pull,
@@ -161,6 +184,7 @@ def default_steps() -> WindowSteps:
         rebuild=_default_rebuild,
         generate=_default_generate,
         health_check=_default_health_check,
+        translation_db=_default_translation_db,
     )
 
 
@@ -171,8 +195,10 @@ def _make_logger(log_dir: Path) -> logging.Logger:
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
     handler = logging.FileHandler(log_path, encoding="utf-8")
-    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
     logger.addHandler(handler)
+    # After addHandler, not before: pyglossary (imported by some tests) installs
+    # a logger class whose addHandler replaces the handler's formatter.
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
     logger.propagate = False
     return logger
 
@@ -224,9 +250,15 @@ def _systemctl(
         return []
     failed: list[str] = []
     for unit in instances:
-        result = subprocess.run(
-            ["systemctl", action, unit], check=False, timeout=GIT_TIMEOUT
-        )
+        try:
+            result = subprocess.run(
+                ["systemctl", action, unit], check=False, timeout=GIT_TIMEOUT
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            # One hung unit must not leave the later units unattempted.
+            log.error(f"systemctl {action} {unit} FAILED ({exc})")
+            failed.append(unit)
+            continue
         if result.returncode != 0:
             log.error(f"systemctl {action} {unit} FAILED (exit {result.returncode})")
             failed.append(unit)
@@ -306,39 +338,55 @@ def _capture_rollback(config: WindowConfig) -> Rollback:
 def _restore_rollback(
     config: WindowConfig, rollback: Rollback, log: logging.Logger
 ) -> None:
-    if rollback.db_backup is not None and rollback.db_backup.exists():
-        shutil.copy2(rollback.db_backup, config.db_path)
-        # A -wal left by the failed rebuild would be replayed over the old db.
-        for suffix in ("-wal", "-shm"):
-            config.db_path.with_name(config.db_path.name + suffix).unlink(
-                missing_ok=True
+    # Each step is guarded so one failure cannot skip the others. Contributor
+    # files go first: they are the only copy of a contributor's work, and the
+    # db and the working tree can be rebuilt.
+    try:
+        # Iterate the backup (ground truth), not the current dir: a contributor
+        # file deleted by the failed window must still be restored.
+        for backup_file in rollback.data_backup.iterdir():
+            shutil.copy2(backup_file, config.data_dir / backup_file.name)
+        log.info("restored contributor files")
+    except Exception as exc:
+        log.error(f"rollback of the contributor files FAILED: {exc}")
+    try:
+        if rollback.db_backup is not None and rollback.db_backup.exists():
+            # Copy beside the db, then swap: a copy that fails half-way must
+            # not leave a truncated dpd.db for the instances to start on.
+            staged = config.db_path.with_name(config.db_path.name + ".restoring")
+            shutil.copy2(rollback.db_backup, staged)
+            os.replace(staged, config.db_path)
+            # A -wal left by the failed rebuild would be replayed over the old db.
+            for suffix in ("-wal", "-shm"):
+                config.db_path.with_name(config.db_path.name + suffix).unlink(
+                    missing_ok=True
+                )
+            log.info(f"restored db from {rollback.db_backup.name}")
+    except Exception as exc:
+        log.error(f"rollback of the database FAILED: {exc}")
+    try:
+        if rollback.pre_commit is not None:
+            reset = subprocess.run(
+                ["git", "reset", "--hard", rollback.pre_commit],
+                cwd=config.project_root,
+                check=False,
+                timeout=GIT_TIMEOUT,
             )
-        log.info(f"restored db from {rollback.db_backup.name}")
-    if rollback.pre_commit is not None:
-        reset = subprocess.run(
-            ["git", "reset", "--hard", rollback.pre_commit],
-            cwd=config.project_root,
-            check=False,
-            timeout=GIT_TIMEOUT,
-        )
-        submodule = subprocess.run(
-            ["git", "submodule", "update", "--recursive"],
-            cwd=config.project_root,
-            check=False,
-            timeout=STEP_TIMEOUT,
-        )
-        if reset.returncode != 0 or submodule.returncode != 0:
-            log.error(
-                "rollback git restore FAILED — working tree may be inconsistent "
-                f"(reset={reset.returncode}, submodule={submodule.returncode})"
+            submodule = subprocess.run(
+                ["git", "submodule", "update", "--recursive"],
+                cwd=config.project_root,
+                check=False,
+                timeout=STEP_TIMEOUT,
             )
-        else:
-            log.info(f"restored working tree to {rollback.pre_commit}")
-    # Iterate the backup (ground truth), not the current dir: a contributor
-    # file deleted by the failed window must still be restored.
-    for backup_file in rollback.data_backup.iterdir():
-        shutil.copy2(backup_file, config.data_dir / backup_file.name)
-    log.info("restored contributor files")
+            if reset.returncode != 0 or submodule.returncode != 0:
+                log.error(
+                    "rollback git restore FAILED — working tree may be inconsistent "
+                    f"(reset={reset.returncode}, submodule={submodule.returncode})"
+                )
+            else:
+                log.info(f"restored working tree to {rollback.pre_commit}")
+    except Exception as exc:
+        log.error(f"rollback git restore FAILED: {exc}")
 
 
 def _restore_build_changes(config: WindowConfig, log: logging.Logger) -> None:
@@ -370,6 +418,21 @@ def _apply_wal(db_path: Path) -> None:
         con.close()
 
 
+def _remove_database_copy(config: WindowConfig, log: logging.Logger) -> None:
+    """Delete the rollback copy once the run cannot need it. It is built from
+    config, not from the Rollback object, which does not exist when the run
+    returned early. This runs in a `finally`, so a failure is logged, never
+    raised."""
+    copy = config.db_path.with_name(config.db_path.name + ".prev")
+    try:
+        if copy.exists():
+            size = copy.stat().st_size
+            copy.unlink()
+            log.info(f"removed {copy.name} ({size} bytes)")
+    except OSError as exc:
+        log.warning(f"could not remove {copy.name}: {exc}")
+
+
 def run_maintenance(config: WindowConfig, steps: WindowSteps | None = None) -> Outcome:
     steps = steps or default_steps()
     log = _make_logger(config.log_dir)
@@ -378,9 +441,22 @@ def run_maintenance(config: WindowConfig, steps: WindowSteps | None = None) -> O
 
     if config.use_systemd and not config.instances:
         log.warning("no --instance given: nothing is stopped before the window")
-    stop_failed = _systemctl("stop", config.instances, config, log)
+    stop_failed: list[str] = []
     outcome = Outcome.SKIPPED
     try:
+        if config.warn_minutes > 0:
+            stop_at = datetime.now(UTC) + timedelta(minutes=config.warn_minutes)
+            try:
+                write_notice(config.notice_file, stop_at)
+                log.info(f"notice armed: stop at {stop_at.isoformat()}")
+            except OSError as exc:
+                log.warning(f"could not write the notice file: {exc}")
+            # The wait happens even when the write failed, so the stop time stays 01:00.
+            steps.wait(
+                max(0.0, (stop_at - datetime.now(UTC)).total_seconds())
+                + OFFLINE_GRACE_SECONDS
+            )
+        stop_failed = _systemctl("stop", config.instances, config, log)
         if stop_failed:
             # A running instance can still write the files the window reads.
             log.error(f"could not stop {stop_failed}, window refused")
@@ -407,6 +483,12 @@ def run_maintenance(config: WindowConfig, steps: WindowSteps | None = None) -> O
                     log.info(f"contrib_push: {steps.push(config)}")
                 except Exception as exc:
                     log.error(f"contrib_push FAILED (window goes on): {exc}")
+
+            try:
+                steps.translation_db(config)
+                log.info("translation db present")
+            except Exception as exc:
+                log.error(f"translation db missing (window goes on): {exc}")
 
             head = _git_head(config.project_root)
             if last_built.exists() and last_built.read_text().strip() == head:
@@ -435,7 +517,23 @@ def run_maintenance(config: WindowConfig, steps: WindowSteps | None = None) -> O
         log.error(f"maintenance aborted before the pull: {exc}")
         outcome = Outcome.FAILED
     finally:
-        _systemctl("start", config.instances, config, log)
+        try:
+            start_failed = _systemctl("start", config.instances, config, log)
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            log.error(f"could not start the instances: {exc}")
+            start_failed = list(config.instances)
+        if start_failed:
+            # An editor that stayed down is a failed night, whatever the
+            # rebuild did: the owner must see it in the status and exit code.
+            outcome = Outcome.FAILED
+        if config.warn_minutes > 0:
+            try:
+                if remove_notice(config.notice_file):
+                    log.info("notice removed")
+            except OSError as exc:
+                log.warning(f"could not remove the notice file: {exc}")
+        if outcome is not Outcome.FAILED:
+            _remove_database_copy(config, log)
         log.info(f"maintenance window end: {outcome.value}")
         _write_status(config, outcome, log)
     return outcome
@@ -457,6 +555,8 @@ def _config_from_args(args: argparse.Namespace) -> WindowConfig:
         or project_root.parent / f"{project_root.name}_contrib_worktree",
         log_dir=args.log_dir or project_root / "logs",
         status_file=args.status_file,
+        warn_minutes=args.warn_minutes,
+        notice_file=args.notice_file,
         instances=args.instance or [],
         use_systemd=not args.no_systemd,
         remote=args.remote,
@@ -483,6 +583,18 @@ def main() -> None:
         type=Path,
         default=None,
         help="Browser-readable outcome file (default: <log-dir>/status.txt)",
+    )
+    parser.add_argument(
+        "--warn-minutes",
+        type=int,
+        default=0,
+        help="announce the stop to open editors this many minutes ahead (0 = no notice)",
+    )
+    parser.add_argument(
+        "--notice-file",
+        type=Path,
+        default=NOTICE_FILE,
+        help="where the editors read the stop time (they read the default path: change it only for tests)",
     )
     parser.add_argument("--instance", action="append", help="systemd unit (repeatable)")
     parser.add_argument("--remote", default="origin")

@@ -29,7 +29,7 @@ adv	adverb	kriyāvisesana	idha - ind <b>adv</b>	The word class that qualifies ve
 agent	agent noun	kattar; kattukāraka; kattuvācakapada	bhāsitar; cora; sāvaka	A person who does the action of the verbal root (e.g. speaker; thief; hearer)	деятель	существительное деятель, кто совершает действие
 AN	Aṅguttara Nikāya			Book 4 of the Sutta Piṭaka; Numbered Discourses; lit. one part more collection		Ангуттара Никая
 ANa	Aṅguttara Nikāya Aṭṭhakathā	Manorathapūraṇī		Commentary on the Aṅguttara Nikāya compiled by Ven. Buddhaghosa; the “Fulfiller of Wishes”; lit. which fills with mental delight		Ангуттара Никая Комментарий
-ANt	Aṅguttara Nikāya Tīkā	Sāratthamañjūsā				Ангуттара Никая Подкомментарий
+ANt	Aṅguttara Nikāya Ṭīkā	Sāratthamañjūsā				Ангуттара Никая Подкомментарий
 aor	aorist verb	ajjatanī; atītakāla	ahosi; nisīdi; udapādi	A form of a verb that, in the indicative mood, expresses past action. (e.g. was; sat down; arose)	аор	аорист, прошедшее время
 AP	Abhidhānappadīpikāpāṭha, by Ven. Moggallāna			A fourteenth century Pāḷi thesaurus.		Абхидха̄наппадӣпика̄па̄т̣ха
 APA	Therāpadāna			Book 10 of the Khuddaka Nikāya; Legends of the Elder Monks		Тхерападана
@@ -71,7 +71,7 @@ derog	derogatory				умал	умаляющая форма
 desid	desiderative verb	tumicchattha			дезид	дезидеративная форма
 DHK	Dhātukathāpāḷi					Дхаммапада
 DHP	Dhammapada			Book 2 of the Khuddaka Nikāya; Dhamma Verses		Дхаммапада Комментарий
-DHPa	Dhammapada Aṭṭhakathā,			Commentary to Dhammapada compiled by Ven. Buddhaghosa; part of  “Illumination of the Ultimate Truth”		Дхаммапада Подкомментарий
+DHPa	Dhammapada Aṭṭhakathā			Commentary to Dhammapada compiled by Ven. Buddhaghosa; part of  “Illumination of the Ultimate Truth”		Дхаммапада Подкомментарий
 DHS	Dhammasaṅgaṇīpāḷi					
 DhS	Dhammasaṅgaṇī			Book 1 of the Abhidhamma Piṭaka; enumeration of phenomena		Дхаммасан̇ган̣ӣ
 DhSa	Dhammasaṅgaṇī aṭṭhakathā			Commentary on the Dhammasaṅgaṇi compiled by Ven. Buddhaghosa;  “Exposition of Meaning”		Комментарий к Дхаммасан̇ган̣ӣ; Ат̣т̣хаса̄линӣ
@@ -97,12 +97,12 @@ idiom	idiomatic expression	bhāsārītyanugata	app'eva nāma	A manner of speakin
 imp	imperative mood	pañcamī; idānaṃ	gaccha; atthu; hotu	Mood that expresses an intention to influence the listener's behavior or expresses wish. (e.g. begone! may there be! may it be!)	повелит	повелительное наклонение
 imperf	imperfect past tense	hiyyattanī; hīyattanī	addasā; ahuvā; accagamā	Past tense which is used for events which happened before yesterday, but were seen by the speaker.	имперф	имперфектное прошедшее время
 impers	impersonal	bhāva	paṭibhāti; kappati	Not relating to or responsive to individual persons (e.g. it occurs (to); it is suitable (for))	безличн	безличный глагол
-in comps	in compounds, word is only found as an element within compounds		anupassī; paṭisaṃvedī	Usually acts as part of a compound	в составе	в составе сложных слов
+in comps	in compounds, word is only found as an element within compounds		anupassī; paṭisaṃvedī	Usually acts as part of a compoun	в составе	в составе сложных слов
 ind	indeclinable	nipāta; avyaya	api; pana; atha	It does not have declensions or conjugations.	несклон	несклоняемое слово
 inf	infinitive verb	tumanta; avyaya	kātuṃ; pahātuṃ; carituṃ	The uninflected form of the verb. It most commonly expresses a purpose.	неопр	инфинитив, неопределённая форма глагола
 instr	instrumental case	tatiyā, karaṇavacana	mayā - pron 1st <b>instr</b> sg of ahaṃ	shows the object or person with or by whom something is performed. (by, with or through)<br/>(e.g. by me, with me)	твор	творительный, инструментальный падеж
 intens	intensive verb		caṅkamati; jaṅgamati	Also called Frequentative Verbs, express the frequent repetition or the intensification of the action denoted by the simple root.	усил	усилительный глагол
-interr	interrogative pronoun	pucchāsabhāva	kiṃ; kissa; kittaka	Has the nature of asking a question. (e.g. who? what? which? how many?)	вопрос	вопросительное слово
+interr	interrogative pronoun	pucchāsabhāva	kiṃ; kissa; kittaka	Has the nature of asking a question. (who? how? perhaps? how many?)	вопрос	вопросительное слово
 intrans	intransitive verb	akammaka; akammagāhī	hoti; ujjhāyati; vijjati	A verb (or verb construction) that does not take an object in the accusative case. sometimes they take what appears to be an object in another case. (e.g. there is; is conducive to)	непереход	непереходный глагол
 irreg	irregular conjugation or declension		kammunā - noun, nt instr sg of kamma, <b>irreg</b>	Differs from the usual, generally accepted patterns of conjugation or declension.	неправ	неправильное, нерегулярно образованное слово
 ITI	Itivuttaka			Book 4 of the Khuddaka Nikāya; Quotations; lit. thus said		Итивуттака
@@ -126,8 +126,8 @@ matr	matronymic		sāriputta; mantāṇiputta; vedehiputta	A name derived from a 
 MD	Maṅgaladīpanī, Thai commentary on the Maṅgalasutta					
 MIL	Milindapañha			Book 19 of the Khuddaka Nikāya; the “Questions of Milinda”		Вопросы Милинды
 MLDB	Middle Length Discourses of the Buddha, translated by Bhikkhu Bodhi			Book 19 of the Khuddaka Nikāya; the “Questions of Milinda”		
-MN	Majjhimā Nikāya			Book 2 of the Sutta Piṭaka; Collection of Middle-length Discourses; lit. middle collection 		Мадджхима Никая
-MNa	Majjhimā Nikāya Aṭṭhakathā, Papañcasūdanī			Commentary on the Majjhima Nikāya compiled by Ven. Buddhaghosa; “Destruction of Obstacles [to Progress]”; lit. setting mental proliferation in order		Мадджхима Никая Комментарий
+MN	Majjhima Nikāya			Book 2 of the Sutta Piṭaka; Collection of Middle-length Discourses; lit. middle collection 		Мадджхима Никая
+MNa	Majjhima Nikāya Aṭṭhakathā, Papañcasūdanī			Commentary on the Majjhima Nikāya compiled by Ven. Buddhaghosa; “Destruction of Obstacles [to Progress]”; lit. setting mental proliferation in order		Мадджхима Никая Комментарий
 MNt	Majjhima Nikāya Ṭīkā					Мадджхима Никая Подкомментарий
 MOGG	Moggallāna Byākaraṇaṃ					Моггалланабйакаранан
 MST	Mahāsaṅgīti Tipiṭaka (Sutta Central)					
@@ -213,7 +213,7 @@ VINa	Vinaya Piṭaka Aṭṭhakathā, Samantapāsādikā			Ven. Buddhaghosa's co
 VINt	Vinaya Piṭaka Ṭīkā, Sāratthadīpanīṭīkā					Виная Питака Подкомментарий
 VISM	Visuddhimagga			Path of purification; commentarial treatise by Ven. Buddhaghosa		Висуддхимагга
 VISMa	Visuddhimagga Aṭṭhakathā			Commentary to Visuddhimagga 		Комментарий к Висуддхимагга
-VMVt	Vimativinodanī Tīkā, Vinaya sub-commentary					Вимативинодани Подкомментарий
+VMVt	Vimativinodanī Ṭīkā, Vinaya sub-commentary					Вимативинодани Подкомментарий
 voc	vocative case	āmantaṇavacana, ālapanavacana, sambodhana	āvuso - ind, <b>voc</b> sg and pl	Addressing form	зват	звательный падеж
 VSa	Vinayasaṅgaha Aṭṭhakathā, Vinaya sub-commentary					
 VV	Vimānavatthu			Book 6 of the Khuddaka Nikāya; story about Celestial Abodes		Вимана Ваттху
@@ -222,4 +222,4 @@ VVt	Vinayavinicchaya Ṭīkā, Vinaya sub-commentary					Вимана Ваттх
 VVUt	Vinayavinicchaya Uttaravinicchayo, Vinaya sub-commentary					
 wrt	with regard to					по отношению к
 x	no gender		pañca - card, <b>x</b> pl	Word does not have any specific gender		не имеет рода
-YAM	Yamakapāḷi
+YAM	Yamakapāḷi					

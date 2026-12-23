@@ -1,3 +1,98 @@
+/* Local stand-ins, resized to take up the same room as the web fonts. Without
+   them the page reflows when Inter or Source Serif 4 arrive. Each size-adjust
+   is the measured width ratio on DPD's own text, and each override is the web
+   font's ascent or descent divided by that ratio. Only one of Arial and Roboto
+   exists on most devices, and the same goes for Georgia and Noto Serif. */
+@font-face {
+  font-family: "Inter Arial";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 107.2%;
+  ascent-override: 90.37%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Arial";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 102.2%;
+  ascent-override: 94.79%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Roboto";
+  font-weight: 400;
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  size-adjust: 106.3%;
+  ascent-override: 91.13%;
+  descent-override: 22.69%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Roboto";
+  font-weight: 700;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 108.8%;
+  ascent-override: 89.04%;
+  descent-override: 22.17%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Serif Georgia";
+  font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 105%;
+  ascent-override: 98.67%;
+  descent-override: 31.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Serif Georgia";
+  font-weight: 700;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 93.6%;
+  ascent-override: 110.68%;
+  descent-override: 35.79%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Serif Noto";
+  font-weight: 400;
+  src: local("Noto Serif"), local("NotoSerif"), local("Noto Serif Regular"), local("NotoSerif-Regular");
+  size-adjust: 97.8%;
+  ascent-override: 105.93%;
+  descent-override: 34.25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Serif Noto";
+  font-weight: 700;
+  src: local("Noto Serif Bold"), local("NotoSerif-Bold");
+  size-adjust: 95.3%;
+  ascent-override: 108.71%;
+  descent-override: 35.15%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-sans: "Inter", "Inter Arial", "Inter Roboto", sans-serif;
+  --font-serif: "Source Serif 4", "Serif Georgia", "Serif Noto", serif;
+  --font-body: var(--font-sans);
+}
+
+html.serif-font {
+  --font-body: var(--font-serif);
+}
+
 html.dark-mode body {
   background-color: var(--dark);
   color: var(--light);
@@ -6,8 +101,9 @@ html.dark-mode body {
 body {
   background-color: var(--light);
   color: var(--dark);
-  font-family: "Inter", sans-serif;
-  font-size: 1em;
+  font-family: var(--font-body);
+  /* set before the first paint from the saved setting; home.js then sets the same size */
+  font-size: var(--saved-font-size, 1em);
   transition: 1s;
   scroll-behavior: smooth;
   height: 100vh;
@@ -45,6 +141,9 @@ html.dark-mode #header-image {
   transition: 0.3s;
   font-size: 0.8em;
   border-radius: 1px 7px 0 0;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 4px 6px;
 }
 
 .dark-mode .tab-link {
@@ -182,7 +281,7 @@ a {
   border: 2px solid var(--gray-transparent);
   box-shadow: none;
   color: var(--dark);
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-size: 130%;
   height: 30px;
   margin: 5px;
@@ -194,6 +293,18 @@ a {
 
 .search-box:focus {
   border-color: var(--primary);
+}
+
+/* The 2px offset puts the ring on the page background, where --primary-alt
+   measures 4.24:1 (light) and 4.10:1 (dark); both clear the 3:1 a focus ring needs. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.search-box:focus-visible,
+.tab-link:focus-visible {
+  outline: 2px solid var(--primary-alt);
+  outline-offset: 2px;
 }
 
 .search-input-container {
@@ -256,6 +367,12 @@ a {
 
 .dark-mode .search-box:focus {
   border-color: var(--primary);
+}
+
+/* The serif setting covers the main search box and button, as before. */
+#search-box,
+#search-button {
+  font-family: var(--font-body);
 }
 
 .search-button {
@@ -374,6 +491,29 @@ a {
 }
 
 @media (max-width: 576px) {
+  /* All four tabs must be visible on a phone: the header icons take their
+     own row on top and the tabs wrap below them */
+  .top-controls {
+    flex-wrap: wrap;
+  }
+
+  .header-controls {
+    order: -1;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .tab-buttons {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .tab-link {
+    border-width: 1px;
+    border-radius: 7px;
+  }
+
   #search-form {
     flex-wrap: wrap;
     width: 100%;
@@ -401,6 +541,8 @@ a {
   #search-form .small-button {
     width: 1.3em;
     height: 1.3em;
+    min-width: 24px;
+    min-height: 24px;
     flex-shrink: 0;
   }
 
@@ -472,6 +614,8 @@ a {
   padding: 0;
   transition: 0.3s;
   width: 1.3em;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .dark-mode .small-button {
@@ -504,8 +648,48 @@ a {
   color: var(--dark);
 }
 
-.help:hover .tooltip {
+/* iOS treats a tap on a link whose hover reveals content as hover only, so the
+   link needs a second tap. Links reveal on hover only where real hover exists.
+   Buttons keep the reveal everywhere: Safari does not focus a button on tap. */
+button.help:hover .tooltip,
+span.help:hover .tooltip,
+label.help:hover .tooltip {
   visibility: visible;
+}
+
+@media (hover: hover) {
+  a.help:hover .tooltip {
+    visibility: visible;
+  }
+}
+
+.help:focus-visible .tooltip {
+  visibility: visible;
+}
+
+/* The Database Query help is a label; the focus sits on the checkbox inside it. */
+label.help:has(input:focus-visible) .tooltip {
+  visibility: visible;
+}
+
+/* The switch checkbox is invisible, so the ring goes on the slider next to it. */
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--primary-alt);
+  outline-offset: 2px;
+}
+
+.velthuis-table {
+  border-collapse: collapse;
+  margin-top: 6px;
+}
+
+.velthuis-table td {
+  padding: 1px 8px 1px 0;
+  text-align: left;
+}
+
+.velthuis-table td:last-child {
+  padding-right: 0;
 }
 
 .main-pane {
@@ -566,10 +750,9 @@ a {
   color: var(--dark);
   cursor: pointer;
   display: inline-flex;
-  font-size: 0.8em;
-  padding: 5px 10px;
+  padding: 0;
   transition: 1s;
-  width: auto;
+  width: 24px;
   align-items: center;
   justify-content: center;
   min-width: 24px;
@@ -579,6 +762,20 @@ a {
 .clear-history-button:hover {
   box-shadow: var(--shadow-hover);
   background-color: red;
+}
+
+/* The history pane scrolls, so a tooltip above the button is cut off at the
+   pane's top edge. Show this one below the button instead. */
+.clear-history-button[data-title]:hover::after {
+  bottom: auto;
+  top: 125%;
+}
+
+/* A tap must reach the link, not a hover tooltip drawn over it. */
+@media (hover: none) {
+  [data-title]:hover::after {
+    content: none;
+  }
 }
 
 p.message {
@@ -605,6 +802,14 @@ p.message {
   color: var(--primary-text);
   text-decoration: none;
   font-weight: bold;
+}
+
+/* Webapp only: entries in GoldenDict keep the compact buttons from identity/css/dpd.css. */
+#dpd-tab .button-box > a.dpd-button {
+  min-height: 24px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
 }
 
 .root-summary-link {
@@ -695,6 +900,11 @@ p.message {
   color: var(--primary);
   text-decoration: none;
   transition: 1s;
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 2px 0;
+  line-height: 20px;
 }
 
 .footer-pane a:hover {
@@ -1036,6 +1246,16 @@ label {
     text-align: center;
   }
 
+  /* In the stacked layout (750px and narrower) this button sits near the left edge and near the bottom of a clipped
+     pane: a box anchored to its right edge runs off the screen, and one opening
+     downward is cut off. Open it upward from the left edge instead. */
+  #bd-search-help-button .tooltip {
+    right: auto;
+    left: 0;
+    top: auto;
+    bottom: 1.8rem;
+  }
+
   .bd-search-box {
     width: 100%;
     box-sizing: border-box;
@@ -1109,6 +1329,14 @@ label {
     white-space: normal;
     width: auto;
     word-break: break-word;
+  }
+
+  /* On a deep link, the results would push these off the screen when they
+     arrive, so they wait for the results instead of appearing and then moving. */
+  html.search-pending .history-pane,
+  html.search-pending .settings-pane,
+  html.search-pending #dpd-tab .footer-pane {
+    display: none;
   }
 
   .bd-search-pane {
@@ -1211,5 +1439,40 @@ label {
   }
   to {
     transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Match the hydrated pane styles before the deferred scripts initialize.
+   These root classes are handed off atomically to each pane in home.js. */
+html.startup-history-hidden .history-pane,
+html.startup-settings-hidden .settings-pane {
+  display: none !important;
+}
+
+html.startup-history-hidden #history-toggle-button,
+html.startup-settings-hidden #settings-toggle-button {
+  filter: grayscale(100%) opacity(0.35);
+}
+
+html.startup-history-collapsed .history-pane .collapse-icon,
+html.startup-settings-collapsed .settings-pane .collapse-icon {
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 576px) {
+  html.startup-history-collapsed .history-list-pane,
+  html.startup-history-collapsed .history-pane .clear-history-button,
+  html.startup-settings-collapsed .settings-pane > p {
+    display: none;
+  }
+
+  html.startup-history-collapsed .history-pane .pane-header,
+  html.startup-settings-collapsed .settings-pane .pane-header {
+    justify-content: center;
+  }
+
+  html.startup-history-collapsed .history-pane h3,
+  html.startup-settings-collapsed .settings-pane h3 {
+    margin: 0 auto;
   }
 }

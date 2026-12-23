@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
 from contextlib import contextmanager
+from typing import Annotated
 
 import anyio
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import (
     HTMLResponse,
     JSONResponse,
+    PlainTextResponse,
     RedirectResponse,
     Response,
 )
-from exporter.webapp.precompressed_index import IndexStaticFiles
+from exporter.webapp.precompressed_index import IndexStaticFiles, digest
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.exc import OperationalError
 from starlette.convertors import Convertor, register_url_convertor
@@ -22,6 +24,18 @@ import re
 from db.db_helpers import get_db_session
 from db.models import BoldDefinition, DbInfo
 from audio.db.db_helpers import get_audio_record
+from exporter.webapp.db_query import (
+    COLUMNS,
+    DEFAULT_COLUMNS,
+    MAX_FILTERS,
+    MAX_LIMIT,
+    QueryError,
+    check_columns,
+    clamp_limit,
+    make_filters,
+    run_query,
+)
+from exporter.webapp.lazy_panels import split_hidden_panels
 from exporter.webapp.response_encoding import encode_search_response
 from exporter.webapp.preloads import (
     make_ascii_to_unicode_dict,
@@ -29,6 +43,7 @@ from exporter.webapp.preloads import (
     make_roots_count_dict,
 )
 from exporter.webapp.preloads_ru import make_headwords_clean_set_ru
+from exporter.webapp.site_facts import SITE_FACTS
 from exporter.webapp.toolkit import (
     LICENSE_LINK_HEADER,
     LICENSE_NOTICE,
@@ -40,7 +55,13 @@ from tools.css_manager import CSSManager
 from tools.paths import ProjectPaths
 from tools.paths_ru import RuPaths
 from tools.pali_text_files import cst_texts
-from tools.search_deadline import BUSY_MESSAGE, SearchStopped, regex_deadline, sub
+from tools.search_deadline import (
+    BUSY_MESSAGE,
+    SearchStopped,
+    install_regexp,
+    regex_deadline,
+    sub,
+)
 from tools.tipitaka_db import search_all_cst_texts, search_books
 from tools.configger import config_test
 from tools.translit_ru import auto_translit_to_roman
@@ -59,9 +80,8 @@ app.add_middleware(
     expose_headers=["Link"],
 )
 app.add_middleware(GZipMiddleware, minimum_size=500)
-app.mount(
-    "/static", IndexStaticFiles(directory=str(pth.webapp_static_dir)), name="static"
-)
+static_files = IndexStaticFiles(directory=str(pth.webapp_static_dir))
+app.mount("/static", static_files, name="static")
 
 # Create session factory for database connections
 SessionLocal = sessionmaker(
@@ -96,16 +116,62 @@ with get_db() as db_session:
 # Set up templates
 templates_ru = Jinja2Templates(directory=str(rupth.webapp_ru_templates_dir))
 templates_sbs = Jinja2Templates(directory=str(rupth.webapp_sbs_templates_dir))
-# pyrefly: ignore  # jinja2 leaves Environment.globals unannotated, so its value
-# type infers as the union of jinja's own defaults; extending it is the
-# documented usage.
-templates_ru.env.globals["show_tbw"] = config_test("dictionary", "show_tbw", "yes")
-# pyrefly: ignore  # see above
-templates_sbs.env.globals["show_tbw"] = config_test("dictionary", "show_tbw", "yes")
 
 # Update CSS
 css_manager = CSSManager()
 css_manager.update_webapp_css()
+
+# The RU description; SITE_FACTS describes the English dictionary.
+SITE_FACTS_RU: dict[str, str] = {
+    "name": "Электронный Словарь Пали",
+    "description": (
+        "Электронный словарь пали (DPD) — бесплатный словарь языка пали с русским "
+        "переводом: корни, разбор составных слов, словоформы и примеры из "
+        "Палийского канона."
+    ),
+}
+
+template_globals: dict[str, object] = {
+    "show_tbw": config_test("dictionary", "show_tbw", "yes"),
+    # Every script and style home.html loads shares one version, computed
+    # at startup. Once the server restarts after a change, new pages get
+    # fresh URLs for all of them. The server only has the current files,
+    # so an old cached page, or one rendered while files are replaced
+    # before a restart, can still mix old and new. dpd.css is written
+    # above, so its new content is included.
+    "webapp_asset_version": digest(
+        b"\0".join(
+            (pth.webapp_static_dir / name).read_bytes()
+            for name in (
+                "dpd.css",
+                "home.css",
+                "switch.css",
+                "tt.css",
+                "db_query.css",
+                "app.js",
+                "home.js",
+                "bold_definitions.js",
+                "tipitaka_translations.js",
+                "db_query.js",
+                "dpd.js",
+                "sorter.js",
+            )
+        )
+    ),
+    # The Database Query tab lists every DpdHeadword field
+    "dq_columns": COLUMNS,
+    "dq_default_columns": DEFAULT_COLUMNS,
+    "dq_max_limit": MAX_LIMIT,
+    "dq_max_filters": MAX_FILTERS,
+}
+# pyrefly: ignore  # jinja2 leaves Environment.globals unannotated, so its value
+# type infers as the union of jinja's own defaults; extending it is the
+# documented usage.
+templates_ru.env.globals.update({**template_globals, "site": SITE_FACTS_RU})
+# pyrefly: ignore  # see above
+templates_sbs.env.globals.update({**template_globals, "site": SITE_FACTS})
+# URLs with this version are cached for a year without revalidating (#285).
+static_files.asset_version = str(template_globals["webapp_asset_version"])
 
 # Global CSS and JS
 with open(pth.webapp_css_path, encoding="utf-8") as f:
@@ -183,6 +249,7 @@ def db_search_html_sbs(request: Request, q: str):
         roots_count_dict,
         headwords_clean_set,
         ascii_to_unicode_dict,
+        fold_variants=True,
     )
     return templates_sbs.TemplateResponse(
         request,
@@ -197,8 +264,12 @@ def db_search_html_sbs(request: Request, q: str):
 
 
 @app.get("/search_json", response_class=JSONResponse)
-def db_search_json_ru(request: Request, q: str):
-    """Main Russian search route for website."""
+def db_search_json_ru(request: Request, q: str, lazy: bool = False, fold: bool = False):
+    """Main Russian search route for website.
+
+    With lazy=1, hidden panels are sent empty and their contents arrive in
+    "panels", for the browser to build when each is opened.
+    With fold=1, a long variants table shows its first rows and a button."""
 
     q_roman = auto_translit_to_roman(q)
 
@@ -210,20 +281,31 @@ def db_search_json_ru(request: Request, q: str):
         roots_count_dict,
         headwords_clean_set_ru,
         ascii_to_unicode_dict,
+        fold_variants=fold,
     )
     response_data = {
         "summary_html": summary_html,
         "dpd_html": dpd_html,
         "license": LICENSE_NOTICE,
     }
+    if lazy:
+        response_data["dpd_html"], response_data["panels"] = split_hidden_panels(
+            dpd_html
+        )
     return encode_search_response(
         request, JSONResponse(content=response_data, headers=LICENSE_LINK_HEADER)
     )
 
 
 @app.get("/sbs/search_json", response_class=JSONResponse)
-def db_search_json_sbs(request: Request, q: str):
-    """Main search route for SBS website."""
+def db_search_json_sbs(
+    request: Request, q: str, lazy: bool = False, fold: bool = False
+):
+    """Main search route for SBS website.
+
+    With lazy=1, hidden panels are sent empty and their contents arrive in
+    "panels", for the browser to build when each is opened.
+    With fold=1, a long variants table shows its first rows and a button."""
 
     q_roman = auto_translit_to_roman(q)
 
@@ -234,12 +316,17 @@ def db_search_json_sbs(request: Request, q: str):
         roots_count_dict,
         headwords_clean_set,
         ascii_to_unicode_dict,
+        fold_variants=fold,
     )
     response_data = {
         "summary_html": summary_html,
         "dpd_html": dpd_html,
         "license": LICENSE_NOTICE,
     }
+    if lazy:
+        response_data["dpd_html"], response_data["panels"] = split_hidden_panels(
+            dpd_html
+        )
     return encode_search_response(
         request, JSONResponse(content=response_data, headers=LICENSE_LINK_HEADER)
     )
@@ -259,6 +346,7 @@ def db_search_gd_ru(request: Request, search: str):
         roots_count_dict,
         headwords_clean_set_ru,
         ascii_to_unicode_dict,
+        fold_variants=True,
     )
     global dpd_css, dpd_js, home_simple_css
 
@@ -290,6 +378,7 @@ def db_search_gd_sbs(request: Request, search: str):
         roots_count_dict,
         headwords_clean_set,
         ascii_to_unicode_dict,
+        fold_variants=True,
     )
     global dpd_css, dpd_js, home_simple_css
 
@@ -424,6 +513,57 @@ def tt_search(request: Request, q: str, book: str, lang: str):
             )
 
     return JSONResponse(content=response_data)
+
+
+@app.get("/dq_search", response_class=JSONResponse)
+def dq_search(
+    field: Annotated[list[str] | None, Query()] = None,
+    search: Annotated[list[str] | None, Query()] = None,
+    value: Annotated[list[str] | None, Query()] = None,
+    logic: Annotated[list[str] | None, Query()] = None,
+    columns: str = "",
+    limit: int = MAX_LIMIT,
+):
+    """Database Query tab: headwords whose columns match the filters.
+
+    Filter i is field[i], search[i], value[i] and logic[i], where logic joins
+    it to the filter before it and "or" starts a new group of filters."""
+
+    try:
+        filters = make_filters(field or [], search or [], value or [], logic or [])
+        shown = check_columns([column for column in columns.split(",") if column])
+    except QueryError as error:
+        return JSONResponse(
+            content={"columns": [], "rows": [], "more": False, "error": str(error)},
+            status_code=400,
+        )
+
+    with regex_deadline() as deadline, get_db() as db_session:
+        install_regexp(db_session)
+        try:
+            rows, more = run_query(db_session, filters, shown, clamp_limit(limit))
+        except (SearchStopped, OperationalError):
+            # SQLite wraps an error raised inside REGEXP, so ask the deadline
+            if deadline.stopped is None:
+                raise
+            return JSONResponse(
+                content={
+                    "columns": shown,
+                    "rows": [],
+                    "more": False,
+                    "error": deadline.stopped.message,
+                }
+            )
+
+    return JSONResponse(
+        content={
+            "columns": shown,
+            "rows": rows,
+            "more": more,
+            "license": LICENSE_NOTICE,
+        },
+        headers=LICENSE_LINK_HEADER,
+    )
 
 
 @app.get("/audio/{headword}", response_class=Response)
@@ -722,6 +862,18 @@ class HeadwordIdConvertor(Convertor[int]):
 
 
 register_url_convertor("headword_id", HeadwordIdConvertor())
+
+
+ONE_DAY = {"Cache-Control": "public, max-age=86400"}
+ROBOTS_TXT = "User-agent: *\nAllow: /\n"
+
+
+# Not in LOOKUP_PATHS, so it never waits in the lookup line.
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], response_class=PlainTextResponse)
+def robots_txt():
+    """Audits and some tools look for it; a 404 already means "fetch anything"."""
+
+    return PlainTextResponse(ROBOTS_TXT, headers=ONE_DAY)
 
 
 @app.get("/{headword_id:headword_id}")

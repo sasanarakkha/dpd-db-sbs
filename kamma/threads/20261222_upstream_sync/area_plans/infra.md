@@ -24,7 +24,7 @@ If an anchor below is missing or not unique, stop and report. Do not adapt the e
 
 Items 1 to 4 touch different files and do not depend on each other.
 
-### 1. `[ ]` `.gitignore` (`sync-fast`)
+### 1. `[x]` `.gitignore` (`sync-fast`)
 
 a. Replace
 
@@ -62,7 +62,7 @@ dpd.db.prev
 # --- DPS / SBS / RU UNIQUE patterns ---
 ```
 
-### 2. `[ ]` `AGENTS.md` (`sync-fast`)
+### 2. `[x]` `AGENTS.md` (`sync-fast`)
 
 `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` only.
 
@@ -73,7 +73,7 @@ keeping the blank line before `## Context7`:
 - Flet 1.0 `page.run_task` accepts only an `async def` function; a lambda that returns a coroutine raises `TypeError`, and a page whose session has left raises `AttributeError`. Test fakes of `run_task` must raise the same `TypeError`.
 ```
 
-### 3. `[ ]` `shared_data/reference_ru/abbreviations.tsv` (`sync-fast`)
+### 3. `[x]` `shared_data/reference_ru/abbreviations.tsv` (`sync-fast`)
 
 Replace these strings, quotes included. Each occurs exactly once. Change nothing else; `in comps` and `interr` keep the
 owner's wording.
@@ -93,7 +93,7 @@ Then restore the 5 empty fields (tabs) of the last row, `YAM`, with this command
 uv run python3 -c "from pathlib import Path; p=Path('shared_data/reference_ru/abbreviations.tsv'); s=p.read_text(encoding='utf-8'); o='\"Yamakapāḷi\"\n'; assert s.count(o)==1; p.write_text(s.replace(o, '\"Yamakapāḷi\"'+'\t'*5+'\n'), encoding='utf-8')"
 ```
 
-### 4. `[ ]` `db/models.py` (`sync-fast`)
+### 4. `[x]` `db/models.py` (`sync-fast`)
 
 Four edits in one file. Do not merge or restore the file from upstream.
 
@@ -218,7 +218,7 @@ with
 
 None of these commands opens `dpd.db`. The tests use unsaved `SuttaInfo` objects or an in-memory database.
 
-### 5. `[ ]` Group A, after items 1 to 3 (`sync-fast`; run in parallel)
+### 5. `[x]` Group A, after items 1 to 3 (`sync-fast`; run in parallel)
 
 | Command | Pass |
 |---|---|
@@ -231,14 +231,14 @@ None of these commands opens `dpd.db`. The tests use unsaved `SuttaInfo` objects
 
 The fifth command reads the TSV only. Never run `help_abbrev_add_to_lookup_ru.py` itself: it writes to `dpd.db`.
 
-### 6. `[ ]` Group B, after item 4 (`sync-fast`; run in parallel)
+### 6. `[x]` Group B, after item 4 (`sync-fast`; run in parallel)
 
 - `uv run ruff check db/models.py`
 - `uv run ruff format --check db/models.py`
 - `uv run pyright db/models.py`
 - `uv run --with pyrefly pyrefly check --min-severity warn db/models.py`
 
-### 7. `[ ]` Tests, after groups A and B (`sync-fast`; one command)
+### 7. `[x]` Tests, after groups A and B (`sync-fast`; one command)
 
 ```
 uv run pytest tests/db/test_sutta_info.py tests/db/test_sutta_info_epitaka_link.py tests/db/lookup/test_help_abbrev_add_to_lookup.py tests/tools/test_docs_update_abbreviations.py -q

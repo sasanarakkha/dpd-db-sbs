@@ -36,12 +36,6 @@ if (ttSearchBox) {
   });
 }
 
-if (ttFilterBox) {
-  ttFilterBox.addEventListener("input", function (e) {
-    filterTTResults(e.target.value);
-  });
-}
-
 if (ttFilterMode) {
   ttFilterMode.addEventListener("change", function () {
     filterTTResults(ttFilterBox.value);
@@ -142,11 +136,8 @@ if (ttFilterBox) {
   });
 }
 
-async function performTTSearch(addHistory = true) {
+async function performTTSearch(addHistory = true, syncTerms = true) {
   const buttonId = "tt-search-button";
-  if (typeof window.showLoading === "function") {
-    window.showLoading(buttonId);
-  }
 
   const q = ttSearchBox
     ? ttSearchBox.value.trim()
@@ -161,13 +152,26 @@ async function performTTSearch(addHistory = true) {
     return;
   }
 
+  const isStale = startRequest("tt", JSON.stringify([q, lang, bookParam]));
+  if (!isStale) return;
+  // A new search replaces a restored one, so its failure does not retry.
+  if (addHistory) appState.tt.needsRefetch = false;
+
+  // Only a search that sends a request may disable the button: the empty and
+  // repeat-submit returns above have no request whose end would enable it.
+  if (typeof window.showLoading === "function") {
+    window.showLoading(buttonId);
+  }
+
   if (typeof appState !== "undefined") {
     appState.tt.searchTerm = q;
     appState.tt.language = lang;
     appState.tt.books = books;
 
-    appState.dpd.searchTerm = q;
-    appState.bd.searchTerm1 = q;
+    if (syncTerms) {
+      appState.dpd.searchTerm = q;
+      appState.bd.searchTerm1 = q;
+    }
   }
 
   if (ttResults) {
@@ -178,7 +182,9 @@ async function performTTSearch(addHistory = true) {
     const response = await fetch(
       `/tt_search?q=${encodeURIComponent(q)}&book=${encodeURIComponent(bookParam)}&lang=${encodeURIComponent(lang)}`
     );
+    if (!response.ok) throw await responseError(response);
     const data = await response.json();
+    if (isStale()) return;
 
     let html = "";
     if (data.error) {
@@ -216,7 +222,7 @@ async function performTTSearch(addHistory = true) {
           } catch (e) {
             // Invalid regex, escape it as literal string
             regex = new RegExp(
-              `(${q.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")})`,
+              `(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
               "gi"
             );
           }
@@ -251,6 +257,7 @@ async function performTTSearch(addHistory = true) {
     // Update appState results
     if (typeof appState !== "undefined") {
       appState.tt.resultsHTML = html;
+      appState.tt.needsRefetch = false;
 
       if (addHistory) {
         addToHistory();
@@ -274,13 +281,12 @@ async function performTTSearch(addHistory = true) {
       }
     }
   } catch (error) {
+    if (isStale()) return;
     console.error("Error fetching TT results:", error);
-    if (ttResults) {
-      ttResults.innerHTML = "<div class='error'>Error fetching results.</div>";
-    }
+    showSearchError("tt", error.busyMessage);
   } finally {
-    if (typeof window.hideLoading === "function") {
-      window.hideLoading(buttonId);
+    if (!isStale()) {
+      endRequest("tt");
     }
   }
 }
@@ -304,8 +310,11 @@ function clearTTSearch() {
   }
 
   if (typeof appState !== "undefined") {
+    cancelRequests(["tt"]);
     appState.tt.searchTerm = "";
     appState.tt.resultsHTML = "";
+    appState.tt.needsRefetch = false;
+    appState.tt.error = "";
     appState.tt.books = ["all"];
     updateURL();
   }
@@ -452,7 +461,7 @@ function highlightTextNodes(element, filter) {
   nodesToReplace.forEach((node) => {
     const span = document.createElement("span");
     const regex = new RegExp(
-      `(${filter.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")})`,
+      `(${filter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
       "gi"
     );
     span.innerHTML = node.nodeValue.replace(

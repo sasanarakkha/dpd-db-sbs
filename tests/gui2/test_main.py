@@ -3,6 +3,7 @@
 import asyncio
 import threading
 from typing import Any
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, call
 
@@ -17,12 +18,16 @@ from gui2.global_tab_view import GlobalTabView
 from gui2.inflection_templates_tab_view import InflectionTemplatesTabView
 from gui2.main import (
     ALREADY_OPEN_MESSAGE,
+    TAB_TOOLTIPS,
     App,
     claim_session,
     main,
     release_session,
+    run_app,
     tab_selection,
+    tab_tooltip,
 )
+import gui2.preview as preview_module
 from gui2.pass1_add_view import Pass1AddView
 from gui2.pass1_auto_view import Pass1AutoView
 from gui2.pass2_add_view import Pass2AddView
@@ -31,6 +36,13 @@ from gui2.roots_tab_view import RootsTabView
 from gui2.sandhi_find_replace_view import SandhiFindReplaceView
 from gui2.spelling_find_replace_view import SpellingFindReplaceView
 from gui2.translations_view import TranslationsView
+
+
+@pytest.fixture(autouse=True)
+def no_webapp_server_dps(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DPS local: main() starts the RU/SBS webapp; no test may launch it."""
+    monkeypatch.setattr("gui2.main.start_dpd_server", MagicMock())
+
 
 # Tab index -> (view class, the handler its Clear button's on_click calls).
 CLEAR_BUTTON_HANDLERS: dict[int, tuple[type, str]] = {
@@ -98,7 +110,9 @@ def _app_on_tab(index: int, view: object, *, dialog_open: bool = False) -> App:
     dialog = ft.AlertDialog(modal=True)
     dialog.open = dialog_open
     app.page = SimpleNamespace(  # pyright: ignore[reportAttributeAccessIssue]
-        _dialogs=SimpleNamespace(controls=[dialog]), show_dialog=MagicMock()
+        _dialogs=SimpleNamespace(controls=[dialog]),
+        show_dialog=MagicMock(),
+        web=False,
     )
     app._tab_bar = SimpleNamespace(  # pyright: ignore[reportAttributeAccessIssue]
         tabs=[SimpleNamespace(label=ft.Text(label)) for label in TAB_LABELS]
@@ -250,6 +264,21 @@ def test_keys_do_nothing_while_a_popup_is_open(
     assert view.method_calls == []
 
 
+def test_an_open_banner_does_not_block_a_shortcut() -> None:
+    view = MagicMock(spec=RootsTabView)
+    app = _app_on_tab(14, view)
+    banner = ft.Banner(
+        content=ft.Text("update soon"), actions=[ft.TextButton("Got it")]
+    )
+    banner.open = True
+    app.page._dialogs.controls.append(banner)
+
+    asyncio.run(app.on_keyboard(_ctrl_s()))
+
+    assert view.method_calls == [call._save_root(None)]
+    assert banner.open is True
+
+
 @pytest.mark.parametrize("key", ["?", "/"])
 def test_alt_question_mark_opens_the_shortcuts_popup(key: str) -> None:
     app = _app_on_tab(0, MagicMock())
@@ -290,7 +319,7 @@ def test_shortcut_list_names_every_tab_jump_and_clear_tab() -> None:
         assert TAB_LABELS[index] in shortcuts["Alt+X"]
 
 
-def _server_app(monkeypatch: pytest.MonkeyPatch, tabs: str) -> App:
+def _server_app(monkeypatch: pytest.MonkeyPatch, tabs: str, web: bool = False) -> App:
     """An App built through build_ui as a contributor-server session."""
     monkeypatch.setenv("DPD_GUI2_ROLE", "contributor-server")
     monkeypatch.setenv("DPD_GUI2_TABS", tabs)
@@ -303,10 +332,13 @@ def _server_app(monkeypatch: pytest.MonkeyPatch, tabs: str) -> App:
     app._views = {}  # pyright: ignore[reportAttributeAccessIssue]
     app._loading_bar = ft.ProgressBar()  # pyright: ignore[reportAttributeAccessIssue]
     app._db_init_started = False  # pyright: ignore[reportAttributeAccessIssue]
+    app._web_header = ft.Container()  # pyright: ignore[reportAttributeAccessIssue]
     app.toolkit = MagicMock()  # pyright: ignore[reportAttributeAccessIssue]
     dialog = ft.AlertDialog(modal=True)
     dialog.open = False
     app.page = MagicMock()  # pyright: ignore[reportAttributeAccessIssue]
+    # Alt keys are off in the web; these tests are about tab visibility.
+    app.page.web = web
     app.page._dialogs = SimpleNamespace(controls=[dialog])
     app._view_builders = {  # pyright: ignore[reportAttributeAccessIssue]
         index: (lambda: SimpleNamespace(_save_changes_clicked=MagicMock()))
@@ -339,30 +371,10 @@ def test_server_shows_base_and_listed_tabs_only(
 ) -> None:
     app = _server_app(monkeypatch, "Bold Search,DB")
 
-    assert _tab_bar_labels(app) == ["Pass1Add", "DB", "Bold Search"]
-    assert len(app._tab_bodies.controls) == 3
-    assert app.tabs.selected_index == 0
+    assert _tab_bar_labels(app) == ["Transl", "Pass1Add", "DB", "Bold Search"]
+    assert len(app._tab_bodies.controls) == 4
+    assert app.tabs.selected_index == 1
     assert app._current_index() == 3
-
-
-def test_server_pass1_add_still_gets_the_hidden_pass1_auto_controller(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    app: Any = _server_app(monkeypatch, "DB")
-    controller = object()
-    # build_ui already built the start tab with the stand-in builders
-    app._views.clear()
-    app._mounted_tabs.clear()
-    app._view_builders[2] = lambda: SimpleNamespace(controller=controller)
-    app._view_builders[3] = lambda: SimpleNamespace(
-        auto_controller=app._view(2).controller
-    )
-
-    pass1_add_view = app._view(3)
-
-    assert 2 not in app._visible
-    assert pass1_add_view.auto_controller is controller
-    assert 2 not in app._mounted_tabs
 
 
 def test_server_alt_jump_to_a_hidden_tab_does_nothing(
@@ -383,7 +395,7 @@ def test_server_alt_jump_selects_a_listed_tab(
     asyncio.run(app.on_keyboard(_key("D", alt=True)))
 
     assert app._current_index() == 11
-    assert app.tabs.selected_index == 1
+    assert app.tabs.selected_index == 2
     assert 11 in app._mounted_tabs
 
 
@@ -407,7 +419,7 @@ def test_server_alt_arrows_stay_inside_the_visible_tabs(
     app = _server_app(monkeypatch, "DB")
 
     asyncio.run(app.on_keyboard(_key("Arrow Left", alt=True)))
-    assert app._current_index() == 3
+    assert app._current_index() == 1
     for _ in range(5):
         asyncio.run(app.on_keyboard(_key("Arrow Right", alt=True)))
     assert app._current_index() == 11
@@ -438,7 +450,20 @@ def test_server_warmup_builds_only_visible_tabs(
 
     app._warmup_in_background()
 
-    assert built == [3, 13, 11]
+    assert built == [3, 1, 13, 11]
+
+
+def test_a_released_app_does_not_warm_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A takeover emptied this app mid-startup: the warm-up must not build
+    into the freed memory."""
+    app = _server_app(monkeypatch, "DB")
+    built: list[int] = []
+    app._ensure_tab_built = built.append  # pyright: ignore[reportAttributeAccessIssue]
+    app.toolkit.db_manager._released = True  # pyright: ignore[reportAttributeAccessIssue]
+
+    app._warmup_in_background()
+
+    assert built == []
 
 
 class _WordFinderAccessToolkit:
@@ -476,6 +501,91 @@ def test_server_warmup_skips_the_word_finder_without_pass2add(
     app._warmup_in_background()
 
     assert toolkit.wordfinder_access == []
+
+
+class _AIManagerAccessToolkit:
+    """A toolkit double that records every read of the AI manager."""
+
+    def __init__(self) -> None:
+        self.ai_manager_access: list[str] = []
+        self._mocks: dict[str, MagicMock] = {}
+
+    def __getattr__(self, name: str) -> MagicMock:
+        if name == "ai_manager":
+            self.__dict__["ai_manager_access"].append(name)
+        mocks: dict[str, MagicMock] = self.__dict__.setdefault("_mocks", {})
+        return mocks.setdefault(name, MagicMock())
+
+
+def test_server_warmup_skips_the_ai_manager_without_an_ai_tab(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _server_app(monkeypatch, "DB")
+    toolkit = _AIManagerAccessToolkit()
+    app.toolkit = toolkit  # pyright: ignore[reportAttributeAccessIssue]
+
+    app._warmup_in_background()
+
+    assert toolkit.ai_manager_access == []
+
+
+def test_desktop_warmup_still_builds_the_ai_manager(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _server_app(monkeypatch, "DB")
+    app._visible = list(range(len(TAB_LABELS)))  # pyright: ignore[reportAttributeAccessIssue]
+    app._tab_bar.tabs = [  # pyright: ignore[reportAttributeAccessIssue]
+        ft.Tab(label=ft.Text(TAB_LABELS[index])) for index in app._visible
+    ]
+    toolkit = _AIManagerAccessToolkit()
+    app.toolkit = toolkit  # pyright: ignore[reportAttributeAccessIssue]
+
+    app._warmup_in_background()
+
+    assert toolkit.ai_manager_access == ["ai_manager"]
+
+
+def test_server_pass1add_does_not_build_the_pass1auto_view(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app: Any = _server_app(monkeypatch, "DB")
+    built_tab_2: list[int] = []
+    app._views.clear()
+    app._mounted_tabs.clear()
+    app._view_builders[2] = lambda: built_tab_2.append(2)
+    app._view_builders[3] = app._make_pass1_add
+
+    with (
+        monkeypatch.context() as m,
+    ):
+        m.setattr("gui2.pass1_add_view.Pass1AddView", MagicMock())
+        m.setattr("gui2.pass1_auto_controller.Pass1AutoController", MagicMock())
+        app._make_pass1_add()
+
+    assert built_tab_2 == []
+
+
+def test_desktop_pass1add_shares_the_pass1auto_views_controller(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app: Any = _server_app(monkeypatch, "DB")
+    app._visible = sorted(set(app._visible) | {2})  # pyright: ignore[reportAttributeAccessIssue]
+    controller = object()
+    app._views.clear()
+    app._mounted_tabs.clear()
+    app._view_builders[2] = lambda: SimpleNamespace(controller=controller)
+
+    fake_view = MagicMock()
+    fake_controller_class = MagicMock()
+    with monkeypatch.context() as m:
+        m.setattr("gui2.pass1_add_view.Pass1AddView", fake_view)
+        m.setattr(
+            "gui2.pass1_auto_controller.Pass1AutoController", fake_controller_class
+        )
+        app._make_pass1_add()
+
+    assert fake_view.call_args.args[2] is controller
+    fake_controller_class.assert_not_called()
 
 
 def test_server_warmup_with_pass2add_still_touches_the_word_finder(
@@ -628,7 +738,6 @@ def test_reload_works_when_the_old_page_never_reported_a_disconnect(
 ) -> None:
     built = MagicMock()
     monkeypatch.setattr("gui2.main.App", built)
-    monkeypatch.setattr("gui2.main.start_dpd_server", MagicMock())
     first, reloaded = MagicMock(), MagicMock()
 
     main(first)
@@ -649,11 +758,34 @@ def test_a_dead_old_page_does_not_break_the_takeover(free_session: None) -> None
     fresh.add.assert_called_once()  # fresh really became the holder
 
 
+def test_a_takeover_retires_the_old_pages_preview(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = MagicMock()
+    monkeypatch.setattr("gui2.preview._owner", first)
+
+    claim_session(first)
+    claim_session(MagicMock())
+
+    assert preview_module._owner is None
+
+
+def test_a_takeover_closes_the_old_pages_dialogs(free_session: None) -> None:
+    first = MagicMock()
+    dialog = ft.AlertDialog(modal=True)
+    dialog.open = True
+    first._dialogs = SimpleNamespace(controls=[dialog])
+
+    claim_session(first)
+    claim_session(MagicMock())
+
+    assert dialog.open is False
+
+
 def test_main_releases_the_session_when_the_page_disconnects(
     free_session: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr("gui2.main.App", MagicMock())
-    monkeypatch.setattr("gui2.main.start_dpd_server", MagicMock())
     first, second = MagicMock(), MagicMock()
 
     main(first)
@@ -662,3 +794,316 @@ def test_main_releases_the_session_when_the_page_disconnects(
 
     assert second.add.call_count == 0  # the real App (mocked) was built, no notice
     assert first.add.call_count == 0  # released first, so nothing to retire
+
+
+def test_a_server_takeover_releases_the_old_app(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DPD_GUI2_ROLE", "contributor-server")
+    monkeypatch.setattr("gui2.main._session_app", None, raising=False)
+    monkeypatch.setattr("gui2.main.server_lifecycle.attach", lambda _page: None)
+    first_app, second_app = MagicMock(), MagicMock()
+    built = MagicMock(side_effect=[first_app, second_app])
+    monkeypatch.setattr("gui2.main.App", built)
+    first, second = MagicMock(), MagicMock()
+    first.web = True
+    second.web = True
+
+    main(first)
+    main(second)
+
+    first_app.release_memory.assert_called_once()
+    second_app.release_memory.assert_not_called()
+
+
+def test_a_desktop_takeover_releases_nothing(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("DPD_GUI2_ROLE", raising=False)
+    monkeypatch.setattr("tools.server_mode.config_read", lambda *_: None)
+    monkeypatch.setattr("gui2.main._session_app", None, raising=False)
+    first_app, second_app = MagicMock(), MagicMock()
+    built = MagicMock(side_effect=[first_app, second_app])
+    monkeypatch.setattr("gui2.main.App", built)
+    first, second = MagicMock(), MagicMock()
+    first.web = True
+    second.web = True
+
+    main(first)
+    main(second)
+
+    first_app.release_memory.assert_not_called()
+
+
+def test_a_failing_release_does_not_break_the_takeover(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DPD_GUI2_ROLE", "contributor-server")
+    monkeypatch.setattr("gui2.main._session_app", None, raising=False)
+    monkeypatch.setattr("gui2.main.server_lifecycle.attach", lambda _page: None)
+    first_app, second_app = MagicMock(), MagicMock()
+    first_app.release_memory.side_effect = RuntimeError("boom")
+    built = MagicMock(side_effect=[first_app, second_app])
+    monkeypatch.setattr("gui2.main.App", built)
+    first, second = MagicMock(), MagicMock()
+    first.web = True
+    second.web = True
+
+    main(first)
+    main(second)  # must not raise
+
+    assert built.call_count == 2
+
+
+def test_a_server_release_happens_even_after_a_disconnect(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """After a real disconnect _session_page is None, but the old app is still
+    held; a later page must release it."""
+    monkeypatch.setenv("DPD_GUI2_ROLE", "contributor-server")
+    monkeypatch.setattr("gui2.main._session_app", None, raising=False)
+    monkeypatch.setattr("gui2.main.server_lifecycle.attach", lambda _page: None)
+    first_app, second_app = MagicMock(), MagicMock()
+    built = MagicMock(side_effect=[first_app, second_app])
+    monkeypatch.setattr("gui2.main.App", built)
+    first, second = MagicMock(), MagicMock()
+    first.web = True
+    second.web = True
+
+    main(first)
+    first.on_disconnect(None)
+    main(second)
+
+    first_app.release_memory.assert_called_once()
+
+
+def test_an_app_that_loses_the_session_mid_build_is_released(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A third page claims while the App is being built: the app registers
+    nowhere, so it must be emptied instead of leaking."""
+    monkeypatch.setenv("DPD_GUI2_ROLE", "contributor-server")
+    monkeypatch.setattr("gui2.main._session_app", None, raising=False)
+    monkeypatch.setattr("gui2.main.server_lifecycle.attach", lambda _page: None)
+    app = MagicMock()
+    other = MagicMock()
+
+    def build_app_with_a_takeover(page) -> MagicMock:
+        claim_session(other)  # C takes over mid-build
+        return app
+
+    monkeypatch.setattr("gui2.main.App", build_app_with_a_takeover)
+    page = MagicMock()
+    page.web = True
+
+    main(page)
+
+    app.release_memory.assert_called_once()
+    import gui2.main as main_module
+
+    assert main_module._session_app is not app
+
+
+def test_a_closing_page_releases_the_preview_latch(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("gui2.main._session_page", None)
+    page = MagicMock()
+    monkeypatch.setattr(preview_module, "_owner", page)
+
+    release_session(page)  # a clean disconnect, no takeover
+
+    assert preview_module._owner is None
+
+
+def test_a_disconnected_page_keeps_its_preview_rights(
+    free_session: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A browser reload reuses the page and brings its dialog back.
+    monkeypatch.setattr("gui2.main._session_page", None)
+    page = MagicMock()
+    monkeypatch.setattr(preview_module, "_owner", page)
+
+    release_session(page, closed=False)
+
+    assert preview_module._owner is page
+
+
+def test_run_app_makes_the_preview_folder_before_flet_starts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    preview_dir = tmp_path / "assets" / "preview"
+    seen: list[bool] = []
+    monkeypatch.setattr("gui2.preview.PREVIEW_DIR", preview_dir)
+    monkeypatch.setattr(
+        "gui2.main.ft.run", lambda target: seen.append(preview_dir.is_dir())
+    )
+
+    run_app()
+
+    assert seen == [True]
+
+
+def test_server_read_tab_gets_its_save_button_disabled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app: Any = _server_app(monkeypatch, "√")
+    app._view_builders[14] = lambda: SimpleNamespace(
+        save_button=SimpleNamespace(disabled=False)
+    )
+
+    view = app._view(14)
+
+    assert view.read_only is True
+    assert view.save_button.disabled is True
+
+
+def test_a_tab_that_is_not_read_only_keeps_its_save_button_enabled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app: Any = _server_app(monkeypatch, "√")
+    app._view_builders[8] = lambda: SimpleNamespace(
+        save_button=SimpleNamespace(disabled=False)
+    )
+
+    view = app._view(8)
+
+    assert view.save_button.disabled is False
+
+
+@pytest.mark.parametrize("web, expected_tab", [(False, 11), (True, 3)])
+def test_alt_d_jumps_to_the_db_tab_only_outside_the_web(
+    monkeypatch: pytest.MonkeyPatch, web: bool, expected_tab: int
+) -> None:
+    app = _server_app(monkeypatch, "DB")
+    app.page.web = web  # pyright: ignore[reportAttributeAccessIssue]
+
+    asyncio.run(app.on_keyboard(_key("D", alt=True)))
+
+    assert app._current_index() == expected_tab
+
+
+def test_alt_arrow_does_nothing_in_the_web(monkeypatch: pytest.MonkeyPatch) -> None:
+    app = _server_app(monkeypatch, "DB")
+    app.page.web = True  # pyright: ignore[reportAttributeAccessIssue]
+
+    asyncio.run(app.on_keyboard(_key("Arrow Right", alt=True)))
+
+    assert app._current_index() == 3
+
+
+@pytest.mark.parametrize("web, opened", [(False, True), (True, False)])
+def test_alt_question_mark_opens_the_popup_only_outside_the_web(
+    monkeypatch: pytest.MonkeyPatch, web: bool, opened: bool
+) -> None:
+    app = _server_app(monkeypatch, "DB")
+    app.page.web = web  # pyright: ignore[reportAttributeAccessIssue]
+
+    asyncio.run(app.on_keyboard(_key("?", alt=True)))
+
+    assert app.page.show_dialog.called is opened  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_ctrl_s_still_works_in_the_web(monkeypatch: pytest.MonkeyPatch) -> None:
+    app = _server_app(monkeypatch, "DB")
+    app.page.web = True  # pyright: ignore[reportAttributeAccessIssue]
+    view = app._view(app._current_index())
+    view._save_changes_clicked = MagicMock()  # pyright: ignore[reportAttributeAccessIssue]
+
+    asyncio.run(app.on_keyboard(_ctrl_s()))
+
+    view._save_changes_clicked.assert_called_once_with(None)  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_a_contributor_with_no_extra_tabs_still_sees_transl(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _server_app(monkeypatch, "")
+
+    assert _tab_bar_labels(app) == ["Transl", "Pass1Add"]
+
+
+def test_every_tab_has_a_tooltip() -> None:
+    assert set(TAB_TOOLTIPS) == set(TAB_LABELS)
+
+
+def test_tab_tooltip_adds_the_key_only_when_shown() -> None:
+    assert tab_tooltip("DB", "D", True) == "Search and filter the dictionary. Alt+D"
+    assert tab_tooltip("DB", "D", False) == "Search and filter the dictionary."
+    assert tab_tooltip("Pass1Add", None, True) == TAB_TOOLTIPS["Pass1Add"]
+
+
+@pytest.mark.parametrize(
+    "web, expected",
+    [
+        (False, "Search and filter the dictionary. Alt+D"),
+        (True, "Search and filter the dictionary."),
+    ],
+)
+def test_tab_bar_shows_the_tooltip(
+    monkeypatch: pytest.MonkeyPatch, web: bool, expected: str
+) -> None:
+    app = _server_app(monkeypatch, "DB", web=web)
+
+    tabs = app._tab_bar.tabs  # pyright: ignore[reportAttributeAccessIssue]
+    label = tabs[_tab_bar_labels(app).index("DB")].label  # pyright: ignore[reportAttributeAccessIssue]
+    assert label.tooltip == expected
+
+
+def test_web_page_scrolls_with_header_inside_canvas(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _server_app(monkeypatch, "DB", web=True)
+    page: Any = app.page
+    canvas = page.add.call_args.args[0]
+    assert page.scroll == ft.ScrollMode.AUTO
+    assert canvas.height == App._WEB_CANVAS_MIN_HEIGHT
+    header, body = canvas.content.controls
+    assert header is app._web_header  # pyright: ignore[reportAttributeAccessIssue]
+    assert body.content is app.tabs
+    assert body.padding == 10
+    assert body.expand is True
+
+
+def test_web_canvas_grows_with_a_tall_window_and_never_shrinks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _server_app(monkeypatch, "DB", web=True)
+    page: Any = app.page
+    canvas = page.add.call_args.args[0]
+    canvas.update = MagicMock()
+    page.on_resize(SimpleNamespace(height=1400))
+    assert canvas.height == 1400
+    page.on_resize(SimpleNamespace(height=500))
+    assert canvas.height == App._WEB_CANVAS_MIN_HEIGHT
+
+
+def _main_with_lifecycle(
+    monkeypatch: pytest.MonkeyPatch, *, web: bool, headless: bool
+) -> MagicMock:
+    attach = MagicMock()
+    monkeypatch.setattr("gui2.main._session_page", None)
+    monkeypatch.setattr("gui2.main.App", MagicMock())
+    monkeypatch.setattr("gui2.main.server_lifecycle.attach", attach)
+    monkeypatch.setattr("gui2.main.is_headless_server", lambda: headless)
+    page = MagicMock()
+    page.web = web
+    main(page)
+    return attach
+
+
+@pytest.mark.parametrize(
+    ("web", "headless", "attached"),
+    [
+        (True, True, True),
+        (True, False, False),
+        (False, True, False),
+        (False, False, False),
+    ],
+)
+def test_idle_sleep_attaches_only_to_web_sessions_on_the_server(
+    monkeypatch: pytest.MonkeyPatch, web: bool, headless: bool, attached: bool
+) -> None:
+    attach = _main_with_lifecycle(monkeypatch, web=web, headless=headless)
+
+    assert attach.called is attached

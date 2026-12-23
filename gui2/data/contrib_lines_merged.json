@@ -1,14 +1,48 @@
 {
+    "user_dictionary_bdhrs.txt": [
+        "Benincasa"
+    ],
     "checked_alice.csv": [
+        "abbhāgatānāsanakaṃ",
         "kopāhanā",
         "chattamādeti",
         "dajjamattano",
         "dasahupāgato",
-        "yācakamanuppatte"
+        "pañcettha",
+        "buddhattamabhipatthayiṃ",
+        "madhurenāhaṃ",
+        "yācakamanuppatte",
+        "ramitomhi",
+        "vadanañcāpi",
+        "vijjurivabbhakūṭaṃ",
+        "sabbamāhariṃ"
+    ],
+    "checked_deva.csv": [
+        "dadāmiha",
+        "yettha"
+    ],
+    "checked_bdhrs.csv": [
+        "ticīvaraṃdāsiṃ",
+        "madhurenāhaṃ",
+        "yettha",
+        "vadanañcāpi"
     ],
     "db_test_exceptions_alice.tsv": [],
+    "db_test_exceptions_cjyeh.tsv": [],
     "manual_corrections_alice.tsv": [
         "kopāhanā\tko + upāhanā",
         "dasahupāgato\tdasahi + upāgato"
+    ],
+    "manual_corrections_deva.tsv": [
+        "dadāmiha\tdadāmi + ahaṃ",
+        "yettha\tye + ettha"
+    ],
+    "variant_readings_cjyeh.tsv": [
+        "āḷambo\tāḷambara",
+        "sujaka\tbhujaka"
+    ],
+    "spelling_mistakes_cjyeh.tsv": [
+        "mapacāyanti\tapacāyanti",
+        "mabhisandhāya\tabhisandhāya"
     ]
 }

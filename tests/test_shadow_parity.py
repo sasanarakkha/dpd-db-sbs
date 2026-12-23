@@ -197,10 +197,7 @@ WHITELIST: dict[str, WhitelistEntry] = {
     },
     "exporter/kindle/kindle_exporter_ru.py": {
         "functions": [
-            "html_friendly",
             "make_mobi",
-            "parse_args",
-            "render_deconstructor_entry",
             "render_dpd_xhtml",
             "render_epd_entry",
             "render_epd_letter_templ",
@@ -214,10 +211,10 @@ WHITELIST: dict[str, WhitelistEntry] = {
             "save_title_page_xhtml",
             "zip_epub",
         ],
-        "imports": [
-            "argparse",
-            "pathlib.Path",
-        ],
+    },
+    "exporter/sutta_central/sutta_central_exporter_ru.py": {
+        # RU name: SuttaCentralExporterRu
+        "classes": ["SuttaCentralExporter"],
     },
     "exporter/tbw/tbw_exporter_ru.py": {
         "functions": ["save_js_files_for_tbw"],
@@ -242,8 +239,12 @@ WHITELIST: dict[str, WhitelistEntry] = {
     "exporter/webapp/main_ru.py": {
         "imports": [
             "tools.translit.auto_translit_to_roman",
+            # 2026-12-22 sync: facts about dpdict.net, not true of ru.dpdict.net.
+            "exporter.webapp.site_facts.JSON_LD",
+            "exporter.webapp.site_facts.LLMS_TXT",
         ],
         "functions": [
+            "llms_txt",
             "home_page",
             "db_search_html",
             "db_search_gd",
@@ -356,14 +357,11 @@ WHITELIST: dict[str, WhitelistEntry] = {
     },
     "gui2/dps_example_field.py": {
         "imports": [
-            "gui2.dpd_fields_functions.remove_bold_tags",
             "tools.clean_sentence.split_pali_sentence_into_words",
             "gui2.pass2_add_view.Pass2AddView",
             "gui2.dpd_fields.DpdFields",
             "gui2.example_stash_manager.ExampleStashManager",
             "gui2.pass1_add_view.Pass1AddView",
-            "tools.cst_source.find_cst_source_sutta_example",
-            "gui2.dpd_fields_functions.remove_brackets",
             "gui2.flet_functions.highlight_word_in_sentence",
             # 2026-11-05 sync (F-2): upstream [] / <b> buttons, CST-source finder and
             # set_error-based highlighting are upstream UI features absent from DPS.
@@ -417,8 +415,6 @@ WHITELIST: dict[str, WhitelistEntry] = {
             "asyncio",
         ],
         "functions": [
-            "_handle_on_focus",
-            "_handle_on_blur",
             "helper_text",
             "color",
             "_remove_word_from_spell_errors",

@@ -2,31 +2,39 @@
 
 ## Status
 
-- **Stage:** 3 (Execution). Plan approved 2026-12-23. Pre-pull commit landed.
-- **Range:** `ee38f7a84781d8758ce0633822e8660ec31169d9` → `8dd95f5c096465faea2bcfb9121b76b18268f52c`
-  (150 commits, 473 files).
-- **Commits landed:** Backup commit `9ee551261`.
-- **Pre-pull commit holds:** registry changes, 5 settled November no-ops added to
-  `reviewed_shadow_noops.json`, "Pending" section removed from `decision_history.md`, docs queue
-  filled by prep, this thread.
-- **Areas dispatched (analyse):** webapp, exporters, gui2, infra. Findings go to `findings/<area>.md`.
-
-- **Findings in:** all four areas. All four `area_plans/` written; plan approved. Next: pull, then infra → webapp → exporters → gui2.
+- **Stage:** 4 (Verification). Stage 3 done; Sync commit landed.
+- **Range:** `ee38f7a84781d8758ce0633822e8660ec31169d9` → `8dd95f5c096465faea2bcfb9121b76b18268f52c`.
+- **Commits landed:** Backup `9ee551261`, Pre-pull `a60d0c182`, Sync (see `git log`).
+- **Checks at the end of Stage 3:** sync tests 250 passed, 1 skipped; registry valid; smoke test 25/25;
+  ruff, format and pyright clean. No orphan templates, no missing submodule pointer.
 
 ## Open decisions, failures, repeated mistakes
 
-- **INCIDENT (2026-12-22 16:16 UTC):** the exporters agent wrote to the live `dpd.db` during
-  read-only analysis by calling `generate_root_matrix()`, which commits. 739 of 753
-  `dpd_roots.root_matrix` values now hold upstream's HTML. Checked: headwords untouched, quick_check
-  ok. Nothing reverted. User must choose: leave (recommended) or restore.
-- All DISCUSS items answered by the user on 2026-12-23; see `dynamic_plan.md`. root_matrix values stay.
-- Blockers: `tools/fast_api_utils.py` (deleted upstream), `gui2/data/pass1_auto_dhpa.json`, and 76
-  `docs/pics/` deletions.
-- Discuss paths: `.gitignore`, `AGENTS.md`, `db/models.py`, `gui2/main.py`.
+- **INCIDENT (2026-12-22 16:16 UTC):** an analysis agent wrote upstream's `root_matrix` HTML to 739 rows of
+  the live `dpd.db`. The user chose to leave it.
+- **Known test failures, accepted:**
+  - `test_sutta_info_tbw_range_code_has_no_hyphen_in_book_folder`: the owner's own `link_url`.
+  - `tests/tools/test_docs_changelog_and_release_notes.py::test_get_root_data`: upstream's stub lacks the
+    fork's `root_ru_meaning` columns. Same cause existed before the pull.
+  - 4 in `tests/scripts/server_contrib/` (`test_add_contributor` 1, `test_contrib_pull` 3): macOS rsync,
+    group and file name rules; the fork does not run that server.
+  - 4 in `tests/exporter/webapp/test_variant_webapp.py`: `lookup.variant` is empty until
+    `db/variants/main.py` runs.
+- **Upstream PR draft** for two `abbreviations.tsv` typos: end of `area_plans/infra.md`; not opened.
+- **Reported, not fixed:** after a search on `/sbs` the address becomes the RU page (old behaviour).
+
+## Stage 4 to do
+
+1. Run `check_shadow_modifications.py`; add ledger entries for deliberate skips with the Sync commit's SHA.
+   Text for `exporter/goldendict/javascript/` is in `area_plans/exporters.md`.
+2. User's manual checks: `area_plans/webapp.md` "Stage 4, by hand", `area_plans/gui2.md` "For the user to
+   check in Stage 4", and the ePitaka and SC Now links in GoldenDict (RU and SBS).
+3. Retrospective, `finalize_accepted_sync.py`, archive, Close commit. Then the Docs session.
 
 ## Running counts
 
-- Sessions: 1. Commits: 2. Dispatches: 4 sync-pro (resumed for plans). Questions asked: 9.
+- Sessions: 1. Commits: 3. Dispatches: 4 sync-pro (each resumed for plan and edits), 2 sync-fast.
+  Questions asked: 9.
 
 ## Friction notes
 
@@ -48,10 +56,14 @@
 - `sqlite3 -readonly dpd.db` fails when the WAL side files are absent; use `file:dpd.db?immutable=1`.
 - The command hook blocks any shell text with a bare test-runner name, even inside a heredoc.
 - The parity test does not collect `async def`, so a missing async function in a shadow goes unnoticed.
+- `uv.lock` is unregistered, so the pull replaced ours with upstream's although upstream had not changed
+  it in range. That drops fork-only packages (`num2words`, `docopt`). Restored from HEAD. Candidate:
+  add `uv.lock` to `no_sync_files`, next to the registered `pyproject.toml`.
+- The smoke test rewrites tracked files (`exporter/kindle/ru_components/epub/OEBPS/`,
+  `shared_data/changed_templates`); they had to be restored by hand.
 
 ## Next session
 
 - **Model:** ADVANCED (Opus)
-- **User action required first:** none. If `execute_sync_done.json` is missing, run the pull;
-  otherwise continue the area plans in `dynamic_plan.md` order by their item marks.
+- **User action required first:** the Stage 4 manual checks; only "all is good, proceed" releases the gate.
 - **Start prompt:** `/update-upstream`

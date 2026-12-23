@@ -7,7 +7,7 @@ from functools import cached_property, lru_cache
 from typing import List, Optional
 
 from aksharamukha import transliterate
-from sqlalchemy import DateTime, ForeignKey, Index, and_, case, null, or_
+from sqlalchemy import DateTime, ForeignKey, Index, and_, case, null
 from sqlalchemy import Column, Integer
 
 from sqlalchemy.ext.hybrid import hybrid_property
@@ -795,6 +795,13 @@ class SuttaInfo(Base):
             return None
 
     @cached_property
+    def sc_now_link(self) -> str | None:
+        if self.sc_code:
+            return f"https://suttacentral.now/{self.sc_code.lower()}/en/sujato"
+        else:
+            return None
+
+    @cached_property
     def dhamma_gift(self) -> str | None:
         if self.sc_code:
             return f"https://dhamma.gift/{self.sc_code.lower()}"
@@ -913,18 +920,18 @@ class SuttaInfo(Base):
 
     @cached_property
     def sutta_info_count(self) -> int:
+        all_names: set[str] = {self.dpd_sutta}
+        if self.dpd_sutta_var:
+            for alias in self.dpd_sutta_var.split(";"):
+                alias = alias.strip()
+                if alias:
+                    all_names.add(alias)
         db_session = object_session(self)
         if db_session is None:
-            raise Exception("No db_session")
-
+            return 0
         return (
-            db_session.query(SuttaInfo)
-            .filter(
-                or_(
-                    DpdHeadword.lemma_1 == self.dpd_sutta,
-                    DpdHeadword.lemma_1 == self.dpd_sutta_var,
-                )
-            )
+            db_session.query(DpdHeadword)
+            .filter(DpdHeadword.lemma_1.in_(all_names))
             .count()
         )
 
@@ -1038,6 +1045,36 @@ class SuttaInfo(Base):
         return any(
             name and ("paṇṇāsapāḷi" in name or "paṇṇāsaka" in name) for name in names
         )
+
+    @cached_property
+    def epitaka_code(self) -> str | None:
+        """The code an ePitaka sutta link carries, or None.
+
+        It is the DPD code, which follows the CST numbering that ePitaka's texts
+        follow. The SuttaCentral code is off by one or two in the Saṃyutta and
+        Aṅguttara nikāyas, so it is not used. Group pages (saṃyutta, nipāta,
+        vagga, paṇṇāsaka) have no sutta to open.
+        """
+        if self.is_samyutta or self.is_nipata or self.is_vagga or self.is_pannasaka:
+            return None
+        code = (self.dpd_code or "").strip().lower()
+        return code or None
+
+    @cached_property
+    def epitaka_link(self) -> str | None:
+        """A link that opens this sutta in the ePitaka app, or None."""
+        if not self.epitaka_code:
+            return None
+        return f"epitaka://sutta?code={self.epitaka_code}"
+
+    @cached_property
+    def epitaka_web_link(self) -> str | None:
+        """The same sutta as a web link, for pages whose reader program only
+        hands web links to the system (GoldenDict). epitaka.org shows a page
+        with an Open App button, and Android opens the app directly."""
+        if not self.epitaka_code:
+            return None
+        return f"https://epitaka.org/app/sutta?code={self.epitaka_code}"
 
     @cached_property
     def sc_vagga_link(self) -> str | None:

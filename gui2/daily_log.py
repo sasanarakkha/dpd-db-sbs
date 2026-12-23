@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 from gui2.toolkit import ToolKit  # Import ToolKit
+from tools.printer import printer as pr
+from tools.server_mode import is_headless_server
 
 
 class DailyLog:
@@ -14,6 +16,7 @@ class DailyLog:
         self.file_path: Path = self.gui2pth.daily_log_path
         self.data: dict[str, dict[str, int]] = self._load()
         self.appbar_updater = toolkit.appbar_updater
+        self._pass1_only: bool = is_headless_server()
 
     def _load(self) -> dict[str, dict[str, int]]:
         """Loads data, assumes file exists and is valid."""
@@ -22,11 +25,22 @@ class DailyLog:
                 return json.load(f)
         except FileNotFoundError:
             return {}
+        except json.JSONDecodeError:
+            # A write cut off mid-way leaves an empty file. Without this the
+            # editor could not start at all until someone repaired it by hand.
+            corrupt = self.file_path.with_name(self.file_path.name + ".corrupt")
+            self.file_path.replace(corrupt)
+            pr.red(f"{self.file_path.name} is damaged, kept as {corrupt.name}")
+            return {}
 
     def _save(self) -> None:
         """Saves data, assumes success."""
-        with open(self.file_path, "w", encoding="utf-8") as f:
-            json.dump(self.data, f, indent=4, sort_keys=True)
+        # Write then swap, so a kill mid-write cannot leave a half-written file.
+        tmp = self.file_path.with_name(self.file_path.name + ".tmp")
+        tmp.write_text(
+            json.dumps(self.data, indent=4, sort_keys=True), encoding="utf-8"
+        )
+        tmp.replace(self.file_path)
 
     def increment(self, key: str, count: int = 1) -> None:
         """Increments 'pass1', 'pass2' or 'pass2_pre' for today, saves and updates appbar."""
@@ -66,6 +80,9 @@ class DailyLog:
                 "pass2_update": 0,
             },
         )
+        # A contributor can only use Pass1Add, so the other counters stay at 0.
+        if self._pass1_only:
+            return f"pass1: {today_entry.get('pass1', 0)}  "
         return (
             f"pass1: {today_entry.get('pass1', 0)} pass2_pre: {today_entry.get('pass2_pre', 0)} "
             f"pass2x: {today_entry.get('pass2x', 0)} "

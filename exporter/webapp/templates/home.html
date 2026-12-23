@@ -1,47 +1,79 @@
 <!DOCTYPE html>
-<html lang="{{ lang if lang else 'en' }}">
+<html lang="{{ lang if lang else 'en' }}"{% if not dpd_results and request.query_params.get('tab', 'dpd') == 'dpd' and request.query_params.get('q', '').strip() %} class="search-pending"{% endif %}>
 
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Digital Pāḷi Dictionary</title>
+    <meta name="description" content="{{ site.description }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ site.name }}" />
+    <meta property="og:title" content="{{ site.name }}" />
+    <meta property="og:description" content="{{ site.description }}" />
+    {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}" />
+    <meta property="og:url" content="{{ canonical_url }}" />{% endif %}
+    <script type="application/ld+json">{{ site_json_ld | tojson }}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400;1,8..60,700&amp;display=swap" />
-    <link rel="stylesheet" type="text/css" href="/static/dpd.css" />
-    <link rel="stylesheet" type="text/css" href="/static/home.css" />
-    <link rel="stylesheet" type="text/css" href="/static/switch.css" />
-    <link rel="stylesheet" type="text/css" href="/static/tt.css" />
+    <link rel="stylesheet" type="text/css" href="/static/dpd.css?v={{ webapp_asset_version }}" />
+    <link rel="stylesheet" type="text/css" href="/static/home.css?v={{ webapp_asset_version }}" />
+    <link rel="stylesheet" type="text/css" href="/static/switch.css?v={{ webapp_asset_version }}" />
+    <link rel="stylesheet" type="text/css" href="/static/tt.css?v={{ webapp_asset_version }}" />
+    <link rel="stylesheet" type="text/css" href="/static/db_query.css?v={{ webapp_asset_version }}" />
     <link rel="icon" type="image/svg+xml" href="/static/dpd-logo-dark.svg" />
     <link rel="alternate" type="application/rss+xml" title="DPD Updates" href="https://digitalpalidictionary.github.io/rss.xml" />
 
     <script>
         window.DPD_RELEASE_VERSION = "{{ dpd_release_version }}";
-        // Prevents a flash of unstyled content (FOUC)
-        // This script is in the <head> so it runs before the page is rendered
-        (function () {
+        window.DPD_DESCRIPTION = {{ site.description|tojson }};
+        // Resolve preferences before the first paint, even if storage is blocked.
+        window.dpdReadPreference = function (key) {
             try {
-                const theme = localStorage.getItem("theme");
-                if (theme === "dark") {
-                    document.documentElement.classList.add("dark-mode");
-                }
+                return localStorage.getItem(key);
             } catch (e) {
-                console.log("LocalStorage is not available.", e);
+                return null;
             }
+        };
+        (function () {
+            const root = document.documentElement;
+            const read = window.dpdReadPreference;
+            if (read("theme") === "dark") root.classList.add("dark-mode");
+            if (read("sans-serif-toggle") === "true") root.classList.add("serif-font");
+            const fontSize = read("fontSize");
+            if (/^\d+$/.test(fontSize)) root.style.setProperty("--saved-font-size", fontSize + "px");
+            ["history", "settings"].forEach(function (name) {
+                let collapsed = read(name + "-pane_collapsed");
+                // Older versions saved Settings under an empty element id.
+                if (name === "settings" && collapsed === null) collapsed = read("_collapsed");
+                if (collapsed !== "false") {
+                    root.classList.add("startup-" + name + "-collapsed");
+                }
+                if (read(name + "PaneVisible") === "false") {
+                    root.classList.add("startup-" + name + "-hidden");
+                }
+            });
         })();
     </script>
 </head>
 
 <body>
     <div class="top-controls">
-        <div class="tab-buttons">
-            <button class="tab-link active" data-tab="dpd-tab">DPD</button>
-            <button class="tab-link" data-tab="bold-def-tab">
+        <div class="tab-buttons" role="tablist" aria-label="search">
+            <button class="tab-link active" data-tab="dpd-tab" id="dpd-tab-link"
+                role="tab" aria-selected="true" aria-controls="dpd-tab">DPD</button>
+            <button class="tab-link" data-tab="bold-def-tab" id="bold-def-tab-link"
+                role="tab" aria-selected="false" aria-controls="bold-def-tab" tabindex="-1">
                 CST Bold Definitions
             </button>
-            <button class="tab-link" data-tab="tt-tab">
+            <button class="tab-link" data-tab="tt-tab" id="tt-tab-link"
+                role="tab" aria-selected="false" aria-controls="tt-tab" tabindex="-1">
                 Tipiṭaka Translations
+            </button>
+            <button class="tab-link" data-tab="dq-tab" id="dq-tab-link"
+                role="tab" aria-selected="false" aria-controls="dq-tab" tabindex="-1">
+                Database Query
             </button>
         </div>
         <div class="header-controls">
@@ -53,12 +85,12 @@
                 ⚙️
                 <span class="tooltip">Toggle Settings</span>
             </button>
-            <a href="https://forms.gle/gJ7ouhJriYREPm1s8" target="_blank"
-                class="email-button help">
+            <a href="https://forms.gle/gJ7ouhJriYREPm1s8" target="dpd_email_updates" rel="noopener"
+                class="email-button help" aria-label="Email updates">
                 📧
                 <span class="tooltip">Email updates</span>
             </a>
-            <a href="https://digitalpalidictionary.github.io/rss.xml" target="_blank"
+            <a href="https://digitalpalidictionary.github.io/rss.xml" target="dpd_rss" rel="noopener"
                 class="email-button help" aria-label="RSS feed">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                     <circle cx="6.18" cy="17.82" r="2.18"/>
@@ -82,7 +114,7 @@
             </div>
         </div>
     </div>
-    <div id="dpd-tab" class="tab-content active">
+    <div id="dpd-tab" class="tab-content active" role="tabpanel" aria-labelledby="dpd-tab-link">
         <div class="header-pane">
             <div class="logo-title">
                 <a href="/" id="logo-link">
@@ -94,6 +126,7 @@
             <form id="search-form">
                 <div class="search-input-container">
                     <input class="search-box" type="text" name="search" id="search-box" value="{{ search }}"
+                        aria-label="search"
                         autocomplete="off" inputmode="text" autocapitalize="off" autofocus />
                     <div id="search-dropdown" class="search-dropdown" style="display: none;"></div>
                 </div>
@@ -103,27 +136,18 @@
                     ?
                     <span class="tooltip velthuis">
                         <b>Velthuis typing:</b>
-                        <br />
-                        <br />
-                        aa > ā
-                        <br />
-                        ii > ī
-                        <br />
-                        uu > ū
-                        <br />
-                        "n > ṅ
-                        <br />
-                        ~n > ñ
-                        <br />
-                        .t > ṭ
-                        <br />
-                        .d > ḍ
-                        <br />
-                        .n > ṇ
-                        <br />
-                        .m > ṃ
-                        <br />
-                        .l > ḷ
+                        <table class="velthuis-table">
+                            <tr><td>aa</td><td>&gt;</td><td>ā</td></tr>
+                            <tr><td>ii</td><td>&gt;</td><td>ī</td></tr>
+                            <tr><td>uu</td><td>&gt;</td><td>ū</td></tr>
+                            <tr><td>"n</td><td>&gt;</td><td>ṅ</td></tr>
+                            <tr><td>~n</td><td>&gt;</td><td>ñ</td></tr>
+                            <tr><td>.t</td><td>&gt;</td><td>ṭ</td></tr>
+                            <tr><td>.d</td><td>&gt;</td><td>ḍ</td></tr>
+                            <tr><td>.n</td><td>&gt;</td><td>ṇ</td></tr>
+                            <tr><td>.m</td><td>&gt;</td><td>ṃ</td></tr>
+                            <tr><td>.l</td><td>&gt;</td><td>ḷ</td></tr>
+                        </table>
                     </span>
                 </button>
             </form>
@@ -131,7 +155,7 @@
         <div class="main-pane" id="main-pane">
             <div class="history-pane" id="history-pane">
                 <div class="pane-header">
-                    <h3 class="dpd">History<button class="clear-history-button" id="clear-history-button" data-title="Clear history">x</button></h3>
+                    <h3 class="dpd">History<button class="clear-history-button" id="clear-history-button" data-title="Clear history" aria-label="Clear history"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="8" height="8" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></h3>
                     <button class="collapse-toggle" id="history-collapse-toggle" aria-label="Toggle history">
                         <span class="collapse-icon">▼</span>
                     </button>
@@ -140,10 +164,16 @@
             </div>
             <div class="dpd-pane" id="dpd-pane">
                 <div class="summary-results" id="summary-results"></div>
-                <div class="dpd-results" id="dpd-results">{{
-                    dpd_results|safe }}</div>
+                <div class="dpd-results" id="dpd-results">
+                    {%- if dpd_results -%}
+                    {{ dpd_results|safe }}
+                    {%- elif (request.query_params.get('tab') or 'dpd') == 'dpd'
+                        and not request.query_params.get('q', '') -%}
+                    {% include 'welcome.html' %}
+                    {%- endif -%}
+                </div>
             </div>
-            <div class="settings-pane">
+            <div class="settings-pane" id="settings-pane">
                 <div class="pane-header">
                     <h3 class="dpd">Settings</h3>
                     <button class="collapse-toggle" id="settings-collapse-toggle" aria-label="Toggle settings">
@@ -151,70 +181,70 @@
                     </button>
                 </div>
                 <p>
-                    <button class="small-button" id="font-size-down">-</button>
-                    <button class="small-button" id="font-size-up">+</button>
+                    <button class="small-button" id="font-size-down" aria-label="smaller font size">-</button>
+                    <button class="small-button" id="font-size-up" aria-label="larger font size">+</button>
                     font size
-                    <span id="font-size-display"></span>
+                    <span id="font-size-display" aria-live="polite"></span>
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="theme-toggle" />
+                        <input type="checkbox" id="theme-toggle" aria-label="light / dark mode" />
                         <span class="slider round"></span>
                     </label>
                     light / dark mode
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="sans-serif-toggle" />
+                        <input type="checkbox" id="sans-serif-toggle" aria-label="sans / serif font" />
                         <span class="slider round"></span>
                     </label>
                     sans / serif font
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="niggahita-toggle" />
+                        <input type="checkbox" id="niggahita-toggle" aria-label="niggahīta ṃ / ṁ" />
                         <span class="slider round"></span>
                     </label>
                     niggahīta ṃ / ṁ
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="grammar-toggle" />
+                        <input type="checkbox" id="grammar-toggle" aria-label="grammar closed / open" />
                         <span class="slider round"></span>
                     </label>
                     grammar closed / open
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="example-toggle" />
+                        <input type="checkbox" id="example-toggle" aria-label="example closed / open" />
                         <span class="slider round"></span>
                     </label>
                     example closed / open
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="one-button-toggle" />
+                        <input type="checkbox" id="one-button-toggle" aria-label="one button at a time off / on" />
                         <span class="slider round"></span>
                     </label>
                     one button at a time off / on
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="summary-toggle" checked />
+                        <input type="checkbox" id="summary-toggle" checked aria-label="summary hide / show" />
                         <span class="slider round"></span>
                     </label>
                     summary hide / show
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="sandhi-toggle" checked />
+                        <input type="checkbox" id="sandhi-toggle" checked aria-label="sandhi ' hide / show" />
                         <span class="slider round"></span>
                     </label>
                     sandhi ' hide / show
                 </p>
                 <p>
                     <label class="switch">
-                        <input type="checkbox" id="audio-toggle" />
+                        <input type="checkbox" id="audio-toggle" aria-label="audio male / female" />
                         <span class="slider round"></span>
                     </label>
                     audio male / female
@@ -247,7 +277,7 @@
         </div>
     </div>
 
-    <div id="bold-def-tab" class="tab-content">
+    <div id="bold-def-tab" class="tab-content" role="tabpanel" aria-labelledby="bold-def-tab-link">
         <div class="header-pane bd-header-pane">
             <div class="logo-title">
                 <h2 class="title" id="bd-title-clear">CST Bold
@@ -259,43 +289,36 @@
                 bold defined terms in the Chaṭṭha Saṅgāyana Tipiṭaka
             </p>
             <div class="bd-search-pane">
-                <h4>Search for definitions of the term</h4>
+                <h4 id="bd-search-label-1">Search for definitions of the term</h4>
                 <form id="bd-search-form-1">
                     <input class="search-box bd-search-box" type="text" name="bd-search-1" id="bd-search-box-1"
+                        aria-labelledby="bd-search-label-1"
                         value="{{ search }}" autocomplete="off" inputmode="text" autocapitalize="off" autofocus />
                 </form>
-                <h4>which contain</h4>
+                <h4 id="bd-search-label-2">which contain</h4>
                 <form id="bd-search-form-2">
                     <input class="search-box bd-search-box" type="text" name="bd-search-2" id="bd-search-box-2"
+                        aria-labelledby="bd-search-label-2"
                         value="{{ search }}" autocomplete="off" inputmode="text" autocapitalize="off" autofocus />
                 </form>
                 <h4>within them.</h4>
                 <button class="search-button" id="bd-search-button">search</button>
-                <button class="help small-button" id="search-help-button">
+                <button class="help small-button" id="bd-search-help-button">
                     ?
                     <span class="tooltip velthuis">
                         <b>Velthuis typing:</b>
-                        <br />
-                        <br />
-                        aa > ā
-                        <br />
-                        ii > ī
-                        <br />
-                        uu > ū
-                        <br />
-                        "n > ṅ
-                        <br />
-                        ~n > ñ
-                        <br />
-                        .t > ṭ
-                        <br />
-                        .d > ḍ
-                        <br />
-                        .n > ṇ
-                        <br />
-                        .m > ṃ
-                        <br />
-                        .l > ḷ
+                        <table class="velthuis-table">
+                            <tr><td>aa</td><td>&gt;</td><td>ā</td></tr>
+                            <tr><td>ii</td><td>&gt;</td><td>ī</td></tr>
+                            <tr><td>uu</td><td>&gt;</td><td>ū</td></tr>
+                            <tr><td>"n</td><td>&gt;</td><td>ṅ</td></tr>
+                            <tr><td>~n</td><td>&gt;</td><td>ñ</td></tr>
+                            <tr><td>.t</td><td>&gt;</td><td>ṭ</td></tr>
+                            <tr><td>.d</td><td>&gt;</td><td>ḍ</td></tr>
+                            <tr><td>.n</td><td>&gt;</td><td>ṇ</td></tr>
+                            <tr><td>.m</td><td>&gt;</td><td>ṃ</td></tr>
+                            <tr><td>.l</td><td>&gt;</td><td>ḷ</td></tr>
+                        </table>
                     </span>
                 </button>
             </div>
@@ -324,7 +347,7 @@
         </div>
     </div>
 
-    <div id="tt-tab" class="tab-content">
+    <div id="tt-tab" class="tab-content" role="tabpanel" aria-labelledby="tt-tab-link">
         <div class="header-pane bd-header-pane">
             <div class="logo-title">
                 <h2 class="title" id="tt-title-clear">Tipiṭaka Translations</h2>
@@ -335,15 +358,15 @@
             <div class="bd-search-pane">
                 <form id="tt-search-form">
                     <div class="tt-search-row">
-                        <label class="tt-label">Search for</label>
+                        <label class="tt-label" for="tt-search-box">Search for</label>
                         <input class="search-box tt-search-box" type="text" id="tt-search-box" autocomplete="off"
                             inputmode="text" autocapitalize="off" placeholder="use plain text or regex" autofocus />
-                        <label class="tt-label">in</label>
+                        <label class="tt-label" for="tt-lang-select">in</label>
                         <select id="tt-lang-select" class="tt-select">
                             <option value="Pāḷi">Pāḷi texts</option>
                             <option value="English">English translations</option>
                         </select>
-                        <label class="tt-label">in</label>
+                        <span class="tt-label">in</span>
                         <div class="tt-book-dropdown">
                             <button type="button" id="tt-book-dropdown-btn" class="tt-book-dropdown-btn">
                                 <span id="tt-book-selected-text">all books</span>
@@ -366,14 +389,14 @@
                         <button class="search-button clear-button" id="tt-clear-button">clear</button>
                     </div>
                     <div class="tt-search-row">
-                        <label class="tt-label">Only show results</label>
+                        <label class="tt-label" for="tt-filter-mode">Only show results</label>
                         <select id="tt-filter-mode" class="tt-select">
                             <option value="with">with</option>
                             <option value="without">without</option>
                         </select>
                         <input class="search-box tt-search-box" type="text" id="tt-filter-box" autocomplete="off"
                             placeholder="use plain text or regex" />
-                        <label class="tt-label">in them.</label>
+                        <span class="tt-label">in them.</span>
                     </div>
                 </form>
             </div>
@@ -389,12 +412,104 @@
         </div>
     </div>
 
-    <script src="static/app.js" defer></script>
-    <script src="static/home.js"></script>
-    <script src="static/bold_definitions.js"></script>
-    <script src="static/tipitaka_translations.js"></script>
-    <script src="static/dpd.js"></script>
-    <script src="static/sorter.js"></script>
+    <div id="dq-tab" class="tab-content" role="tabpanel" aria-labelledby="dq-tab-link">
+        <div class="header-pane bd-header-pane">
+            <div class="logo-title">
+                <h2 class="title">Database Query</h2>
+            </div>
+            <p class="centered-text">
+                Find DPD headwords by what their fields contain
+            </p>
+            <div class="bd-search-pane dq-pane">
+                <form id="dq-form" novalidate>
+                    <div id="dq-filters"></div>
+                    <div class="tt-search-row">
+                        <button type="button" class="search-button" id="dq-add-filter" data-max="{{ dq_max_filters }}">+ filter</button>
+                        <label class="tt-label" for="dq-columns-btn">show</label>
+                        <div class="tt-book-dropdown dq-columns-dropdown">
+                            <button type="button" id="dq-columns-btn" class="tt-book-dropdown-btn"
+                                aria-expanded="false" aria-controls="dq-columns-menu">
+                                <span id="dq-columns-text">columns</span>
+                                <span class="tt-dropdown-arrow" aria-hidden="true">▼</span>
+                            </button>
+                            <div id="dq-columns-menu" class="tt-book-dropdown-menu dq-columns-menu">
+                                <input class="search-box tt-search-box" type="search" id="dq-columns-search"
+                                    placeholder="type to find a field" aria-label="find a field"
+                                    autocomplete="off" autocapitalize="off" spellcheck="false" />
+                                <button type="button" class="dq-columns-default" id="dq-columns-default">default fields</button>
+                                {% for column in dq_columns %}
+                                <label class="tt-book-dropdown-option">
+                                    <input type="checkbox" class="dq-column" value="{{ column }}"{% if column in dq_default_columns %} checked{% endif %}>
+                                    {{ column }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <label class="tt-label" for="dq-limit">limit</label>
+                        <input class="search-box tt-search-box dq-limit" type="number" id="dq-limit"
+                            min="1" max="{{ dq_max_limit }}" value="{{ dq_max_limit }}" />
+                        <label class="tt-label dq-mode help" for="dq-responsive">
+                            <input type="checkbox" id="dq-responsive" />
+                            fetch all fields
+                            <span class="tooltip">Off: each search fetches only the fields shown, which is faster. On: each search fetches every field, so changing the fields shown needs no new search.</span>
+                        </label>
+                        <button type="submit" class="search-button" id="dq-search-button">search</button>
+                        <button type="button" class="search-button clear-button" id="dq-clear-button">clear</button>
+                    </div>
+                    <div class="tt-search-row">
+                        <label class="tt-label" for="dq-preset-select">presets</label>
+                        <select id="dq-preset-select" class="tt-select">
+                            <option value="">choose a preset</option>
+                        </select>
+                        <button type="button" class="search-button" id="dq-preset-delete">delete</button>
+                        <input class="search-box tt-search-box" type="text" id="dq-preset-name"
+                            placeholder="preset name" aria-label="preset name" autocomplete="off" />
+                        <button type="button" class="search-button" id="dq-preset-save">save</button>
+                        <button type="button" class="search-button" id="dq-export-tsv" disabled>export TSV</button>
+                        <button type="button" class="search-button" id="dq-export-json" disabled>export JSON</button>
+                    </div>
+                </form>
+                <datalist id="dq-field-list">
+                    {% for column in dq_columns %}<option value="{{ column }}"></option>{% endfor %}
+                </datalist>
+                <template id="dq-filter-template">
+                    <div class="tt-search-row dq-filter-row">
+                        <select class="tt-select dq-logic" aria-label="join with the filter above">
+                            <option value="and">and</option>
+                            <option value="or">or</option>
+                        </select>
+                        <input class="search-box tt-search-box dq-field" type="text" list="dq-field-list"
+                            placeholder="field" aria-label="field"
+                            autocomplete="off" autocapitalize="off" spellcheck="false" />
+                        <select class="tt-select dq-search-type" aria-label="search type">
+                            <option value="contains">contains</option>
+                            <option value="starts_with">starts with</option>
+                            <option value="ends_with">ends with</option>
+                            <option value="regex">regex</option>
+                        </select>
+                        <input class="search-box tt-search-box dq-value" type="text"
+                            placeholder="value" aria-label="value"
+                            autocomplete="off" autocapitalize="off" spellcheck="false" />
+                        <button type="button" class="small-button dq-remove" aria-label="remove filter">×</button>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <div class="scrolling-pane" id="dq-results" aria-live="polite"></div>
+        <div class="footer-pane">
+            This searches the DPD database, which is licensed under
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>.
+        </div>
+    </div>
+
+    <script src="static/app.js?v={{ webapp_asset_version }}" defer
+        onerror="document.documentElement.classList.remove('search-pending')"></script>
+    <script src="static/home.js?v={{ webapp_asset_version }}"></script>
+    <script src="static/bold_definitions.js?v={{ webapp_asset_version }}"></script>
+    <script src="static/tipitaka_translations.js?v={{ webapp_asset_version }}"></script>
+    <script src="static/db_query.js?v={{ webapp_asset_version }}"></script>
+    <script src="static/dpd.js?v={{ webapp_asset_version }}"></script>
+    <script src="static/sorter.js?v={{ webapp_asset_version }}"></script>
 </body>
 
 </html>

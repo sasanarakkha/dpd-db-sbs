@@ -20,6 +20,7 @@ Digital Pali Dictionary.
 ## Flet
 - When answering questions about Flet refer to the /resources/flet-docs folder.
 - gui2 runs **Flet 1.0.1**. Closing a dialog with `dialog.open = False` leaves the instance on `page._dialogs`; a later `page.show_dialog` of the same instance raises "Dialog is already opened" — guard reopen paths. Escape on modal dialogs is handled once, globally, by `cancel_top_dialog` in `gui2/ui_utils.py`; new popups only need a "Cancel" or "Close" button.
+- Flet 1.0 `page.run_task` accepts only an `async def` function; a lambda that returns a coroutine raises `TypeError`, and a page whose session has left raises `AttributeError`. Test fakes of `run_task` must raise the same `TypeError`.
 
 ## Context7
 Use Context7 MCP (`mcp__plugin_context7_context7__resolve-library-id` + `query-docs`) for up-to-date docs on project libraries:

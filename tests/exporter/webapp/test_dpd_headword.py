@@ -5,6 +5,7 @@ import types
 from types import SimpleNamespace
 from typing import cast
 
+import pytest
 from jinja2 import Environment, FileSystemLoader
 
 sys.modules.setdefault(
@@ -190,6 +191,29 @@ def test_dpd_headword_shows_dhamma_gift_short_link() -> None:
     assert "https://dhamma.gift/sn1.1" in html
 
 
+def test_dpd_headword_shows_epitaka_link_on_a_sutta() -> None:
+    su = SuttaInfo()
+    su.dpd_sutta = "dutiyamettāsutta"
+    su.dpd_code = "AN4.126"
+    su.sc_code = "AN4.126"
+
+    html = _render_template(su)
+
+    assert '<a href="epitaka://sutta?code=an4.126">Open in ePitaka</a>' in html
+
+
+def test_dpd_headword_hides_epitaka_link_on_a_group_page() -> None:
+    su = SuttaInfo()
+    su.dpd_sutta = "devatāsaṃyutta"
+    su.dpd_code = "SN1"
+    su.sc_code = "SN1.1"
+
+    html = _render_template(su)
+
+    assert "epitaka://" not in html
+    assert "Open in ePitaka" not in html
+
+
 def _render_compound_families(counts: dict[str, int]) -> str:
     """Render the compound family block(s) and collapse whitespace."""
     su = SuttaInfo()
@@ -239,3 +263,60 @@ def test_dpd_headword_every_compound_family_heading_has_jump_link() -> None:
 
     for family in ("kata", "kara"):
         assert 'href="#test_headwordcf_top"' in _family_heading(html, family)
+
+
+@pytest.mark.parametrize("set_names", [("numbers",), ("numbers", "colours")])
+def test_dpd_headword_renders_each_set_once_with_working_button(
+    set_names: tuple[str, ...],
+) -> None:
+    d = _make_template_data(SuttaInfo(dpd_sutta="", dpd_code=""))
+    d.i.needs_sutta_info_button = False
+    d.i.lemma_clean = "test headword"
+    d.i.needs_set_button = len(set_names) == 1
+    d.i.needs_sets_button = len(set_names) > 1
+    d.i.family_set_list = list(set_names)
+    d.fs = [
+        SimpleNamespace(
+            set=name,
+            html=f"<table><tr><td>{name} member</td></tr></table>",
+        )
+        for name in set_names
+    ]
+    env = Environment(
+        loader=FileSystemLoader("exporter/webapp/templates"), autoescape=False
+    )
+    html = env.get_template("dpd_headword.html").render(d=d)
+
+    panel = "family_set" if len(set_names) == 1 else "family_sets"
+    target = f"{panel}_test_headword"
+    assert f'data-target="{target}"' in html
+    assert f'id="{target}"' in html
+    for family_set in d.fs:
+        assert html.count(family_set.html) == 1
+
+
+def test_dpd_headword_shows_sc_now_row_between_express_and_voice() -> None:
+    su = SuttaInfo()
+    su.dpd_sutta = "devatāsaṃyutta"
+    su.dpd_code = "SN1"
+    su.book_code = "SN"
+    su.sc_code = "SN1.1"
+
+    html = _render_template(su)
+
+    assert (
+        '<a href="https://suttacentral.now/sn1.1/en/sujato" target="_blank">'
+        "https://suttacentral.now/sn1.1/en/sujato</a>"
+    ) in html
+    assert html.index("SC Express") < html.index("SC Now") < html.index("SC Voice")
+
+
+def test_dpd_headword_has_no_sc_now_row_without_sc_code() -> None:
+    su = SuttaInfo()
+    su.dpd_sutta = "devatāsaṃyutta"
+    su.dpd_code = "SN1"
+    su.book_code = "SN"
+
+    html = _render_template(su)
+
+    assert "SC Now" not in html

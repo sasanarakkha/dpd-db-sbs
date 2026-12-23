@@ -20,7 +20,7 @@ imports; item 1 mirrors that for DPS. No `dps_*` file needs a structural change.
 
 ## Edits
 
-### 1. `[ ]` `gui2/main.py` (`sync-pro`)
+### 1. `[x]` `gui2/main.py` (`sync-pro`)
 
 **Starting file.** Replace our version with upstream's, then add the deltas. Do not use `git merge-file`; it gives
 8 conflicts.
@@ -53,7 +53,7 @@ Mark each addition "DPS local", as now. Keep everything else exactly as upstream
 
 **Verify.** `git diff --no-index` between upstream's file and ours shows only deltas a to j. Then checks A to C.
 
-### 2. `[ ]` `gui2/main.py` typing edits (`sync-pro`) - ONLY IF APPROVED, see "Open question"
+### 2. `[x]` `gui2/main.py` typing edits (`sync-pro`) - approved: keep
 
 Re-apply our existing typing-only edits to the item 1 result: `ft.Event[ft.TextButton]` on `_on_submit_data`,
 `_on_check_updates` and `_run_update`; `cast(list[ft.Control], ...)` on the confirm dialog's actions; `getattr(view, "...")`
@@ -61,12 +61,12 @@ on the 7 Ctrl+S calls; `_close_shortcuts_dialog()`; `cast` on the Pass1Auto cont
 `profiler: cProfile.Profile | None = None` and its guard. No behaviour change. If done, add them to the `gui2/main.py`
 `local_changes` in the registry.
 
-### 3. `[ ]` Confirm the deletions (`sync-fast`)
+### 3. `[x]` Confirm the deletions (`sync-fast`)
 
 Run `ls tools/fast_api_utils.py tests/tools/test_fast_api_utils.py gui2/data/pass1_auto_ap.json`. Expected: three
 "No such file" lines. If one still exists, delete that file with plain `rm`; do not stage.
 
-### 4. `[ ]` `tests/gui2/test_main.py` (`sync-fast`)
+### 4. `[x]` `tests/gui2/test_main.py` (`sync-fast`)
 
 Before the edits, each anchor must occur exactly once. If not, stop and report.
 
@@ -166,7 +166,7 @@ Consequence: `render_preview` and a real `App(page)` with the DPS tab are not co
 4. Fonts are still large and light/dark still follows the OS. The Sandhi tab's labels are slightly larger than before.
 5. The DB tab opens with upstream's new default filter.
 
-## Open question
+## Open question (answered: keep)
 
 **Keep or drop the typing-only edits in `main.py` (item 2)?** The finding that led to "drop" was incomplete: it did not
 say that our current `main.py` is type-clean (pyright 0, pyrefly 0), while upstream's has 24 pyright errors and 8 pyrefly
@@ -175,8 +175,21 @@ diagnostics. No commit hook checks types in gui2, so both choices can be committ
   58 changed diff lines to re-apply each sync.
 - **Drop:** `main.py` differs from upstream only by the DPS deltas.
 
-## Out of scope, reported only
+## Item 5 (added, approved): the bug below is fixed
 
 `gui2/dps_view.py:435` reads `self._filter_radios.uid`, which Flet 1.0.1 does not have (confirmed: `AttributeError`).
 With the Vib or Class filter selected, Clear All fails. After Update DB the data is already committed, but the message says
 "Error updating DB". The bug predates this sync and no item here touches it.
+
+## Execution results (2026-12-23)
+
+- Items 1 to 5 done. `gui2/main.py` differs from upstream only by deltas a to j and the typing edits.
+- **Item 5:** `_click_clear_all()` in `gui2/dps_view.py` now branches on the radio value and calls
+  `filter_fields(VIB_FIELDS)` or `filter_fields(CLASS_FIELDS)`, as upstream's `clear_all_fields()` does. New
+  `tests/gui2/test_dps_view.py`: 4 of its 5 tests failed before the fix, all 5 pass after.
+- A, B: clean for all 4 touched files. E: 195 passed. F plus the new file: 57 passed. G: 88 passed. H: 1 passed.
+  I: no uvicorn process before or after.
+- C, D: `main.py` and `test_dps_view.py` have 0. `test_main.py`: pyright 0, pyrefly 2 warnings, both on upstream lines.
+- Follow-up: the existing type errors in `gui2/dps_view.py` were cleared with type-only edits (event annotations, `cast`);
+  pyright and pyrefly now report 0.
+- `uv.lock` was not changed by any command.

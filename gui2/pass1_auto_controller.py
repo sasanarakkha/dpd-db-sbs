@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 import asyncio
 import threading
+from functools import cached_property
 from json import JSONDecodeError, dump, dumps, loads
+from typing import TYPE_CHECKING
 
+from db.models import Lookup
 from gui2.books import (
     SuttaCentralSegment,
     SuttaCentralSource,
@@ -30,6 +33,24 @@ from tools.epitaka_sentences import epitaka_word_dict, peu_entries
 from tools.goldendict_tools import open_in_goldendict
 from tools.pali_text_files import cst_texts
 from tools.printer import printer as pr
+from sqlalchemy import func, or_
+
+if TYPE_CHECKING:
+    from tools.ai_manager import AIManager
+
+
+# The message box is one line wide, so a long list of failed words is cut short.
+MAX_FAILED_SHOWN = 3
+
+
+def run_summary(saved: int, failed: list[str]) -> str:
+    """How a run went: words saved, and the words that failed."""
+    text = f"{saved} saved, {len(failed)} failed"
+    if failed:
+        shown = ", ".join(failed[:MAX_FAILED_SHOWN])
+        more = len(failed) - MAX_FAILED_SHOWN
+        text += f" ({shown}, +{more} more)" if more > 0 else f" ({shown})"
+    return text
 
 
 class Pass1AutoController:
@@ -42,7 +63,7 @@ class Pass1AutoController:
 
         self.ui: Pass1AutoView = ui
         self.db = toolkit.db_manager
-        self.ai_manager = toolkit.ai_manager
+        self._toolkit: ToolKit = toolkit
         self.file_manager = Pass1FileManager(toolkit.paths)
         self._lock = threading.Lock()
 
@@ -82,6 +103,15 @@ class Pass1AutoController:
         self.current_book_processed: int = 0
         self.initial_auto_processed: int = 0
         self.total_missing: int = 0
+        self.unknown_only_run: bool = False
+        self.unknown_words: set[str] = set()
+        self.removed_words: set[str] = set()
+
+    @cached_property
+    def ai_manager(self) -> "AIManager":
+        # Built on first use: a contributor's Pass1Add reuses this controller
+        # for its word lists and never sends an AI request.
+        return self._toolkit.ai_manager
 
     def get_auto_processed_dict(self, book: str) -> dict:
         with self._lock:
@@ -106,21 +136,22 @@ class Pass1AutoController:
 
     def load_auto_processed(self):
         self.ui.update_message(f"Loading auto processed data for {self.book}")
+        self.removed_words = self.file_manager.all_removed_words()
         self.auto_processed_dict = self.get_auto_processed_dict(self.book)
         self.auto_processed_keys = list(self.auto_processed_dict.keys())
         self.ui.update_auto_processed_count("0 / 0")
 
-    async def auto_process_book(self, book: str) -> None:
+    async def auto_process_book(self, book: str, unknown_only: bool = False) -> None:
         if self._run_in_progress:
             self.ui.update_message("Already processing. Press Stop first.")
             return
         self._run_in_progress = True
         try:
-            await self._auto_process_book(book)
+            await self._auto_process_book(book, unknown_only)
         finally:
             self._run_in_progress = False
 
-    async def _auto_process_book(self, book: str) -> None:
+    async def _auto_process_book(self, book: str, unknown_only: bool = False) -> None:
         self.ui.clear_all_fields()
         self.stop_flag = False
         self.missing_words_dict = {}  # Clear for new book
@@ -130,24 +161,65 @@ class Pass1AutoController:
         await asyncio.to_thread(self.db.make_inflections_lists)
 
         self.book = book
+        self.unknown_only_run = unknown_only
         self.cst_books = sutta_central_books[book].cst_books
         self.load_auto_processed()
         self.current_book_processed = 0
         await asyncio.to_thread(self.find_missing_words_in_cst)
         await asyncio.to_thread(self.find_missing_words_in_sutta_central)
+
+        # Completely unknown words first: no lookup row, or only an `epd`
+        # entry. The rest keep their original order after them.
+        unknown_list = await asyncio.to_thread(
+            self.find_unknown_words, list(self.missing_words_dict)
+        )
+        self.unknown_words = set(unknown_list)
+        reordered: dict[str, list[SuttaCentralSegment]] = {
+            word: self.missing_words_dict[word] for word in unknown_list
+        }
+        reordered.update(
+            {
+                word: segments
+                for word, segments in self.missing_words_dict.items()
+                if word not in self.unknown_words
+            }
+        )
+        self.missing_words_dict = reordered
+        all_missing = len(self.missing_words_dict)
+        if unknown_only:
+            self.missing_words_dict = {
+                word: segments
+                for word, segments in self.missing_words_dict.items()
+                if word in self.unknown_words
+            }
+
         await asyncio.to_thread(self.load_prompt_context)
         self.initial_auto_processed = len(self.auto_processed_dict)
         self.total_missing = len(self.missing_words_dict)
         self.unbroken_loop = True
 
+        self.ui.update_message(
+            f"Unknown words (not in lookup): {len(self.unknown_words)} of {all_missing}"
+        )
+        if unknown_only and not self.missing_words_dict:
+            self.ui.update_message(f"No unknown words in {self.book}")
+            return
+
+        saved = 0
+        failed: list[str] = []
         for self.word_in_text, self.sentence_data in self.missing_words_dict.items():
             # Stop can arrive during the setup or after a failed word.
             if self.stop_flag:
                 self.ui.clear_all_fields()
-                self.ui.update_message(f"Stopped processing {self.book}")
+                self.ui.update_message(
+                    f"Stopped processing {self.book}: {run_summary(saved, failed)}"
+                )
                 self.unbroken_loop = False
                 break
-            self.ui.update_message(f"Processing {self.word_in_text}")
+            if self.word_in_text in self.unknown_words:
+                self.ui.update_message(f"Processing {self.word_in_text} (unknown)")
+            else:
+                self.ui.update_message(f"Processing {self.word_in_text}")
 
             self.compile_prompt()
 
@@ -170,22 +242,32 @@ class Pass1AutoController:
             self.ai_status_message = ai_resp.status_message
             self.ui.update_message(ai_resp.status_message)
             if self.response is None:
+                failed.append(self.word_in_text)
                 self.unbroken_loop = False
-                self.ui.update_message(f"Error processing {self.book}")
+                self.ui.update_message(
+                    f"Error processing {self.book}: {run_summary(saved, failed)}"
+                )
                 break
 
             elif not self.update_auto_processed(provider_preference, model_name):
-                self.ui.update_message(f"Error processing {self.book}")
-                pass
+                failed.append(self.word_in_text)
+                self.ui.update_message(f"Error processing {self.word_in_text}")
+            else:
+                saved += 1
 
             if self.stop_flag:
                 self.ui.clear_all_fields()
-                self.ui.update_message(f"Stopped processing {self.book}")
+                self.ui.update_message(
+                    f"Stopped processing {self.book}: {run_summary(saved, failed)}"
+                )
                 self.unbroken_loop = False
                 break
 
         if self.unbroken_loop:
-            self.ui.update_message(f"Finished processing {self.book}")
+            what = "unknown words in" if unknown_only else "processing"
+            self.ui.update_message(
+                f"Finished {what} {self.book}: {run_summary(saved, failed)}"
+            )
 
     async def auto_process_text(self, text: str) -> None:
         if self._run_in_progress:
@@ -208,6 +290,8 @@ class Pass1AutoController:
         self.book = "text"
         self.load_auto_processed()
         self.current_book_processed = 0
+        self.unknown_words = set()  # Only the book run sets this
+        self.unknown_only_run = False
 
         cleaned = clean_machine(text)
         words = cleaned.split()
@@ -225,11 +309,15 @@ class Pass1AutoController:
 
         self.ui.update_message(f"Found {self.total_missing} missing words in text")
 
+        saved = 0
+        failed: list[str] = []
         for self.word_in_text, self.sentence_data in self.missing_words_dict.items():
             # Stop can arrive during the setup or after a failed word.
             if self.stop_flag:
                 self.ui.clear_all_fields()
-                self.ui.update_message(f"Stopped processing {self.book}")
+                self.ui.update_message(
+                    f"Stopped processing {self.book}: {run_summary(saved, failed)}"
+                )
                 self.unbroken_loop = False
                 break
             self.ui.update_message(f"Processing {self.word_in_text}")
@@ -255,30 +343,41 @@ class Pass1AutoController:
             self.ai_status_message = ai_resp.status_message
             self.ui.update_message(ai_resp.status_message)
             if self.response is None:
+                failed.append(self.word_in_text)
                 self.ui.update_message(
                     f"Error processing {self.word_in_text}, skipping"
                 )
                 continue
 
             elif not self.update_auto_processed(provider_preference, model_name):
+                failed.append(self.word_in_text)
                 self.ui.update_message(
                     f"Error processing {self.word_in_text}, skipping"
                 )
+            else:
+                saved += 1
 
             if self.stop_flag:
                 self.ui.clear_all_fields()
-                self.ui.update_message("Stopped processing text")
+                self.ui.update_message(
+                    f"Stopped processing text: {run_summary(saved, failed)}"
+                )
                 self.unbroken_loop = False
                 break
 
         if self.unbroken_loop:
-            self.ui.update_message("Finished processing text")
+            self.ui.update_message(
+                f"Finished processing text: {run_summary(saved, failed)}"
+            )
 
     def is_missing(self, word: str):
         if (
             word not in self.db.all_inflections
             and word not in self.db.sandhi_ok_list
             and word not in self.auto_processed_keys
+            # A word a contributor finished is deleted from the book file by the
+            # pull but is in no db until the owner processes the addition.
+            and word not in self.removed_words
             and word not in self.variant_readings.variants_dict
             and word not in self.spelling_mistakes.spelling_mistakes_dict
         ):
@@ -308,6 +407,34 @@ class Pass1AutoController:
             if self.is_missing(word):
                 self.missing_words_dict[word] = segments
 
+    def find_unknown_words(self, words: list[str]) -> list[str]:
+        """Words with no lookup row, or a row whose only data is `epd`.
+
+        Any data in a lookup column other than `epd` counts as known:
+        headwords, roots, deconstructor, variant, see, spelling, grammar,
+        help, abbrev, abbrev_other, rpd, other, sinhala, devanagari, thai.
+        NULL counts as empty (raw sql rows hold NULLs, not empty strings).
+        Queries in chunks of 900 keys per IN. Input order is kept."""
+
+        data_columns = [
+            getattr(Lookup, column)
+            for column in Lookup.__table__.columns.keys()
+            if column not in ("lookup_key", "epd")
+        ]
+        has_data = or_(*[func.coalesce(col, "") != "" for col in data_columns])
+
+        covered: set[str] = set()
+        chunk_size = 900
+        for i in range(0, len(words), chunk_size):
+            chunk = words[i : i + chunk_size]
+            rows = (
+                self.db.db_session.query(Lookup.lookup_key)
+                .filter(Lookup.lookup_key.in_(chunk), has_data)
+                .all()
+            )
+            covered.update(row[0] for row in rows)
+        return [word for word in words if word not in covered]
+
     def load_prompt_context(self) -> None:
         """Load what every prompt of this run shares: the real dictionary
         values and the ePitaka sentences of the book. Pasted text has no book."""
@@ -327,7 +454,12 @@ class Pass1AutoController:
     def compile_prompt(self):
         """Compile the prompt for the word and save it to the temp folder."""
 
-        self.ui.update_message(f"compiling prompt for {self.word_in_text}")
+        if self.word_in_text in self.unknown_words:
+            self.ui.update_message(
+                f"compiling prompt for {self.word_in_text} (unknown)"
+            )
+        else:
+            self.ui.update_message(f"compiling prompt for {self.word_in_text}")
 
         if self.allowed is None:
             self.allowed = load_allowed_values(self.db.db_session)
@@ -404,6 +536,11 @@ class Pass1AutoController:
             status_message=f"Failed after {max_retries} attempts for {self.word_in_text}. Last error: {last_error}",
         )
 
+    def progress_text(self) -> str:
+        # An Unknown run counts only its own words, not the saved ones.
+        saved = 0 if self.unknown_only_run else self.initial_auto_processed
+        return f"{saved + self.current_book_processed} / {saved + self.total_missing}"
+
     def update_auto_processed(self, provider: str | None, model: str | None) -> bool:
         if not isinstance(self.response, str):
             self.ui.update_message(
@@ -417,6 +554,10 @@ class Pass1AutoController:
 
             # Try parsing the cleaned response
             parsed_json = loads(cleaned_response)
+
+            # Pass1 entries have no meaning_1, so a compound family never
+            # shows for them, and beginners find it too hard to fill in.
+            parsed_json.pop("family_compound", None)
 
             # add ai details
             if provider:
@@ -451,9 +592,7 @@ class Pass1AutoController:
                 open_in_goldendict(self.word_in_text)
             self.ui.update_word_in_text(self.word_in_text)
             self.current_book_processed += 1
-            self.ui.update_auto_processed_count(
-                f"{self.initial_auto_processed + self.current_book_processed} / {self.initial_auto_processed + self.total_missing}"
-            )
+            self.ui.update_auto_processed_count(self.progress_text())
             self.ui.update_ai_results(
                 dumps(
                     self.auto_processed_dict[self.word_in_text],

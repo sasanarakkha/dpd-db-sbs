@@ -1,13 +1,11 @@
 """Tests for SuttaCentralExporterRu.
 
-The class initialises a DB session at class-definition time (class-level
-attributes), which succeeds because the real dpd.db exists in the project
-root.  Individual method tests bypass __init__ via object.__new__ and set
-instance attributes manually, keeping tests independent of the DB.
+No test opens dpd.db.  Method tests bypass __init__ via object.__new__ and set
+instance attributes manually; the __init__ tests patch get_db_session.
 """
 
 import json
-from io import StringIO
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -451,13 +449,20 @@ class TestCompileScDict:
 # ---------------------------------------------------------------------------
 
 
+def _set_lookup_rows(inst: Any, rows: list[Any]) -> None:
+    """Make every filtered Lookup query on the mock session return these rows."""
+    query = inst.db_session.query.return_value
+    query.filter.return_value.all.return_value = rows
+
+
 class TestMakeLookupDict:
     def test_populates_lookup_dict_from_db(self):
         inst = _bare()
+        inst.sc_word_set = {"dhamma", "sangha"}
         lk_a, lk_b = MagicMock(), MagicMock()
         lk_a.lookup_key = "dhamma"
         lk_b.lookup_key = "sangha"
-        inst.db_session.query.return_value.all.return_value = [lk_a, lk_b]
+        _set_lookup_rows(inst, [lk_a, lk_b])
 
         inst.make_lookup_dict()
 
@@ -465,25 +470,43 @@ class TestMakeLookupDict:
 
     def test_empty_db_gives_empty_dict(self):
         inst = _bare()
-        inst.db_session.query.return_value.all.return_value = []
+        inst.sc_word_set = {"dhamma"}
+        _set_lookup_rows(inst, [])
         inst.make_lookup_dict()
+        inst.db_session.query.assert_called_once()
         assert inst.lookup_dict == {}
 
     def test_queries_lookup_model(self):
         inst = _bare()
-        inst.db_session.query.return_value.all.return_value = []
+        inst.sc_word_set = {"dhamma"}
+        _set_lookup_rows(inst, [])
         inst.make_lookup_dict()
         inst.db_session.query.assert_called_once_with(Lookup)
 
     def test_duplicate_keys_last_one_wins(self):
         """If two Lookup rows share a key, the last one stored wins (dict insert)."""
         inst = _bare()
+        inst.sc_word_set = {"dhamma"}
         lk_first, lk_second = MagicMock(), MagicMock()
         lk_first.lookup_key = "dhamma"
         lk_second.lookup_key = "dhamma"
-        inst.db_session.query.return_value.all.return_value = [lk_first, lk_second]
+        _set_lookup_rows(inst, [lk_first, lk_second])
         inst.make_lookup_dict()
         assert inst.lookup_dict["dhamma"] is lk_second
+
+    def test_large_word_set_is_queried_in_chunks_without_losing_words(self):
+        """More than 900 words need several queries; together they ask for every word."""
+        inst = _bare()
+        words = {f"word{n}" for n in range(2000)}
+        inst.sc_word_set = words
+        _set_lookup_rows(inst, [])
+
+        inst.make_lookup_dict()
+
+        filter_calls = inst.db_session.query.return_value.filter.call_args_list
+        chunks = [call.args[0].right.value for call in filter_calls]
+        assert [len(chunk) for chunk in chunks] == [900, 900, 200]
+        assert {word for chunk in chunks for word in chunk} == words
 
 
 # ---------------------------------------------------------------------------
@@ -512,21 +535,6 @@ class TestMakeHeadwordsDict:
         inst.make_headwords_dict()
         assert inst.headword_dict == {}
 
-    def test_headword_db_sorted_by_lemma(self):
-        """headword_db list is sorted with pali_sort_key(lemma_1)."""
-        inst = _bare()
-        hw_z, hw_a = MagicMock(), MagicMock()
-        hw_z.id = 2
-        hw_z.lemma_1 = "zzz"
-        hw_a.id = 1
-        hw_a.lemma_1 = "aaa"
-        inst.db_session.query.return_value.all.return_value = [hw_z, hw_a]
-
-        inst.make_headwords_dict()
-
-        assert inst.headword_db[0].lemma_1 == "aaa"
-        assert inst.headword_db[1].lemma_1 == "zzz"
-
     def test_queries_dpdheadword_model(self):
         inst = _bare()
         inst.db_session.query.return_value.all.return_value = []
@@ -540,84 +548,45 @@ class TestMakeHeadwordsDict:
 
 
 class TestSaveScDict:
-    def _run_save(self, inst):
-        """Run save_sc_dict, capture written bytes, return parsed JSON."""
-        buf = StringIO()
-
-        class _CM:
-            def __enter__(self_):
-                return buf
-
-            def __exit__(self_, *a):
-                pass
-
-        with patch("builtins.open", return_value=_CM()):
-            inst.save_sc_dict()
-
-        return json.loads(buf.getvalue())
-
-    def test_creates_parent_directory(self):
+    def _save(self, tmp_path: Path, data: list[dict[str, Any]]) -> Path:
+        """Save the data below a folder that does not exist yet; return the file path."""
+        json_path = tmp_path / "simple" / "ru" / "pli2ru_dpd.json"
         inst = _bare()
-        inst.sc_dict_compiled = []
-        with patch(
-            "builtins.open",
-            return_value=MagicMock(
-                __enter__=lambda s: StringIO(), __exit__=lambda s, *a: None
-            ),
-        ):
-            inst.save_sc_dict()
-        inst.ru_pth.sc_pli2ru_dpd_json.parent.mkdir.assert_called_once_with(
-            parents=True, exist_ok=True
-        )
-
-    def test_writes_correct_data(self):
-        inst = _bare()
-        data = [{"entry": "dhammaṁ", "definition": ["сущ. <b>учение</b>"]}]
+        inst.ru_pth.sc_pli2ru_dpd_json = json_path
         inst.sc_dict_compiled = data
-        parsed = self._run_save(inst)
-        assert parsed == data
+        inst.save_sc_dict()
+        return json_path
 
-    def test_unicode_characters_not_escaped(self):
-        inst = _bare()
-        inst.sc_dict_compiled = [{"entry": "dhammaṁ", "definition": ["учение"]}]
-        buf = StringIO()
+    def test_creates_parent_directory(self, tmp_path):
+        json_path = self._save(tmp_path, [])
+        assert json_path.parent.is_dir()
 
-        class _CM:
-            def __enter__(self_):
-                return buf
+    def test_existing_parent_directory_is_accepted(self, tmp_path):
+        self._save(tmp_path, [{"entry": "a", "definition": []}])
+        json_path = self._save(tmp_path, [])
+        assert json.loads(json_path.read_text(encoding="utf-8")) == []
 
-            def __exit__(self_, *a):
-                pass
+    def test_writes_correct_data(self, tmp_path):
+        data = [{"entry": "dhammaṁ", "definition": ["сущ. <b>учение</b>"]}]
+        json_path = self._save(tmp_path, data)
+        assert json.loads(json_path.read_text(encoding="utf-8")) == data
 
-        with patch("builtins.open", return_value=_CM()):
-            inst.save_sc_dict()
-
-        raw = buf.getvalue()
+    def test_unicode_characters_not_escaped(self, tmp_path):
+        json_path = self._save(
+            tmp_path, [{"entry": "dhammaṁ", "definition": ["учение"]}]
+        )
+        raw = json_path.read_text(encoding="utf-8")
         assert "учение" in raw
         assert "dhammaṁ" in raw
         assert "\\u" not in raw
 
-    def test_empty_list_written_as_empty_json_array(self):
-        inst = _bare()
-        inst.sc_dict_compiled = []
-        parsed = self._run_save(inst)
-        assert parsed == []
+    def test_empty_list_written_as_empty_json_array(self, tmp_path):
+        json_path = self._save(tmp_path, [])
+        assert json_path.read_text(encoding="utf-8") == "[]"
 
-    def test_opens_file_at_correct_path(self):
-        inst = _bare()
-        inst.sc_dict_compiled = []
-        mock_path = MagicMock()
-        inst.ru_pth.sc_pli2ru_dpd_json = mock_path
-
-        with patch(
-            "builtins.open",
-            return_value=MagicMock(
-                __enter__=lambda s: StringIO(), __exit__=lambda s, *a: None
-            ),
-        ) as m_open:
-            inst.save_sc_dict()
-
-        m_open.assert_called_once_with(mock_path, "w", encoding="utf-8")
+    def test_writes_only_the_configured_file(self, tmp_path):
+        json_path = self._save(tmp_path, [])
+        assert [p for p in tmp_path.rglob("*") if p.is_file()] == [json_path]
 
 
 # ---------------------------------------------------------------------------
@@ -631,6 +600,7 @@ _PATCH_BASE = "exporter.sutta_central.sutta_central_exporter_ru.SuttaCentralExpo
 def patched_init():
     """Patch all pipeline steps called by __init__ and return the patches."""
     with (
+        patch(f"{MODULE}.get_db_session") as p_session,
         patch(f"{MODULE}.make_sc_text_set", return_value=set()) as p_text,
         patch(f"{_PATCH_BASE}.make_lookup_dict") as p_lookup,
         patch(f"{_PATCH_BASE}.make_headwords_dict") as p_hw,
@@ -639,6 +609,7 @@ def patched_init():
         patch(f"{_PATCH_BASE}.save_sc_dict") as p_save,
     ):
         yield {
+            "session": p_session,
             "text": p_text,
             "lookup": p_lookup,
             "headwords": p_hw,

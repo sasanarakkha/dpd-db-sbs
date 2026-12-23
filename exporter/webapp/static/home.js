@@ -44,8 +44,21 @@ let language;
 
 //// load state
 
+// Older cached pages have no prepaint script, so there are no startup classes
+// to hand off and the saved preferences are read here instead.
+var dpdPrepainted = typeof window.dpdReadPreference === "function";
+if (!dpdPrepainted) {
+  window.dpdReadPreference = function (key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  };
+}
+
 function loadToggleState(id) {
-  var savedState = localStorage.getItem(id);
+  var savedState = window.dpdReadPreference(id);
   if (savedState !== null) {
     document.getElementById(id).checked = JSON.parse(savedState);
   }
@@ -55,43 +68,6 @@ function loadToggleState(id) {
 document.addEventListener("DOMContentLoaded", function () {
   const htmlElement = document.documentElement;
   language = htmlElement.lang || "en";
-  let startMessage;
-
-  if (language === "en") {
-    startMessage = `
-        <p class="message">Search for Pāḷi or English words above using <b>Unicode</b> or <b>Velthuis</b> characters.</p>
-        <p class="message"><b>Double click</b> on any word to search for it.</p>
-        <p class="message">Adjust the <b>settings</b> to suit your preferences.</p>
-        <p class="message"><b>Refresh</b> the page if you experience any problems.</p>
-        <p class="message">
-            <a href="https://sasanarakkha.github.io/study-tools/dict/sbs-pali-dictionary" target="_blank">Click here</a>
-            for more details about this website or
-            <a href="https://docs.dpdict.net/" target="_blank">more information</a>
-            about DPD in general.
-        </p>
-        <p class="message">Start by <b>double clicking</b> on any word in the list below:</p>
-        <p class="message">atthi kāmarāgapariyuṭṭhitena peace kar gacchatīti Root ✓</p>
-        `;
-  } else if (language === "ru") {
-    startMessage = `
-        <p class="message">Ищите слова на пали или русском языке выше, используя символы <b>Unicode</b> или <b>Velthuis</b>.</p>
-        <p class="message"><b>Дважды щелкните</b> на любое слово, чтобы найти его.</p>
-        <p class="message">Настройте <b>параметры</b> в соответствии с вашими предпочтениями.</p>
-        <p class="message"><b>Обновите</b> страницу, если у вас возникли какие-либо проблемы.</p>
-        <p class="message">
-            <a href="https://devamitta.github.io/dpd.rus/webapp/" target="_blank">Нажмите здесь</a>,
-            чтобы узнать больше о данном веб-сайте, или 
-            <a href="https://devamitta.github.io/dpd.rus/" target="_blank">больше информации</a>
-            о DPD в целом.
-        </p>
-        <p class="message">Начните с <b>двойного щелчка</b> по любому слову в списке ниже:</p>
-        <p class="message">atthi kāmarāgapariyuṭṭhitena peace kar gacchatīti Root ✓</p>
-        `;
-  }
-
-  if (dpdResults.innerHTML.trim() === "") {
-    dpdResults.innerHTML = startMessage;
-  }
 
   // Set the toggle switch to the correct state and apply the theme
   try {
@@ -341,7 +317,7 @@ function expandSelectionToWord() {
 //// font size ////
 
 function loadFontSize() {
-  fontSize = localStorage.getItem("fontSize");
+  fontSize = window.dpdReadPreference("fontSize");
   if (fontSize === null) {
     bodyStyle = window.getComputedStyle(document.body);
     fontSize = parseInt(bodyStyle.getPropertyValue("font-size"), 10);
@@ -470,27 +446,31 @@ sansSerifToggle.addEventListener("change", function () {
 });
 
 function swopSansSerif() {
-  const serifFonts = "'Source Serif 4', serif"; // Use Source Serif 4 here
-  const sansFonts = "'Inter', sans-serif"; // Use Inter font here
-  if (sansSerifToggle.checked) {
-    document.body.style.fontFamily = serifFonts;
-    searchBox.style.fontFamily = serifFonts;
-    searchButton.style.fontFamily = serifFonts;
-  } else {
-    document.body.style.fontFamily = sansFonts;
-    searchBox.style.fontFamily = sansFonts;
-    searchButton.style.fontFamily = sansFonts;
-  }
+  document.documentElement.classList.toggle(
+    "serif-font",
+    sansSerifToggle.checked,
+  );
 }
 
 //// niggahita
 
+// Change display text in place, keeping controls, listeners and lookup keys intact.
+function replaceNiggahitaText(element, from, to) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue.includes(from)) {
+      node.nodeValue = node.nodeValue.replaceAll(from, to);
+    }
+  }
+}
+
 function niggahitaUp(element) {
-  element.innerHTML = element.innerHTML.replace(/ṃ/g, "ṁ");
+  replaceNiggahitaText(element, "ṃ", "ṁ");
 }
 
 function niggahitaDown(element) {
-  element.innerHTML = element.innerHTML.replace(/ṁ/g, "ṃ");
+  replaceNiggahitaText(element, "ṁ", "ṃ");
 }
 
 niggahitaToggle.addEventListener("change", function () {
@@ -509,6 +489,9 @@ grammarToggle.addEventListener("change", function () {
   const grammarButtons = document.getElementsByName("grammar-button");
   const grammarDivs = document.getElementsByName("grammar-div");
   if (this.checked) {
+    if (window.openPanels) {
+      window.openPanels([...grammarDivs]);
+    }
     grammarButtons.forEach((button) => {
       button.classList.add("active");
     });
@@ -531,6 +514,9 @@ exampleToggle.addEventListener("change", function () {
   const exampleButtons = document.getElementsByName("example-button");
   const exampleDivs = document.getElementsByName("example-div");
   if (this.checked) {
+    if (window.openPanels) {
+      window.openPanels([...exampleDivs]);
+    }
     exampleButtons.forEach((button) => {
       button.classList.add("active");
     });
@@ -615,12 +601,22 @@ searchBox.addEventListener("input", function () {
 
 function clearSearch() {
   searchBox.value = "";
-  dpdResults.innerHTML = "";
-  summaryResults.innerHTML = "";
-  if (typeof appState !== "undefined") {
-    appState.dpd.searchTerm = "";
+  // Double-clicking the title removes them, so they may be missing.
+  for (const id of ["dpd-results", "summary-results"]) {
+    const element = document.getElementById(id);
+    if (element) element.innerHTML = "";
   }
-  window.history.pushState({}, "", window.location.pathname);
+  if (typeof appState !== "undefined") {
+    cancelRequests(["dpd"]);
+    appState.dpd.searchTerm = "";
+    appState.dpd.resultsHTML = "";
+    appState.dpd.panels = {};
+    appState.dpd.needsRefetch = false;
+    appState.dpd.error = "";
+  }
+  // A bare {} entry would wipe the other tabs when Back and Forward return to it.
+  const state = typeof appState !== "undefined" ? navigationState() : {};
+  window.history.pushState(state, "", window.location.pathname);
   searchBox.focus();
 }
 
@@ -631,7 +627,16 @@ clearButton.addEventListener("click", clearSearch);
 function initCollapseToggle(toggleButton, paneElement) {
   if (!toggleButton || !paneElement) return;
 
-  const isMobile = window.innerWidth <= 576;
+  const root = document.documentElement;
+  const startupClass = "startup-" + paneElement.id.replace("-pane", "") + "-collapsed";
+  // CSS applies the prepaint preference responsively. Recheck the viewport here
+  // in case it changed while scripts were downloading.
+  const isMobile = window.matchMedia("(max-width: 576px)").matches;
+  const collapsed = dpdPrepainted
+    ? root.classList.contains(startupClass)
+    : window.dpdReadPreference(paneElement.id + "_collapsed") !== "false";
+  paneElement.classList.toggle("collapsed", isMobile && collapsed);
+  root.classList.remove(startupClass);
 
   const handleToggle = function () {
     paneElement.classList.toggle("collapsed");
@@ -653,17 +658,6 @@ function initCollapseToggle(toggleButton, paneElement) {
       }
     });
   }
-
-  if (!isMobile) {
-    return;
-  }
-
-  const savedState = localStorage.getItem(paneElement.id + "_collapsed");
-  if (savedState === "true") {
-    paneElement.classList.add("collapsed");
-  } else if (savedState === null) {
-    paneElement.classList.add("collapsed");
-  }
 }
 
 function initPanelToggle(buttonId, paneId, storageKey) {
@@ -671,16 +665,23 @@ function initPanelToggle(buttonId, paneId, storageKey) {
   const pane = document.getElementById(paneId) || document.querySelector("." + paneId);
   if (!button || !pane) return;
 
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === "false") {
-      pane.classList.add("panel-hidden");
-      button.classList.add("inactive");
-    }
-  } catch (e) {}
+  const root = document.documentElement;
+  const startupClass = "startup-" + paneId.replace("-pane", "") + "-hidden";
+  const hidden = dpdPrepainted
+    ? root.classList.contains(startupClass)
+    : window.dpdReadPreference(storageKey) === "false";
+  pane.classList.toggle("panel-hidden", hidden);
+  button.classList.toggle("inactive", hidden);
+  root.classList.remove(startupClass);
 
   button.addEventListener("click", function () {
     const isVisible = !pane.classList.contains("panel-hidden");
+    // On a held phone deep link the pane can look hidden while it's open. A
+    // click shows it now instead of once results arrive.
+    if (root.classList.contains("search-pending") && window.getComputedStyle(pane).display === "none") {
+      root.classList.remove("search-pending");
+      if (isVisible) return;
+    }
     pane.classList.toggle("panel-hidden", isVisible);
     button.classList.toggle("inactive", isVisible);
     try {
@@ -696,7 +697,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (settingsPane) {
     initCollapseToggle(settingsCollapseToggle, settingsPane);
   }
-});
 
-initPanelToggle("history-toggle-button", "history-pane", "history-panel-visible");
-initPanelToggle("settings-toggle-button", "settings-pane", "settings-panel-visible");
+  initPanelToggle("history-toggle-button", "history-pane", "historyPaneVisible");
+  initPanelToggle("settings-toggle-button", "settings-pane", "settingsPaneVisible");
+});

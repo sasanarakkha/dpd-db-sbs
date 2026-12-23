@@ -3,6 +3,8 @@ const appState = {
   dpd: {
     searchTerm: "",
     resultsHTML: "",
+    // Contents of hidden panels, keyed by panel id, built only when opened.
+    panels: {},
   },
   bd: {
     searchTerm1: "",
@@ -16,6 +18,8 @@ const appState = {
     books: ["all"],
     resultsHTML: "",
   },
+  // The Database Query tab keeps its own state, in db_query.js
+  dq: {},
   history: [], // An array of state snapshots
   historyIndex: -1, // Current position in the history stack
   // History panel entries - simpler list of search terms for persistence
@@ -35,7 +39,7 @@ function navigationState(source = appState) {
     ? source.tt.books.filter(book => typeof book === "string") : ["all"];
   return {
     version: 1,
-    activeTab: ["dpd", "bd", "tt"].includes(source?.activeTab) ? source.activeTab : "dpd",
+    activeTab: ["dpd", "bd", "tt", "dq"].includes(source?.activeTab) ? source.activeTab : "dpd",
     dpd: {
       searchTerm: text(source?.dpd?.searchTerm),
       hasResults: hadResults(source?.dpd),
@@ -93,6 +97,10 @@ function initializeApp() {
 
   const books = bookParam.split(",").map(b => b.trim()).filter(b => b);
 
+  // The server's initial hold only applies while a DPD deep link can load.
+  // URLSearchParams can also disagree with the server about duplicate keys.
+  if (tab !== "dpd" || q.trim() === "") releaseInitialSearchHold();
+
   // Populate appState from the URL
   appState.activeTab = tab;
   appState.dpd.searchTerm = q;
@@ -102,6 +110,15 @@ function initializeApp() {
   appState.tt.searchTerm = q; // Reusing q for tt search term
   appState.tt.books = books.length > 0 ? books : ["all"];
   appState.tt.language = lang;
+
+  // The initial search syncs its term to the other tabs. Do it now, so this
+  // entry matches the page and Back to it from a summary link keeps the results.
+  const initialTerm = tab === "bd" ? q1 : q;
+  if (initialTerm.trim() !== "") {
+    appState.dpd.searchTerm = initialTerm;
+    appState.bd.searchTerm1 = initialTerm;
+    appState.tt.searchTerm = initialTerm;
+  }
 
   // Seed the initial entry so Back can restore the empty home page.
   window.history.replaceState(navigationState(), "", window.location.href);
@@ -169,9 +186,55 @@ function initializeApp() {
   }
 }
 
+// The latest request of each tab. An older one is stale: its response or failure
+// changes nothing. Tabs count separately, so a search on one leaves the others'.
+const latestRequest = { dpd: 0, bd: 0, tt: 0 };
+const pendingQuery = { dpd: null, bd: null, tt: null };
+const requestButtons = { dpd: "search-button", bd: "bd-search-button", tt: "tt-search-button" };
+
+// Once released, ordinary searches do not hide the panes again.
+function releaseInitialSearchHold() {
+  document.documentElement.classList.remove("search-pending");
+}
+
+// A tab's request is over: the same query may run again
+function endRequest(tab) {
+  pendingQuery[tab] = null;
+  hideLoading(requestButtons[tab]);
+  // Only the current DPD request (or an explicit cancellation) owns the hold.
+  if (tab === "dpd") releaseInitialSearchHold();
+}
+
+// Make pending requests stale and release what they hold on screen
+function cancelRequests(tabs = ["dpd", "bd", "tt"]) {
+  for (const tab of tabs) {
+    latestRequest[tab]++;
+    endRequest(tab);
+  }
+  const ttResults = document.getElementById("tt-results");
+  if (tabs.includes("tt") && ttResults?.querySelector(".spinner")) {
+    ttResults.innerHTML = appState.tt.resultsHTML;
+  }
+}
+
+// Start a tab's request and return a check for whether it has gone stale, or
+// nothing if the same query is already pending: repeat submits are not re-sent
+function startRequest(tab, query) {
+  if (query === pendingQuery[tab]) return null;
+  latestRequest[tab]++;
+  appState[tab].error = "";
+  pendingQuery[tab] = query;
+  const request = latestRequest[tab];
+  return () => request !== latestRequest[tab];
+}
+
 // Perform a search operation
-async function performSearch(addHistory = true) {
+async function performSearch(addHistory = true, syncTerms = true) {
   let activeBtnId = "";
+  // Only a search on the dpd or bd tab starts a request; others never reach it.
+  let isStale = () => false;
+  // The active tab can change while the request runs.
+  const requestTab = appState.activeTab;
   if (appState.activeTab === "dpd") {
     activeBtnId = "search-button";
   } else if (appState.activeTab === "bd") {
@@ -179,6 +242,10 @@ async function performSearch(addHistory = true) {
   }
 
   if (activeBtnId) {
+    isStale = startRequest(requestTab, searchURL());
+    if (!isStale) return;
+    // A new search replaces a restored one, so its failure does not retry.
+    if (addHistory) appState[requestTab].needsRefetch = false;
     showLoading(activeBtnId);
   }
 
@@ -187,8 +254,10 @@ async function performSearch(addHistory = true) {
       // DPD search
       if (appState.dpd.searchTerm.trim() !== "") {
         // Sync search term to other tabs
-        appState.bd.searchTerm1 = appState.dpd.searchTerm;
-        appState.tt.searchTerm = appState.dpd.searchTerm;
+        if (syncTerms) {
+          appState.bd.searchTerm1 = appState.dpd.searchTerm;
+          appState.tt.searchTerm = appState.dpd.searchTerm;
+        }
 
         const htmlElement = document.documentElement;
         const language = htmlElement.lang || "en";
@@ -199,9 +268,11 @@ async function performSearch(addHistory = true) {
           searchUrl = '/sbs/search_json';
         }
         const response = await fetch(
-          `${searchUrl}?q=${encodeURIComponent(appState.dpd.searchTerm)}`
+          `${searchUrl}?q=${encodeURIComponent(appState.dpd.searchTerm)}&lazy=1&fold=1`
         );
+        if (!response.ok) throw await responseError(response);
         const data = await response.json();
+        if (isStale()) return;
 
         // Handle summary HTML
         const summaryResults = document.getElementById("summary-results");
@@ -212,7 +283,7 @@ async function performSearch(addHistory = true) {
             } else {
               summaryResults.innerHTML = '<h3 class="dpd">Сводка</h3>';
             }
-            summaryResults.innerHTML += data.summary_html;
+            summaryResults.innerHTML += applyNiggahitaPreference(data.summary_html);
             summaryResults.innerHTML += "<hr class=\"dpd\">";
           } else {
             summaryResults.innerHTML = "";
@@ -232,6 +303,13 @@ async function performSearch(addHistory = true) {
         // Create a temporary div to manipulate the HTML before storing it
         const dpdDiv = document.createElement("div");
         dpdDiv.innerHTML = data.dpd_html;
+        appState.dpd.panels = data.panels || {};
+        for (const panel of dpdDiv.querySelectorAll(".hidden[id]")) {
+          if (Object.prototype.hasOwnProperty.call(appState.dpd.panels, panel.id)) {
+            // Keep the encoded lookup key when serializing lazy panels.
+            panel.dataset.panelId = encodeURIComponent(panel.id);
+          }
+        }
 
         // Apply grammar toggle settings to newly loaded content
         const grammarToggle = document.getElementById("grammar-toggle");
@@ -244,6 +322,7 @@ async function performSearch(addHistory = true) {
             button.classList.add("active");
           });
           grammarDivs.forEach((div) => {
+            fillPanel(div, false);
             div.classList.remove("hidden");
           });
         }
@@ -259,6 +338,7 @@ async function performSearch(addHistory = true) {
             button.classList.add("active");
           });
           exampleDivs.forEach((div) => {
+            fillPanel(div, false);
             div.classList.remove("hidden");
           });
         }
@@ -269,6 +349,7 @@ async function performSearch(addHistory = true) {
 
         // Always wrap apostrophes in spans for hiding/showing via CSS
         appState.dpd.resultsHTML = wrapApostrophesInHTML(processedHTML);
+        appState.dpd.needsRefetch = false;
 
         // If addHistory is true, add the new state to the history stack
         if (addHistory) {
@@ -286,7 +367,7 @@ async function performSearch(addHistory = true) {
     } else if (appState.activeTab === "bd") {
       // BD search
       // Sync search term to other tabs (use searchTerm1 as the primary term)
-      if (appState.bd.searchTerm1.trim() !== "") {
+      if (syncTerms && appState.bd.searchTerm1.trim() !== "") {
         appState.dpd.searchTerm = appState.bd.searchTerm1;
         appState.tt.searchTerm = appState.bd.searchTerm1;
       }
@@ -300,10 +381,13 @@ async function performSearch(addHistory = true) {
         )}&q2=${encodeURIComponent(appState.bd.searchTerm2)}&option=${appState.bd.searchOption
         }`
       );
+      if (!response.ok) throw await responseError(response);
       const data = await response.text();
+      if (isStale()) return;
 
       // Update the appState with the new search results
       appState.bd.resultsHTML = data;
+      appState.bd.needsRefetch = false;
 
       // If addHistory is true, add the new state to the history stack
       if (addHistory) {
@@ -316,75 +400,95 @@ async function performSearch(addHistory = true) {
       highlightInflections(appState.dpd.searchTerm);
     }
   } catch (error) {
+    if (isStale()) return;
     console.error("Error fetching data:", error);
+    showSearchError(requestTab, error.busyMessage);
   } finally {
-    if (activeBtnId) {
-      hideLoading(activeBtnId);
-    }
+    if (activeBtnId && !isStale()) endRequest(requestTab);
   }
 }
 
+// The error for a failed response. Only the app's own busy answer, a 503 with
+// Retry-After and nothing but its message, is shown to the visitor: any other
+// body could be a proxy's. /search_json sends that message inside JSON. A body
+// that cannot be read throws here, which also ends as the generic error.
+async function responseError(response) {
+  const error = new Error(`HTTP ${response.status}`);
+  if (response.status === 503 && response.headers.get("Retry-After")) {
+    const body = await response.text();
+    const page = body.startsWith("{") ? JSON.parse(body).dpd_html : body;
+    if (typeof page === "string") {
+      error.busyMessage = page.match(/^<p class="dpd">([^<]*)<\/p>$/)?.[1];
+    }
+  }
+  return error;
+}
+
+// Show a failed search in its tab above the results already there: a failed
+// search must not take away what the user was reading. A restored tab has no
+// results and stays marked, so opening it again retries. The message stays out
+// of resultsHTML, which means results.
+function showSearchError(tabName, message) {
+  const tab = appState[tabName];
+
+  const language = document.documentElement.lang || "en";
+  if (language === "en") {
+    tab.error = message || "Error fetching results.";
+  } else {
+    tab.error = message || "Ошибка при получении ответа.";
+  }
+  // On a tab the user has left, it shows when they return.
+  if (tabName !== appState.activeTab) return;
+  // Searches started from another tab only switch to their own when rendered.
+  render(true);
+}
+
 // Render the UI based on the current state
-function render() {
-  // Set the active tab
-  const dpdTab = document.getElementById("dpd-tab");
-  const bdTab = document.getElementById("bold-def-tab");
-  const dpdTabLink = document.querySelector(".tab-link:nth-child(1)");
-  const bdTabLink = document.querySelector(".tab-link:nth-child(2)");
-
-  if (appState.activeTab === "dpd") {
-    dpdTab.classList.add("active");
-    bdTab.classList.remove("active");
-    dpdTabLink.classList.add("active");
-    bdTabLink.classList.remove("active");
-  } else {
-    dpdTab.classList.remove("active");
-    bdTab.classList.add("active");
-    dpdTabLink.classList.remove("active");
-    bdTabLink.classList.add("active");
+function render(keepForm = false) {
+  // Set the active tab. Any tab name other than these shows BD, as before.
+  const panels = { dpd: "dpd-tab", bd: "bold-def-tab", tt: "tt-tab", dq: "dq-tab" };
+  const activePanel = panels[appState.activeTab] || panels.bd;
+  for (const panel of Object.values(panels)) {
+    const active = panel === activePanel;
+    document.getElementById(panel)?.classList.toggle("active", active);
+    document.querySelector(`.tab-link[data-tab='${panel}']`)?.classList.toggle("active", active);
   }
 
-  const ttTab = document.getElementById("tt-tab");
-  const ttTabLink = document.querySelector(".tab-link[data-tab='tt-tab']");
-
-  if (appState.activeTab === "tt") {
-    ttTab.classList.add("active");
-    if (ttTabLink) ttTabLink.classList.add("active");
-
-    dpdTab.classList.remove("active");
-    bdTab.classList.remove("active");
-    dpdTabLink.classList.remove("active");
-    bdTabLink.classList.remove("active");
-  } else {
-    ttTab.classList.remove("active");
-    if (ttTabLink) ttTabLink.classList.remove("active");
-  }
+  // Screen readers announce the selected tab, and Tab reaches only that one
+  document.querySelectorAll(".tab-link[role='tab']").forEach(function (link) {
+    const selected = link.classList.contains("active");
+    link.setAttribute("aria-selected", selected ? "true" : "false");
+    link.tabIndex = selected ? 0 : -1;
+  });
 
   // Update the content of the search input fields
-  const searchBox = document.getElementById("search-box");
-  const bdSearchBox1 = document.getElementById("bd-search-box-1");
-  const bdSearchBox2 = document.getElementById("bd-search-box-2");
+  // A failed search leaves the form as it was, as before.
+  if (!keepForm) {
+    const searchBox = document.getElementById("search-box");
+    const bdSearchBox1 = document.getElementById("bd-search-box-1");
+    const bdSearchBox2 = document.getElementById("bd-search-box-2");
 
-  if (searchBox) searchBox.value = appState.dpd.searchTerm;
-  if (bdSearchBox1) bdSearchBox1.value = appState.bd.searchTerm1;
-  if (bdSearchBox2) bdSearchBox2.value = appState.bd.searchTerm2;
+    if (searchBox) searchBox.value = appState.dpd.searchTerm;
+    if (bdSearchBox1) bdSearchBox1.value = appState.bd.searchTerm1;
+    if (bdSearchBox2) bdSearchBox2.value = appState.bd.searchTerm2;
 
-  const ttSearchBox = document.getElementById("tt-search-box");
-  const ttLangSelect = document.getElementById("tt-lang-select");
+    const ttSearchBox = document.getElementById("tt-search-box");
+    const ttLangSelect = document.getElementById("tt-lang-select");
 
-  if (ttSearchBox) ttSearchBox.value = appState.tt.searchTerm;
-  if (ttLangSelect) ttLangSelect.value = appState.tt.language;
-  if (typeof window.restoreBookSelection === "function") {
-    window.restoreBookSelection(appState.tt.books);
-  }
+    if (ttSearchBox) ttSearchBox.value = appState.tt.searchTerm;
+    if (ttLangSelect) ttLangSelect.value = appState.tt.language;
+    if (typeof window.restoreBookSelection === "function") {
+      window.restoreBookSelection(appState.tt.books);
+    }
 
-  // Update the search option
-  const bdSearchOptions = document.getElementsByName("option");
-  if (bdSearchOptions) {
-    for (const bdSearchOption of bdSearchOptions) {
-      if (bdSearchOption.value === appState.bd.searchOption) {
-        bdSearchOption.checked = true;
-        break;
+    // Update the search option
+    const bdSearchOptions = document.getElementsByName("option");
+    if (bdSearchOptions) {
+      for (const bdSearchOption of bdSearchOptions) {
+        if (bdSearchOption.value === appState.bd.searchOption) {
+          bdSearchOption.checked = true;
+          break;
+        }
       }
     }
   }
@@ -407,6 +511,7 @@ function render() {
       let startMessage;
       if (language === "en") {
         startMessage = `
+        <p class="message">${window.DPD_DESCRIPTION}</p>
         <p class="message">Search for Pāḷi or English words above using <b>Unicode</b> or <b>Velthuis</b> characters.</p>
         <p class="message"><b>Double click</b> on any word to search for it.</p>
         <p class="message">Adjust the <b>settings</b> to suit your preferences.</p>
@@ -422,6 +527,7 @@ function render() {
         `;
       } else if (language === "ru") {
         startMessage = `
+        <p class="message">${window.DPD_DESCRIPTION}</p>
         <p class="message">Ищите слова на пали или русском языке выше, используя символы <b>Unicode</b> или <b>Velthuis</b>.</p>
         <p class="message"><b>Дважды щелкните</b> на любое слово, чтобы найти его.</p>
         <p class="message">Настройте <b>параметры</b> в соответствии с вашими предпочтениями.</p>
@@ -438,7 +544,7 @@ function render() {
       }
       dpdResults.innerHTML = startMessage;
     } else {
-      dpdResults.innerHTML = appState.dpd.resultsHTML;
+      dpdResults.innerHTML = applyNiggahitaPreference(appState.dpd.resultsHTML);
     }
     // Apply sandhi toggle to the newly rendered content
     showHideSandhi();
@@ -451,30 +557,46 @@ function render() {
   if (ttResults) {
     ttResults.innerHTML = appState.tt.resultsHTML;
   }
+  for (const tabName of ["dpd", "bd", "tt"]) {
+    if (appState[tabName].error) {
+      const error = document.createElement("div");
+      error.className = "error";
+      error.setAttribute("role", "alert");
+      error.textContent = appState[tabName].error;
+      // First, so it is seen above a long list of results.
+      document.getElementById(`${tabName}-results`).prepend(error);
+    }
+  }
 
   // Focus the search box for the active tab
-  focusActiveTabSearchBox();
+  if (!keepForm) focusActiveTabSearchBox();
 }
 
 // Switch to a different tab
 function switchTab(tabName) {
+  // Navigation ends the initial DPD-only layout hold even if its fetch is slow.
+  if (tabName !== "dpd") releaseInitialSearchHold();
   // Update appState.activeTab
   appState.activeTab = tabName;
 
   // Add the new state to the history stack
   // addToHistory();
 
+  // Refetch results that Back/Forward restored only as a query. The marker
+  // stays until a search succeeds, so a failed one retries on the next visit.
+  // Terms are not synced: the other tabs keep what the History entry restored.
+  const tab = appState[tabName];
+  const refetch = tab.needsRefetch && tab.resultsHTML === "" && pendingQuery[tabName] === null;
+  if (refetch) tab.error = "";
+
   // Display the new active tab
   render();
 
-  // Refetch results that Back/Forward restored only as a query.
-  const tab = appState[tabName];
-  if (tab.needsRefetch && tab.resultsHTML === "") {
-    tab.needsRefetch = false;
+  if (refetch) {
     if (tabName === "tt") {
-      if (typeof window.performTTSearch === "function") window.performTTSearch(false);
+      if (typeof window.performTTSearch === "function") window.performTTSearch(false, false);
     } else {
-      performSearch(false);
+      performSearch(false, false);
     }
   }
 }
@@ -683,6 +805,8 @@ function handlePopState(event) {
       state, "", hasActiveQuery() ? searchURL() : window.location.href);
     return;
   }
+  // Every tab now restores the entry, so replies to earlier searches are stale.
+  cancelRequests();
   appState.activeTab = state.activeTab;
   let keptDpdResults = false;
   for (const tab of ["dpd", "bd", "tt"]) {
@@ -697,7 +821,11 @@ function handlePopState(event) {
       resultsHTML: keep ? current.resultsHTML : "",
       needsRefetch: tab !== state.activeTab && hasResults && !keep,
     };
-    if (tab === "dpd") keptDpdResults = keep;
+    if (tab === "dpd") {
+      // The retained HTML contains empty shells, so keep its contents too.
+      appState.dpd.panels = keep ? current.panels || {} : {};
+      keptDpdResults = keep;
+    }
   }
   const summary = document.getElementById("summary-results");
   if (summary && !keptDpdResults) summary.innerHTML = "";
@@ -711,15 +839,21 @@ function handlePopState(event) {
   // TT reads its DOM controls: restore them before starting the refetch.
   // This also clears stale panels and restores focus for an empty entry.
   render();
-  if (appState.activeTab === "dpd" && appState.dpd.searchTerm) {
-    performSearch(false);
-  } else if (appState.activeTab === "bd" &&
-    (appState.bd.searchTerm1 || appState.bd.searchTerm2 || state.bd.hasResults)) {
+  // The active tab's search is a restored one: it leaves the other tabs'
+  // terms alone, and is marked so a failure retries when the tab is reopened,
+  // even for an entry seeded before its first search finished.
+  const active = appState.activeTab;
+  const restoring =
+    (active === "dpd" && appState.dpd.searchTerm) ||
     // An empty BD search still shows a "0 results" message worth restoring.
-    performSearch(false);
-  } else if (appState.activeTab === "tt" && appState.tt.searchTerm &&
-    typeof window.performTTSearch === "function") {
-    window.performTTSearch(false);
+    (active === "bd" && (appState.bd.searchTerm1 || appState.bd.searchTerm2 || state.bd.hasResults)) ||
+    (active === "tt" && appState.tt.searchTerm && typeof window.performTTSearch === "function");
+  if (!restoring) return;
+  appState[active].needsRefetch = true;
+  if (active === "tt") {
+    window.performTTSearch(false, false);
+  } else {
+    performSearch(false, false);
   }
 }
 
@@ -754,6 +888,33 @@ document.addEventListener("DOMContentLoaded", function () {
     ttTabLink.addEventListener("click", function (e) {
       e.preventDefault();
       switchTab("tt");
+    });
+  }
+
+  const dqTabLink = document.querySelector(".tab-link[data-tab='dq-tab']");
+  if (dqTabLink) {
+    dqTabLink.addEventListener("click", function (e) {
+      e.preventDefault();
+      switchTab("dq");
+    });
+  }
+
+  // Arrow keys, Home and End move between the tabs; Enter or Space opens one
+  const tabList = document.querySelector(".tab-buttons[role='tablist']");
+  if (tabList) {
+    tabList.addEventListener("keydown", function (e) {
+      const tabs = Array.from(tabList.querySelectorAll("[role='tab']"));
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      const next = {
+        ArrowRight: (current + 1) % tabs.length,
+        ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      tabs[next].focus();
     });
   }
 
@@ -1107,6 +1268,12 @@ function wrapApostrophesInHTML(html) {
   // Create a temporary div to manipulate the HTML
   const tempDiv = document.createElement("div");
   tempDiv.innerHTML = html;
+  for (const button of tempDiv.querySelectorAll("[data-headword]")) {
+    // Display spelling can change, but audio must request the server's key.
+    if (!button.dataset.audioHeadword) {
+      button.dataset.audioHeadword = encodeURIComponent(button.dataset.headword);
+    }
+  }
 
   // Get all text nodes in the element
   const walker = document.createTreeWalker(
@@ -1201,6 +1368,13 @@ function updateHistoryPanel() {
 
     ul.appendChild(li);
   });
+
+  // Stored history terms stay unchanged; normalize only the displayed list.
+  if (document.getElementById("niggahita-toggle")?.checked) {
+    niggahitaUp(ul);
+  } else {
+    niggahitaDown(ul);
+  }
 
   // Add the list to the history panel
   historyListPane.appendChild(ul);
@@ -1305,6 +1479,47 @@ function restoreHistoryState(index) {
   }
 }
 
+// Apply the current text form to both restored results and newly built panels.
+function applyNiggahitaPreference(html) {
+  const content = document.createElement("div");
+  content.innerHTML = html;
+  if (document.getElementById("niggahita-toggle")?.checked) {
+    niggahitaUp(content);
+  } else {
+    niggahitaDown(content);
+  }
+  return content.innerHTML;
+}
+
+// Hidden panels arrive empty, with their contents in appState.dpd.panels (see
+// lazy_panels.py), so a search builds only what is shown. A panel is built the
+// first time it's opened. wrap is false when the caller wraps apostrophes in
+// the whole results afterwards.
+function fillPanel(panel, wrap = true) {
+  const key = panel.dataset.panelId
+    ? decodeURIComponent(panel.dataset.panelId) : panel.id;
+  const html = appState.dpd.panels[key];
+  if (html === undefined || panel.childNodes.length) return false;
+  // On initial loading, the caller wraps the whole result before rendering.
+  // Preserve the original audio keys before applying the display preference.
+  panel.innerHTML = wrap
+    ? applyNiggahitaPreference(wrapApostrophesInHTML(html)) : html;
+  return true;
+}
+
+function openPanels(panels) {
+  let filled = false;
+  for (const panel of panels) {
+    if (panel && fillPanel(panel)) filled = true;
+  }
+  if (!filled) return;
+  highlightInflections(appState.dpd.searchTerm);
+  if (typeof window.initSorter === "function") {
+    window.initSorter();
+  }
+}
+window.openPanels = openPanels;
+
 // Function to highlight matching inflections in tables
 function highlightInflections(searchTerm) {
   if (!searchTerm) return;
@@ -1312,6 +1527,11 @@ function highlightInflections(searchTerm) {
   // Normalize the incoming searchTerm to text
   const tempDiv = document.createElement("div");
   tempDiv.textContent = searchTerm;
+  if (document.getElementById("niggahita-toggle")?.checked) {
+    niggahitaUp(tempDiv);
+  } else {
+    niggahitaDown(tempDiv);
+  }
   const normalizedSearch = tempDiv.textContent;
 
   // Find all inflection tables
@@ -1528,6 +1748,12 @@ function focusActiveTabSearchBox() {
   } else if (appState.activeTab === "tt") {
     const ttSearchBox = document.getElementById("tt-search-box");
     if (ttSearchBox) ttSearchBox.focus();
+  } else if (appState.activeTab === "dq") {
+    // A search finishing on another tab renders again: leave the cursor in
+    // whichever query field the user is typing in
+    const dqTab = document.getElementById("dq-tab");
+    const dqValueBox = document.querySelector("#dq-filters .dq-value");
+    if (dqValueBox && !dqTab?.contains(document.activeElement)) dqValueBox.focus();
   }
 }
 

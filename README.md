@@ -38,12 +38,16 @@ API: [GoldenDict](https://digitalpalidictionary.github.io/webapp/api_goldendict/
 [All Integrations](https://digitalpalidictionary.github.io/integrations/)
 
 DPD is integrated into the following software and websites.  
+[A Collated Tipiṭaka](https://collated-tipitaka.net) | [Docs](https://digitalpalidictionary.github.io/integrations/collated_tipitaka/)  
 [Dhamma.gift](https://dhamma.gift/) | [Docs](https://digitalpalidictionary.github.io/integrations/dhamma_gift/)  
 [ePitaka](https://epitaka.org/) | [Docs](https://digitalpalidictionary.github.io/integrations/epitaka/)  
 [Pāli Practice](https://www.dhammabytes.org/pali-practice/)  
+[PaliVerse](https://www.paliverse.org) | [Docs](https://digitalpalidictionary.github.io/integrations/paliverse/)  
 [Simsapa Dhamma Reader](https://simsapa.github.io/) | [Docs](https://digitalpalidictionary.github.io/integrations/simsapa/)    
 [sutamaya](https://sutamaya.org/) | [Docs](https://digitalpalidictionary.github.io/integrations/sutamaya/)  
 [Sutta Central](https://suttacentral.net/) | [Docs](https://digitalpalidictionary.github.io/integrations/sutta_central/)  
+[Sutta Central Express](https://suttacentral.express/) | [Docs](https://digitalpalidictionary.github.io/integrations/sutta_central_express/)  
+[Sutta Central Now](https://suttacentral.now/) | [Docs](https://digitalpalidictionary.github.io/integrations/sutta_central_now/)  
 [Sutta Central Voice](https://www.sc-voice.net/#/sutta/dn15:0.1/en/sujato) | Docs  
 [The Buddha's Words](https://thebuddhaswords.net/mn/mn1.html#content) | [Docs](https://digitalpalidictionary.github.io/integrations/tbw/)  
 [Tipiṭaka Pali Reader](https://americanmonk.org/tipitaka-pali-reader/) | [Docs](https://digitalpalidictionary.github.io/integrations/tpr/)  

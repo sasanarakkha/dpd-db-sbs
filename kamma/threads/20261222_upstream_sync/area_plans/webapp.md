@@ -32,7 +32,7 @@ Importing either app rewrites `static/dpd.css` from `identity/css`; after the pu
 
 ## Literal items
 
-- [ ] **1. `sync-fast`** data_classes.py: `VariantData` gains `fold`, `rows_shown`, `row_count`, `folded`. The variants exporter needs this, so it goes first.
+- [x] **1. `sync-fast`** data_classes.py: `VariantData` gains `fold`, `rows_shown`, `row_count`, `folded`. The variants exporter needs this, so it goes first.
 
 File `exporter/webapp/data_classes.py`
 
@@ -74,7 +74,7 @@ Verify: `uv run ruff check exporter/webapp/data_classes.py && uv run pyright exp
 
 Structural refactor: constructor signature only; items 2 and 3 carry it to the shadows.
 
-- [ ] **2. `sync-fast`** data_classes_ru.py: the same class
+- [x] **2. `sync-fast`** data_classes_ru.py: the same class
 
 File `exporter/webapp/data_classes_ru.py`
 
@@ -116,7 +116,7 @@ Verify: `uv run ruff check exporter/webapp/data_classes_ru.py && uv run pyright 
 
 Structural refactor: same signature change as item 1.
 
-- [ ] **3. `sync-fast`** toolkit_ru.py: `fold_variants`
+- [x] **3. `sync-fast`** toolkit_ru.py: `fold_variants`
 
 File `exporter/webapp/toolkit_ru.py`
 
@@ -151,7 +151,7 @@ Verify: `uv run ruff check exporter/webapp/toolkit_ru.py && uv run pyright expor
 
 Structural refactor: signature only.
 
-- [ ] **4. `sync-fast`** test_shadow_parity.py: whitelist what main_ru.py skips on purpose
+- [x] **4. `sync-fast`** test_shadow_parity.py: whitelist what main_ru.py skips on purpose
 
 File `tests/test_shadow_parity.py`
 
@@ -181,7 +181,7 @@ Verify: `uv run ruff check tests/test_shadow_parity.py`
 
 Structural refactor: none found.
 
-- [ ] **5. `sync-fast`** variant.html, RU and SBS: folding. RU also gets the plural macro and the RU docs link.
+- [x] **5. `sync-fast`** variant.html, RU and SBS: folding. RU also gets the plural macro and the RU docs link.
 
 File `exporter/webapp/ru_templates/variant.html`
 
@@ -375,7 +375,7 @@ Verify: `grep -c 'variant-more hidden' exporter/webapp/ru_templates/variant.html
 
 Structural refactor: none found.
 
-- [ ] **6. `sync-fast`** dpd_headword.html, RU and SBS: ePitaka and SC Now; SBS also loses the unused second sets block.
+- [x] **6. `sync-fast`** dpd_headword.html, RU and SBS: ePitaka and SC Now; SBS also loses the unused second sets block.
 
 File `exporter/webapp/ru_templates/dpd_headword.html`
 
@@ -494,7 +494,7 @@ Verify: `grep -c 'epitaka_link\|sc_now_link' exporter/webapp/ru_templates/dpd_he
 
 Structural refactor: dead block removal in SBS (RU never had it).
 
-- [ ] **7. `sync-fast`** Summary arrows: hide the second link from screen readers and the Tab key (24 files)
+- [x] **7. `sync-fast`** Summary arrows: hide the second link from screen readers and the Tab key (24 files)
 
 Run exactly:
 
@@ -530,7 +530,7 @@ Verify: `grep -l 'aria-hidden="true" tabindex="-1">►</a>' exporter/webapp/ru_t
 
 Structural refactor: none found.
 
-- [ ] **8. `sync-fast`** New `welcome.html` in both folders, and the render check script
+- [x] **8. `sync-fast`** New `welcome.html` in both folders, and the render check script
 
 Create `exporter/webapp/ru_templates/welcome.html`:
 
@@ -683,7 +683,7 @@ Structural refactor: none found.
 
 ## Difficult items
 
-- [ ] **9. `sync-pro`** `exporter/webapp/static/app.js`: 3-way merge
+- [x] **9. `sync-pro`** `exporter/webapp/static/app.js`: 3-way merge
 
 Base is `git show ee38f7a84781d8758ce0633822e8660ec31169d9:exporter/webapp/static/app.js`, upstream is the same path at
 `8dd95f5c096465faea2bcfb9121b76b18268f52c`. Put both in `temp/sync_webapp/` and use `git merge-file`. Expect exactly 2 conflicts:
@@ -700,7 +700,7 @@ Verify: `node --check exporter/webapp/static/app.js`; `grep -c 'DPD_DESCRIPTION'
 
 Structural refactor: yes, inside this file only (`render`, `startRequest`, `cancelRequests`). It has no shadow.
 
-- [ ] **10. `sync-pro`** `exporter/webapp/main_ru.py`
+- [x] **10. `sync-pro`** `exporter/webapp/main_ru.py`
 
 Mirror upstream `main.py`:
 - `/search_json` and `/sbs/search_json`: `lazy` and `fold` parameters, `split_hidden_panels` when lazy.
@@ -722,7 +722,7 @@ Verify: ruff, pyright and pyrefly from item 14 group A.
 
 Structural refactor: yes, the moved globals block described above.
 
-- [ ] **11. `sync-pro`** `exporter/webapp/sbs_templates/home.html`
+- [x] **11. `sync-pro`** `exporter/webapp/sbs_templates/home.html`
 
 3-way merge as in item 9 with upstream `exporter/webapp/templates/home.html`; expect 3 conflicts. Take all of upstream's change:
 prepaint script, `search-pending` class, `id="settings-pane"`, 12 versioned asset links, tab roles and labels, Velthuis table,
@@ -739,7 +739,7 @@ Verify: `grep -c '?v={{ webapp_asset_version }}' exporter/webapp/sbs_templates/h
 
 Structural refactor: none found beyond the listed parts.
 
-- [ ] **12. `sync-pro`** `exporter/webapp/ru_templates/home.html`
+- [x] **12. `sync-pro`** `exporter/webapp/ru_templates/home.html`
 
 Same upstream parts, exclusions and checks as item 11 (expect 15 conflicts, because the text is translated). Finish item 11
 first and use it as the structure to follow. Keep all existing Russian text and links, including the current «отчистить».
@@ -773,7 +773,7 @@ Verify: the two greps from item 11, on this file.
 
 Structural refactor: none found beyond the listed parts.
 
-- [ ] **13. `sync-pro`** Render check
+- [x] **13. `sync-pro`** Render check
 
 Run `uv run python temp/sync_webapp/render_check.py`. Expect `all render checks passed`.
 It covers, for `/` and `/sbs`: element ids against upstream's home page, asset versions and caching, description, welcome text,
@@ -783,7 +783,7 @@ variant folding and plurals, `/gd`, `/dq_search`, `/robots.txt`, and that `/llms
 Run once while planning, before the pull: it ran to the end and reported 35 failures, all for features not ported yet. Its
 passing side has not been seen, so if a check fails after porting, check the script as well as the port.
 
-- [ ] **14. `sync-pro`** Final checks, then delete `temp/sync_webapp/`
+- [x] **14. `sync-pro`** Final checks, then delete `temp/sync_webapp/`
 
 Groups A to C are independent and can run in parallel. Run C with the variable exactly as shown.
 
@@ -829,3 +829,19 @@ run, because they arrive with the pull.
 
 RU and SBS, desktop and phone width: History and Settings open and close; `/?q=dhamma` and `/sbs?q=dhamma`; several panels; ṃ/ṁ
 switch; audio; Database Query search, preset and export. The query tab's own messages are in English on the RU page, as decided.
+
+## Execution record, items 9-14
+
+- app.js: 2 conflicts as planned. Both start messages have the `DPD_DESCRIPTION` line.
+- main_ru.py: as planned. Deviation in layout only: upstream's three `globals.update` calls are one `template_globals` dict,
+  applied to both template sets, so the values are not written twice.
+- SBS home: 3 conflicts (email link and RSS, DPD tab opening tag, settings pane opening tag).
+- RU home: merged against the finished SBS page, so 14 conflicts instead of 15. All took the new structure with Russian text.
+- `render_check.py`: all render checks passed.
+- Group A: clean, except the old `psutil` stub warning.
+- Group B: 245 passed, 1 skipped, 1 failed (`sutta_central_exporter_ru.py` parity, exporters area). Upstream template tests, plus
+  test_font_fallbacks, test_site_facts and test_precompressed_index: 84 passed.
+- Group C: test_dps_webapp_observability 3 passed. The other three files passed. test_variant_webapp was run too: its 4 "ca" route
+  tests fail because `lookup.variant` is empty in the live database; the rest pass.
+- Extra: headless Chrome on RU and SBS at 1280 and 390 px, no script errors.
+- Registry text above is still correct.

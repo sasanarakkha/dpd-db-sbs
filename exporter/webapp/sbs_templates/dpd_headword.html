@@ -237,6 +237,17 @@
         </tr>
         {% endif %}
 
+        {% if d.su.epitaka_link %}
+        <tr>
+            <th>
+                ePitaka
+            </th>
+            <td>
+                <a href="{{ d.su.epitaka_link }}">Open in ePitaka</a>
+            </td>
+        </tr>
+        {% endif %}
+
         {% if d.su.cst_code %}
         <tr>
             <th>
@@ -478,6 +489,18 @@
             <td>
                 <a href="{{ d.su.sc_express_link }}" target="_blank">{{
                     d.su.sc_express_link }}</a>
+            </td>
+        </tr>
+        {% endif %}
+
+        {% if d.su.sc_now_link %}
+        <tr>
+            <th>
+                SC Now
+            </th>
+            <td>
+                <a href="{{ d.su.sc_now_link }}" target="_blank">{{
+                    d.su.sc_now_link }}</a>
             </td>
         </tr>
         {% endif %}
@@ -1646,19 +1669,6 @@
                 target="_blank">
                 Fix it here</a>.
         </p>
-    </div>
-    {% endif %} {% if d.i.needs_sets_button %}
-    <div id="sets_{{d.i.lemma_1_}}" class="dpd content hidden">
-        {% for f in d.fs %} {% if loop.index0 == 0 %}
-        <p class="heading underlined">{% else %}</p>
-
-        <p class="heading underlined overlined">
-            {% endif %}
-            <b>{{d.i.lemma_clean}}</b>
-            belongs to the set of
-            <b>{{f.set}}</b>
-        </p>
-        {{f.html|safe}} {% endfor %}
     </div>
     {% endif %}
 

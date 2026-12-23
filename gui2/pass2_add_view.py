@@ -8,6 +8,7 @@ import flet as ft
 from sqlalchemy import or_
 
 from db.models import DpdHeadword, Lookup
+from gui2.additions_manager import _contributor_from_origin
 from gui2.contributor_proposal import proposal_fields
 from gui2.dpd_fields import DpdFields
 from gui2.dpd_fields_commentary import DpdCommentaryField
@@ -49,6 +50,8 @@ LABEL_WIDTH = 250
 BUTTON_WIDTH = 250
 LABEL_COLOUR = ft.Colors.GREY_500
 HIGHLIGHT_COLOUR = ft.Colors.BLUE_200
+# Origin is not a Pass1 Add field (the form sets it), but a Pass2 editor wants to see it.
+PASS1_FILTER_FIELDS = [*PASS1_FIELDS, "origin"]
 
 
 class Pass2AddView(ft.Column, PopUpMixin):
@@ -485,6 +488,15 @@ class Pass2AddView(ft.Column, PopUpMixin):
         self._message_field.value = message
         self.page.update()
 
+    async def _copy_lemma(self, lemma_1: str) -> bool:
+        """Copy lemma_1 to the clipboard. A browser can refuse the copy, and
+        that must never cut off the rest of a save."""
+        try:
+            await ft.Clipboard().set(lemma_1)
+        except Exception:
+            return False
+        return True
+
     def add_headword_to_examples_and_commentary(self) -> None:
         # add headword to example_1 example_2 and commentary
         # if self.headword:
@@ -722,7 +734,7 @@ class Pass2AddView(ft.Column, PopUpMixin):
         elif filter_type == "word":
             visible_fields = WORD_FIELDS
         elif filter_type == "pass1":
-            visible_fields = PASS1_FIELDS
+            visible_fields = PASS1_FILTER_FIELDS
 
         self.dpd_fields.filter_fields(visible_fields)
         self.page.update()
@@ -805,6 +817,8 @@ class Pass2AddView(ft.Column, PopUpMixin):
         if self._filter_radios.value == "sutta":
             self._apply_sutta_prefill()
             self.dpd_fields.filter_fields(SUTTA_FIELDS)
+        elif self._filter_radios.value == "pass1":
+            self.dpd_fields.filter_fields(PASS1_FILTER_FIELDS)
         else:
             self._filter_radios.value = "all"  # Reset filter to 'all'
         self.headword_original = None  # Resetting the original data reference
@@ -1063,13 +1077,19 @@ class Pass2AddView(ft.Column, PopUpMixin):
                         self.current_correction,
                     )
 
-            await ft.Clipboard().set(word_to_save.lemma_1)
+            copied = await self._copy_lemma(word_to_save.lemma_1)
 
             self._update_history_dropdown()
             self.page.update()
-            # clear_all_fields keeps the sutta filter; a finished add should not
-            self._filter_radios.value = "all"
+            # clear_all_fields keeps the sutta filter; a finished add should not.
+            # Pass1 stays, because that work is hundreds of words in a row.
+            if self._filter_radios.value != "pass1":
+                self._filter_radios.value = "all"
             self.clear_all_fields()
+            if not copied:
+                self.update_message(
+                    "Saved, but lemma_1 was not copied (clipboard blocked)"
+                )
             self._show_missing_words_dialog(word_to_save)
         else:
             self.update_message(f"Commit failed: {message}")
@@ -1283,8 +1303,11 @@ class Pass2AddView(ft.Column, PopUpMixin):
 
             # Update message with lemma if available
             lemma = addition_data.get("lemma_1", "unknown")
+            # the queue merges every contributor's file: name this word's sender
+            contributor = _contributor_from_origin(origin, prefix="additions_")
             self.update_message(
-                f"Loaded addition for {lemma}. {additions_remaining} additions remaining."
+                f"{contributor}: Loaded {lemma}. "
+                f"{additions_remaining} additions remaining."
             )
 
         except Exception as ex:  # noqa: BLE001
@@ -1341,13 +1364,16 @@ class Pass2AddView(ft.Column, PopUpMixin):
                 self.add_headword_to_examples_and_commentary()
 
             lemma_1 = headword.lemma_1 if headword else values.get("lemma_1", word)
-            await ft.Clipboard().set(lemma_1)
+            copied = await self._copy_lemma(lemma_1)
 
             remaining = self._x_manager.remaining_count()
+            note = (
+                "lemma_1 copied" if copied else "lemma_1 NOT copied: clipboard blocked"
+            )
             self.update_message(
-                f"[{remaining}] {word}: {comment} (lemma_1 copied)"
+                f"[{remaining}] {word}: {comment} ({note})"
                 if comment
-                else f"[{remaining}] {word} (lemma_1 copied)"
+                else f"[{remaining}] {word} ({note})"
             )
         except Exception as ex:  # noqa: BLE001
             self._x_manager.requeue(word, data)
@@ -1568,6 +1594,10 @@ class Pass2AddView(ft.Column, PopUpMixin):
         are simply not added this time."""
 
         if not self._missing_words_switch.value:
+            return
+
+        # A pass1 word has no meaning_1, so it has no example to add.
+        if not word_to_save.meaning_1:
             return
 
         sections = self._find_missing_eg_words(word_to_save)

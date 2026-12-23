@@ -1,3 +1,8 @@
+{% macro ru_plural(n, one, few, many) -%}
+{%- if n % 10 == 1 and n % 100 != 11 -%}{{ one }}
+{%- elif n % 10 in [2, 3, 4] and n % 100 not in [12, 13, 14] -%}{{ few }}
+{%- else -%}{{ many }}{%- endif -%}
+{%- endmacro %}
 <h3 class="dpd" id="variants: {{ d.headword|safe }}">отличные формы: {{ d.headword|safe }}</h3>
 <div class="dpd">
     <table class="variants">
@@ -8,11 +13,13 @@
             <th>отличная форма</th>
         </tr>
 
+        {# rows past the first few of a folded list start hidden, see dpd.js #}
+        {% set row = namespace(n=0) %}
         {% set old_corpus = None %}
         {% for corpus, data2 in d.variants.items() %}
 
         {% if old_corpus != corpus %}
-        <tr>
+        <tr{% if d.folded and row.n >= d.rows_shown %} class="variant-more hidden"{% endif %}>
             <td colspan="4">
                 <hr class="dpd">
             </td>
@@ -21,19 +28,27 @@
 
         {% for book, data3 in data2.items() %}
         {% for data4 in data3 %}
-        <tr>
+        <tr{% if d.folded and row.n >= d.rows_shown %} class="variant-more hidden"{% endif %}>
             <td>{{ corpus }}</td>
             <td>{{ book }}</td>
             <td>{{ data4[0] }}</td>
             <td>{{ data4[1] }}</td>
         </tr>
+        {% set row.n = row.n + 1 %}
         {% endfor %}
         {% endfor %}
 
         {% set old_corpus = corpus %}
         {% endfor %}
     </table>
+    {% if d.folded %}
+    {% set show_all %}показать {{ d.row_count }} {{ ru_plural(d.row_count, "отличную форму", "отличные формы", "отличных форм") }}{% endset %}
+    <p>
+        <button type="button" class="variants-more dpd-link" aria-expanded="false"
+            data-more="{{ show_all }}" data-less="свернуть">{{ show_all }}</button>
+    </p>
+    {% endif %}
     <p class="dpd-footer">
-        Для подробностей, пожалуйста, <a class="dpd-link" href='https://digitalpalidictionary.github.io/features/variants/' target='_blank'>читайте документацию</a>.
+        Для подробностей, пожалуйста, <a class="dpd-link" href='https://devamitta.github.io/dpd.rus/features/variants/' target='_blank'>читайте документацию</a>.
     </p>
 </div>
