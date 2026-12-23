@@ -11,13 +11,13 @@ from gui2.dpd_fields_functions import clean_lemma_1
 from gui2.dps_fields import DpsFields
 from gui2.dps_db_helpers import fetch_ru, fetch_sbs
 from gui2.dps_fields_lists import VIB_FIELDS, CLASS_FIELDS
+from gui2.dps_preview import dps_preview_and_confirm
 from gui2.dps_example_field import DpsExampleField
 from gui2.history import HistoryManager
 from gui2.mixins import PopUpMixin
 from gui2.toolkit import ToolKit
 from gui2.ui_utils import field_border
 from tools.paths_dps import DPSPaths
-from tools.fast_api_utils_dps import request_dpd_server
 
 LABEL_WIDTH = 250
 BUTTON_WIDTH = 250
@@ -66,6 +66,7 @@ class DpsView(ft.Column, PopUpMixin):
         self.ru_word: Russian | None = None
         self.sbs_word: SBS | None = None
         self.tests_passed: bool = False
+        self._preview_open: bool = False
 
         # Load translation examples from CSV file
         self._formatted_translation_hint = self._load_translation_examples()
@@ -464,13 +465,16 @@ class DpsView(ft.Column, PopUpMixin):
         # Run DPS tests using enhanced test manager with interactive dialog
         self.dps_test_manager.run_all_tests(self, test_values)
 
-    def _click_update_db(self, e: ft.Event[ft.Button]) -> None:
+    async def _click_update_db(self, e: ft.Event[ft.Button]) -> None:
+        """Preview the word, then write it to the db only if Save is clicked."""
+        # a second click can arrive before the client shows the dialog
+        if self._preview_open:
+            return
+
         # Check if tests have been run and passed
         if not self.tests_passed:
             self.update_message("tests first")
             return
-
-        self.update_message("Updating DB...")
 
         # Get current headword ID
         dpd_id_field = self.dps_fields.fields.get("dps_id")
@@ -483,6 +487,32 @@ class DpsView(ft.Column, PopUpMixin):
         except ValueError:
             self.update_message("Error: Invalid headword ID")
             return
+
+        def release() -> None:
+            self._preview_open = False
+
+        async def save() -> None:
+            try:
+                self._save_previewed_word(headword_id, e)
+            finally:
+                release()
+
+        self._preview_open = True
+        try:
+            await dps_preview_and_confirm(
+                self._page,
+                self._db.db_session,
+                headword_id,
+                self._get_current_field_values(),
+                save,
+                release,
+            )
+        except Exception:
+            release()
+            raise
+
+    def _save_previewed_word(self, headword_id: int, e: ft.Event[ft.Button]) -> None:
+        self.update_message("Updating DB...")
 
         # Update Russian table
         self._update_russian_table(headword_id)
@@ -500,8 +530,6 @@ class DpsView(ft.Column, PopUpMixin):
                 self.dps_history_manager.add_item(
                     self.headword.id, self.headword.lemma_1
                 )
-                request_dpd_server(str(self.headword.id))
-
                 self._update_history_dropdown()
                 self._page.update()
 

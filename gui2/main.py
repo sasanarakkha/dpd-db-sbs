@@ -16,7 +16,6 @@ from gui2.dpd_fields_classes import DpdTextField
 from gui2.shortcuts_dialog import ShortcutGroup, build_shortcuts_dialog
 from gui2.toolkit import ToolKit
 from gui2.ui_utils import cancel_top_dialog, is_dialog_open, show_global_snackbar
-from tools.fast_api_utils_dps import start_dpd_server
 from tools.printer import printer as pr
 from tools.server_mode import is_headless_server
 
@@ -1049,12 +1048,6 @@ def main(page: ft.Page) -> None:
         except Exception as e:
             pr.red(f"could not release the replaced app: {e}")
     print(f"App initialized in {time.time() - start_time:.2f}s")
-
-    # DPS local: the DPS tab opens the RU/SBS webapp page after saving. Start it
-    # after the UI has painted so it never delays the window appearing.
-    start_time = time.time()
-    start_dpd_server()
-    print(f"FastAPI server started in {time.time() - start_time:.2f}s")
 
     if page.web and is_headless_server():
         elapsed = time.monotonic() - server_lifecycle.PROCESS_START

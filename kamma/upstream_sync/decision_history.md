@@ -29,7 +29,7 @@ to registered files, RU/SBS/Tamil features, and the owner's working tools.
 | `db/models.py` | Apply upstream hunks; keep RU/SBS/Tamil/Sinhala tables and relationships | 1 June A1, 12 June, July D4, November D3 |
 | `pyproject.toml` | Upstream wholesale; re-add only local-only dependencies still in use | 1 June, 12 June, July D6, November D5 |
 | `tools/ai_models.json` | Always keep local | 1 June C, July D8 |
-| `gui2/main.py` | Port upstream features; keep the DPS tab and `fast_api_utils_dps` | April D3, July D5, November D4 |
+| `gui2/main.py` | Port upstream features; keep the DPS tab. The webapp launcher `fast_api_utils_dps` is gone since 2026-12-23 | April D3, July D5, November D4, December |
 | Personal `gui2/data/*_deva.json` files | Never overwrite; only these files, not the whole folder | 1 June A.2 |
 | English-only extras (RSS feed, English-branded docs header) | Skip on RU/SBS surfaces | 1 June |
 | New upstream path attributes unused locally | Do not copy into `paths_ru.py` / `paths_dps.py` | 1 June |
@@ -41,8 +41,12 @@ to registered files, RU/SBS/Tamil features, and the owner's working tools.
 
 ## Where the owner's answer added something: discuss similar cases
 
+- **An old ruling can expire.** November D10 kept the DPS tab on the old page, and this sync applied it
+  silently; the owner then saw it as something overlooked (December). When a settled ruling makes a fork
+  screen differ from the upstream one the owner also uses, name it at plan approval.
 - **Behaviour the owner uses daily.** Upstream's new preview was accepted for Pass2Add, but the DPS tab
-  must keep opening the RU/SBS page after saving (November D10).
+  was to keep opening the RU/SBS page after saving (November D10). Replaced on 2026-12-23: the DPS tab
+  follows upstream's preview before saving, with the SBS page (`gui2/dps_preview.py`).
 - **Optional features for RU/SBS.** The agent suggested skipping one of four webapp features; the owner
   took all four (November D11).
 - **Russian wording.** The owner chose proper three-form plurals and picks the exact phrases. Always

@@ -124,5 +124,23 @@
       "tools/version.py"
     ],
     "reason": "Deliberate parity skip (November retrospective)."
+  },
+  {
+    "sync_commit": "29aa333baa938106dde95739ea45e9de6a363939",
+    "source": "exporter/goldendict/javascript/",
+    "shadow": "exporter/goldendict/ru_components/javascript/",
+    "changed_paths": [
+      "exporter/goldendict/javascript/variants.js"
+    ],
+    "reason": "variants.js is loaded only by the shared English variants exporter; RU has no variants exporter."
+  },
+  {
+    "sync_commit": "29aa333baa938106dde95739ea45e9de6a363939",
+    "source": "gui2/dpd_fields_examples.py",
+    "shadow": "gui2/dps_example_field.py",
+    "changed_paths": [
+      "gui2/dpd_fields_examples.py"
+    ],
+    "reason": "Only the `KVa` label in `book_codes` changed; the shadow uses upstream's `book_codes`, so it has the new label already."
   }
 ]

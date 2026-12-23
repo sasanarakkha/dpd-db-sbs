@@ -161,7 +161,8 @@ Consequence: `render_preview` and a real `App(page)` with the DPS tab are not co
 ## For the user to check in Stage 4 (`uv run flet run gui2/main.py`)
 
 1. The window opens, DPS is right after Pass2Add, and hovering over the tab shows its text.
-2. DPS: load a word, Test, Update DB; the `/sbs/` page opens in the browser.
+2. DPS: load a word, Test, Update DB; the SBS preview opens in the browser with the unsaved Russian and SBS
+   values. Cancel writes nothing and keeps the form; Save writes and clears it. (Changed 2026-12-23.)
 3. Pass2Add: the preview now shows the inflection table and plays audio.
 4. Fonts are still large and light/dark still follows the OS. The Sandhi tab's labels are slightly larger than before.
 5. The DB tab opens with upstream's new default filter.

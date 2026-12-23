@@ -144,6 +144,7 @@ def get_upstream_ever_added_paths(ref: str) -> set[str]:
             "core.quotePath=false",
             "log",
             ref,
+            "--no-renames",
             "--diff-filter=A",
             "--name-only",
             "-z",

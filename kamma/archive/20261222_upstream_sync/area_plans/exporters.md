@@ -371,7 +371,7 @@ W1-W6 have no structural refactor or union types.
 
 ## For the orchestrator
 
-- [ ] After the sync commit, add this entry to `kamma/upstream_sync/reviewed_shadow_noops.json`, with the SHA of
+- [x] After the sync commit, add this entry to `kamma/upstream_sync/reviewed_shadow_noops.json`, with the SHA of
   that commit in `sync_commit`:
 ```json
 {

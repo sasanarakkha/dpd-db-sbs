@@ -135,7 +135,9 @@ def add_all_additions_with_new_ids() -> None:
             db_session.add(new_headword)
             db_session.commit()
             processed_count += 1
-            successful_id_map[old_id_str] = new_id
+            # gui2 keys are "{username}_{id}", but the TSV files hold the bare id.
+            tsv_id = str(addition_data.get("id", old_id_str))
+            successful_id_map[tsv_id] = new_id
         except Exception as e:  # noqa: BLE001
             db_session.rollback()
             pr.red(

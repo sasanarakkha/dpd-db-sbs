@@ -22,6 +22,8 @@ only permitted fix is to copy the exact upstream solution and re-apply the liste
 - Read your area's paths in `prep_manifest.json`, their `registry.json` entries, and the real
   upstream diffs (`git diff <from>..<to> -- <path>`).
 - Classify every path: port / mirror / preserve / discuss / inspired / skip.
+- Probe on a copy of `dpd.db`, never the live one. Functions can commit despite their names
+  (`generate_root_matrix()`), and importing `exporter/webapp/main_ru.py` opens the live db writable.
 - Check each claim against the files before writing it down, including "absent" and "unused".
 - Write `<thread_dir>/findings/<area>.md`.
 

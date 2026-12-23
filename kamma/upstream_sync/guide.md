@@ -435,6 +435,17 @@ Recurring pitfalls captured from past sync runs. Check these before declaring a 
   missing one with `git update-index --add --cacheinfo 160000,<sha>,<path>` and commit the
   pointer alone.
 
+- **`unique_paths` only blocks deletion (December 2026).** The pull still overwrites such a file if
+  upstream has the same path. To keep local content, list the file in `modified_upstream_files` or
+  `no_sync_files`.
+
+- **The smoke test rewrites tracked files (December 2026).** After it, run `git status` and restore
+  `exporter/kindle/ru_components/epub/OEBPS/` and `shared_data/changed_templates` if only the test
+  changed them.
+
+- **Count files for the commit title after staging (December 2026).** Use
+  `git diff --cached --name-only`; `git status --short` shows a new folder as one entry.
+
 ---
 
 ## Registry Categories

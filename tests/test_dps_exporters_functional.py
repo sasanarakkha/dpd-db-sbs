@@ -246,14 +246,13 @@ class TestWebappRu:
         assert isinstance(webapp, FastAPI)
 
         # Check routes exist
-        routes = [route.path for route in webapp.routes]
+        routes = [getattr(route, "path", None) for route in webapp.routes]
         assert "/" in routes
         assert "/search_json" in routes
         assert "/sbs/search_json" in routes
 
 
 class TestGuiMain:
-    @patch("gui2.main.start_dpd_server")
     @patch("gui2.main.ft.Page")
     @patch("gui2.main.ToolKit")
     @patch("gui2.global_tab_view.GlobalTabView")
@@ -286,7 +285,6 @@ class TestGuiMain:
         mock_global,
         mock_toolkit,
         mock_page,
-        mock_server,
     ):
         """Test GUI App class initialization."""
 

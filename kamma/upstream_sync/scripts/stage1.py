@@ -125,7 +125,9 @@ def build_default_steps(thread_dir: Path) -> list[Stage1Step]:
         Stage1Step(
             name="git fetch upstream",
             remediation="resolve the git fetch failure (network access or 'upstream' remote config)",
-            run=lambda: run_subprocess_step(["git", "fetch", "upstream"]),
+            run=lambda: run_subprocess_step(
+                ["git", "fetch", "--no-recurse-submodules", "upstream"]
+            ),
         ),
         Stage1Step(
             name="prep analyzer",

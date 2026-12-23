@@ -1,8 +1,17 @@
 """Tests for apply_all_additions: ebt_count field coercion and TSV ID replacement logic."""
 
+import importlib
+import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+import db.db_helpers
+from db.models import Base, DpdHeadword
 
 
 # ── ebt_count coercion ──────────────────────────────────────────────────────
@@ -93,3 +102,64 @@ def test_process_file_strips_outer_quotes_for_lookup(tmp_path: Path) -> None:
     _run_process_file(tsv, {"42": 999})
     rows = _read_tsv(tsv)
     assert rows[0][0] == '"999"'
+
+
+# ── Whole script ─────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "key, entry_id",
+    [
+        ("deva_100", {"id": 100}),
+        ("deva_100", {"id": "100"}),
+        ("100", {}),
+    ],
+    ids=["username key", "id saved as text", "old numeric key"],
+)
+def test_added_word_gets_new_id_in_tsv_files(
+    key: str,
+    entry_id: dict[str, int | str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Runs the real script against an in-memory database and temp files."""
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    additions_path = tmp_path / "additions_deva.json"
+    additions_path.write_text(
+        json.dumps({key: {**entry_id, "lemma_1": "test"}}), encoding="utf-8"
+    )
+    russian_path = tmp_path / "russian.tsv"
+    sbs_path = tmp_path / "sbs.tsv"
+    for tsv in (russian_path, sbs_path):
+        _write_tsv(tsv, [['"100"', '"new word"'], ['"300"', '"other"']])
+
+    with Session(engine) as session:
+        # The module opens its session on import, so patch before importing.
+        module_name = "scripts.change_in_db.apply_all_additions"
+        monkeypatch.setattr(db.db_helpers, "get_db_session", lambda _path: session)
+        monkeypatch.delitem(sys.modules, module_name, raising=False)
+        module = importlib.import_module(module_name)
+        monkeypatch.delitem(sys.modules, module_name)
+        monkeypatch.setattr(
+            module.Gui2Paths,
+            "for_user",
+            lambda _username: SimpleNamespace(additions_path=additions_path),
+        )
+        monkeypatch.setattr(
+            module,
+            "dpspth",
+            SimpleNamespace(russian_path=russian_path, sbs_path=sbs_path),
+        )
+        monkeypatch.setattr(
+            module, "DatabaseManager", lambda: SimpleNamespace(get_next_id=lambda: 555)
+        )
+
+        module.add_all_additions_with_new_ids()
+
+        headword = session.get(DpdHeadword, 555)
+        assert headword is not None
+        assert headword.lemma_1 == "test"
+
+    for tsv in (russian_path, sbs_path):
+        assert [row[0] for row in _read_tsv(tsv)] == ['"555"', '"300"']

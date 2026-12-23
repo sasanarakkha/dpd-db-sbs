@@ -38,12 +38,6 @@ from gui2.spelling_find_replace_view import SpellingFindReplaceView
 from gui2.translations_view import TranslationsView
 
 
-@pytest.fixture(autouse=True)
-def no_webapp_server_dps(monkeypatch: pytest.MonkeyPatch) -> None:
-    """DPS local: main() starts the RU/SBS webapp; no test may launch it."""
-    monkeypatch.setattr("gui2.main.start_dpd_server", MagicMock())
-
-
 # Tab index -> (view class, the handler its Clear button's on_click calls).
 CLEAR_BUTTON_HANDLERS: dict[int, tuple[type, str]] = {
     1: (TranslationsView, "clear_clicked"),

@@ -1,8 +1,17 @@
 """Tests for apply_all_corrections: field-update logic with ALLOWED_FIELDS filtering."""
 
+import importlib
+import json
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
-from db.models import DpdHeadword
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+import db.db_helpers
+from db.models import Base, DpdHeadword
 
 ALLOWED_FIELDS: set[str] = set(DpdHeadword.__table__.columns.keys()) - {"id", "comment"}  # type: ignore[attr-defined]
 
@@ -83,3 +92,50 @@ def test_allowed_fields_excludes_protected() -> None:
 def test_allowed_fields_includes_meaning() -> None:
     assert "meaning_1" in ALLOWED_FIELDS
     assert "pos" in ALLOWED_FIELDS
+
+
+@pytest.mark.parametrize(
+    "key, entry, expected",
+    [
+        ("deva_7", {"id": 7, "notes": "new"}, "new"),
+        ("deva_7", {"id": "7", "notes": "new"}, "new"),
+        ("7", {"notes": "new"}, "new"),
+        ("deva_7", {"notes": "new"}, "old"),
+    ],
+    ids=["username key", "id saved as text", "old numeric key", "no usable id"],
+)
+def test_correction_is_matched_to_headword(
+    key: str,
+    entry: dict[str, object],
+    expected: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Runs the real script against an in-memory database."""
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    corrections_path = tmp_path / "corrections_deva.json"
+    corrections_path.write_text(json.dumps({key: entry}), encoding="utf-8")
+
+    with Session(engine) as session:
+        session.add(DpdHeadword(id=7, lemma_1="test", notes="old"))
+        session.commit()
+
+        # The module opens its session on import, so patch before importing.
+        module_name = "scripts.change_in_db.apply_all_corrections"
+        monkeypatch.setattr(db.db_helpers, "get_db_session", lambda _path: session)
+        monkeypatch.delitem(sys.modules, module_name, raising=False)
+        module = importlib.import_module(module_name)
+        monkeypatch.delitem(sys.modules, module_name)
+        monkeypatch.setattr(
+            module.Gui2Paths,
+            "for_user",
+            lambda _username: SimpleNamespace(corrections_path=corrections_path),
+        )
+
+        module.apply_all_corrections_from_json()
+
+        session.expire_all()
+        headword = session.get(DpdHeadword, 7)
+        assert headword is not None
+        assert headword.notes == expected

@@ -58,10 +58,10 @@
     {
       "path": "gui2/main.py",
       "discuss": true,
-      "discuss_reason": "Imports fast_api_utils_dps (DPS-specific) and adds DpsView tab. Blind porting would remove this tab and break the DPS GUI.",
+      "discuss_reason": "Adds the DpsView tab, font scaling and the OS theme. Blind porting would remove this tab and break the DPS GUI.",
       "sync_rule": "DISCUSS",
       "local_changes": [
-        "`from tools.fast_api_utils_dps import start_dpd_server`: upstream has had no server launcher since `6cfeac4dd` and deleted `tools/fast_api_utils.py`. The fork keeps its own launcher, called in `main()` after `App(page)`, so the DPS tab can open the RU/SBS page after saving.",
+        "No webapp server is started, as upstream since `6cfeac4dd`. The fork's launcher call was removed on 2026-12-23, when the DPS tab moved to `gui2/dps_preview.py`; `tools/fast_api_utils_dps.py` is now `archive/dps/tools/fast_api_utils_dps.py`. For the RU/SBS webapp run `scripts/cl_dps/dpd-webapp`.",
         "DPS tab: \"DPS\" is the last `TAB_LABELS` entry (index 17), 17 is in `_WARMUP_TAB_ORDER`, and `_view_builders[17]` is `self._make_dps`, which imports `DpsView` locally.",
         "Runtime font scaling patch (module level, after all imports, before `class App`): patches `ft.Text.__init__`, `ft.TextStyle.__init__`, `ft.TextField.__init__`, and `ft.Dropdown.__init__` via `_make_font_scaler` to multiply `size=` / `text_size=` kwargs by `_DPS_FONT_SCALE = 1.4` (using `round()`). No exclusions — all tabs are scaled uniformly. Adjust `_DPS_FONT_SCALE` in `main.py` to retune the app-wide font size. Also patches `DpdTextField.__init__` (post-init): sets `text_size = round(14 * _DPS_FONT_SCALE)` when `text_size is None`, covering fields that omit an explicit `text_size`. DPS files (`dps_view.py`, `dps_fields.py`, `dps_field_mapping.py`) were normalized to upstream-matching explicit sizes (`text_size=14`, `size=12`, etc.) so the global scale renders them at a consistent visual size.",
         "Theme follows the OS light/dark setting (`App.__init__`, line ~153): `page.theme = ft.Theme(font_family=\"Inter\")`, `page.dark_theme = ft.Theme(font_family=\"Inter\")`, `page.theme_mode = ft.ThemeMode.SYSTEM`. Upstream sets `page.theme` with the Inter font and hard-codes `page.theme_mode = ft.ThemeMode.DARK` (its editor colours, including the field border constant in `ui_utils`, were chosen against a dark ground). After each sync re-apply the `dark_theme` line and `ThemeMode.SYSTEM`.",
@@ -77,11 +77,9 @@
         "If DPS adds new widgets with explicit sizes, use upstream-matching values (e.g. `text_size=14`, `size=10`) so the global scale renders them correctly.",
         "If upstream changes the theme setup in `App.__init__` (new `page.theme` fields, a different `theme_mode`), carry the change onto both `theme` and `dark_theme` and keep `ThemeMode.SYSTEM`. Hard-coded dark-ground colours in upstream views may look wrong in light mode.",
         "Upstream `tab_selection()` returning the identity list on desktop (`list(range(len(TAB_LABELS)))`) would silently put DPS back at the end of the tab bar — keep the DPS-after-Pass2Add reorder.",
-        "Upstream `tests/gui2/test_main.py` hard-codes TAB_LABELS (tests/ is skip_sync, so it cannot be registered): after each sync re-append \"DPS\" to its TAB_LABELS (2026-11-05 sync).",
-        "Ports of `tools/fast_api_utils_dps.py` (fork-only, in `unique_paths`): `8080` = server started by the GUI, `8081` = standalone `main_ru.py`. Do not collapse them, and keep `127.0.0.1`.",
-        "`tests/gui2/test_main.py` calls `main(...)`: it needs a local fixture that patches `start_dpd_server`, or the tests start real servers."
+        "Upstream `tests/gui2/test_main.py` hard-codes TAB_LABELS (tests/ is skip_sync, so it cannot be registered): after each sync re-append \"DPS\" to its TAB_LABELS (2026-11-05 sync)."
       ],
-      "why_discuss": "Imports `fast_api_utils_dps` (DPS-specific server launcher) instead of upstream's `fast_api_utils`, and adds `DpsView` tab. Blind porting removes DPS GUI entirely."
+      "why_discuss": "Adds the `DpsView` tab, font scaling and the OS theme. Blind porting removes DPS GUI entirely."
     },
     {
       "path": ".gitignore",
@@ -471,9 +469,24 @@
         "Type-only edits keep the file at 0 errors under `pyright --project /dev/null` and pyrefly: `ft.Event[<control>]` on the event handlers, `cast(list[ft.Control], ...)` on the top and bottom section controls, `cast` in `_get_current_field_values`."
       ],
       "watch_for": [
-        "If upstream changes the `request_dpd_server` signature in `fast_api_utils_dps`, the server calls in `_click_update_db` and related handlers must be updated to match.",
+        "`_click_update_db` follows upstream's preview-before-save flow (`_click_add_to_db` / `_save_previewed_word`): if upstream changes that flow, port it here. Owner decision 2026-12-23, replaces November 2026 D10.",
         "Upstream `Pass2AddView` automation (clone/split/auto/new-word/X-queue/proofreader) is intentionally absent here; only re-evaluate porting if those workflows become relevant to the DPS RU/SBS tab.",
         "Constructor/base-class changes to `ft.Column`/`PopUpMixin` or the `HistoryManager` API will require manual update of `__init__`."
+      ]
+    },
+    "gui2/dps_preview.py": {
+      "upstream": "gui2/preview.py",
+      "divergence_reason": "Upstream's preview renders the English webapp page; the DPS tab needs the SBS page with the form's unsaved Russian and SBS values.",
+      "sync_rule": "inspired_only",
+      "local_changes": [
+        "`render_dps_preview` renders `sbs_templates/dpd_headword.html` with transient `Russian` and `SBS` rows built from the form (`_with_form_values`).",
+        "Loads every headword column before `_copy_of`, because a row expired by a commit would be copied blank.",
+        "`dps_preview_and_confirm` takes the word id and form values. The double-click guard is `DpsView._preview_open`, not upstream's `_owner`/`retire_page`."
+      ],
+      "watch_for": [
+        "Imports from `gui2/preview.py`, private helpers included: `_audio_script`, `_copy_of`, `_family_lists`, `_inflection_table`, `_WordWithRelations`, `open_preview`, `show_preview_dialog`, `write_preview`. A rename upstream breaks the DPS tab.",
+        "The relation lookups and the page wrapper (css, js, audio) repeat upstream's `render_preview`: port changes made there.",
+        "`_with_form_values` must match what `DpsView._update_russian_table` and `_update_sbs_table` write. Covered by `tests/gui2/test_dps_preview.py`."
       ]
     },
     "gui2/dps_fields.py": {
@@ -526,7 +539,8 @@
     "kamma/",
     "exporter/archive/",
     "gui2/data/additions_deva.json",
-    "gui2/data/corrections_deva.json"
+    "gui2/data/corrections_deva.json",
+    "uv.lock"
   ],
   "skip_sync_patterns": [
     "scripts/archive/",
@@ -667,8 +681,7 @@
     "gui2/data/history_deva.json",
     "misc/pat-bi/",
     "scripts/ru_cognate/",
-    "shared_data/ru_cognate/",
-    "tools/fast_api_utils_dps.py"
+    "shared_data/ru_cognate/"
   ],
   "russian_copies": {
     "db/families/family_compound_ru.py": {

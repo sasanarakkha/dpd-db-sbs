@@ -68,9 +68,10 @@ def apply_all_corrections_from_json() -> None:
     failed_count = 0
 
     for word_id_str, correction_data in all_corrections_to_process.items():
+        # gui2 keys are "{username}_{id}", older files used the bare id as key.
         try:
-            word_id = int(word_id_str)
-        except ValueError:
+            word_id = int(correction_data.get("id", word_id_str))
+        except (TypeError, ValueError):
             pr.red(
                 f"  Invalid ID format '{word_id_str}' for correction entry. Skipping."
             )

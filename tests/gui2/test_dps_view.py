@@ -1,5 +1,7 @@
-"""Clear All and Update DB in the DPS tab keep a filter other than "all" working."""
+"""Clear All and Update DB in the DPS tab keep a filter other than "all" working.
+Update DB writes only after Save in the preview dialog."""
 
+import asyncio
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
@@ -52,7 +54,15 @@ def view(monkeypatch: pytest.MonkeyPatch) -> Any:
     view._update_history_dropdown = MagicMock()
     view._update_russian_table = MagicMock()
     view._update_sbs_table = MagicMock()
-    monkeypatch.setattr("gui2.dps_view.request_dpd_server", MagicMock())
+    view._get_current_field_values = MagicMock(return_value={})
+    view._preview_open = False
+    # each preview dialog that opens: its Save and Cancel handlers
+    view.dialogs = []
+
+    async def preview(*args: Any) -> None:
+        view.dialogs.append((args[4], args[5]))
+
+    monkeypatch.setattr("gui2.dps_view.dps_preview_and_confirm", preview)
     return view
 
 
@@ -79,7 +89,9 @@ def test_update_db_reports_no_error_with_a_filter_on(
 ) -> None:
     view._filter_radios.value = filter_type
 
-    view._click_update_db(MagicMock())
+    asyncio.run(view._click_update_db(MagicMock()))
+    save, _ = view.dialogs[0]
+    asyncio.run(save())
 
     view._db.db_session.commit.assert_called_once()
     view._db.db_session.rollback.assert_not_called()
@@ -88,3 +100,35 @@ def test_update_db_reports_no_error_with_a_filter_on(
         "SBS and Russian tables updated",
         "Fields cleared.",
     ]
+
+
+def test_update_db_writes_nothing_before_save_or_after_cancel(view: Any) -> None:
+    asyncio.run(view._click_update_db(MagicMock()))
+    _, cancel = view.dialogs[0]
+    cancel()
+
+    view._update_russian_table.assert_not_called()
+    view._update_sbs_table.assert_not_called()
+    view._db.db_session.commit.assert_not_called()
+    assert view.tests_passed
+    assert view.messages == []
+
+    # the form is free again: the next click opens a new preview
+    asyncio.run(view._click_update_db(MagicMock()))
+    assert len(view.dialogs) == 2
+
+
+def test_a_second_click_opens_no_second_preview(view: Any) -> None:
+    asyncio.run(view._click_update_db(MagicMock()))
+    asyncio.run(view._click_update_db(MagicMock()))
+
+    assert len(view.dialogs) == 1
+
+
+def test_update_db_needs_passed_tests(view: Any) -> None:
+    view.tests_passed = False
+
+    asyncio.run(view._click_update_db(MagicMock()))
+
+    assert view.dialogs == []
+    assert view.messages == ["tests first"]

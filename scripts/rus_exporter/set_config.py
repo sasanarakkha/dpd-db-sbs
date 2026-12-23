@@ -188,7 +188,7 @@ PROFILES: dict[str, dict[str, dict[str, str]]] = {
         "goldendict": {"copy_unzip": "no"},
     },
     "build_full": {
-        "exporter": {"make_variants": "no"},
+        "exporter": {"make_variants": "yes"},
         "generate": {
             "suttas": "yes",
             "grammar": "yes",

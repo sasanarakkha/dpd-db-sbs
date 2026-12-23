@@ -56,7 +56,7 @@ def extract_ast_info(filepath: str) -> dict[str, set[str]] | None:
             if node.module:
                 for alias in node.names:
                     imports.add(f"{node.module}.{alias.name}")
-        elif isinstance(node, ast.FunctionDef):
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             functions.add(node.name)
         elif isinstance(node, ast.ClassDef):
             classes.add(node.name)
@@ -418,6 +418,9 @@ WHITELIST: dict[str, WhitelistEntry] = {
             "helper_text",
             "color",
             "_remove_word_from_spell_errors",
+            # DPS wires focus and blur straight to `_handle_spell_check` (registry)
+            "_handle_on_focus",
+            "_handle_on_blur",
         ],
         "classes": ["DpdMeaningField"],
     },

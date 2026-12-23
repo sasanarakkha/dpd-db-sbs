@@ -2,9 +2,9 @@
 
 ## Status
 
-- **Stage:** 4 (Verification). Stage 3 done; Sync commit landed.
+- **Stage:** 4 CLOSED on 2026-12-23. The user confirmed that all manual testing is finished. Thread archived.
 - **Range:** `ee38f7a84781d8758ce0633822e8660ec31169d9` → `8dd95f5c096465faea2bcfb9121b76b18268f52c`.
-- **Commits landed:** Backup `9ee551261`, Pre-pull `a60d0c182`, Sync (see `git log`).
+- **Commits landed:** Backup `9ee551261`, Pre-pull `a60d0c182`, Sync `29aa333ba`, Close (`#sync: accept 8dd95f5c`).
 - **Checks at the end of Stage 3:** sync tests 250 passed, 1 skipped; registry valid; smoke test 25/25;
   ruff, format and pyright clean. No orphan templates, no missing submodule pointer.
 
@@ -21,19 +21,24 @@
   - 4 in `tests/exporter/webapp/test_variant_webapp.py`: `lookup.variant` is empty until
     `db/variants/main.py` runs.
 - **Upstream PR draft** for two `abbreviations.tsv` typos: end of `area_plans/infra.md`; not opened.
-- **Reported, not fixed:** after a search on `/sbs` the address becomes the RU page (old behaviour).
+- **Not part of this sync:** after a search on `/sbs` the address becomes the RU page (old behaviour).
+  Issue sasanarakkha/dpd-db-sbs#59.
 
-## Stage 4 to do
+## Stage 4 record
 
-1. Run `check_shadow_modifications.py`; add ledger entries for deliberate skips with the Sync commit's SHA.
-   Text for `exporter/goldendict/javascript/` is in `area_plans/exporters.md`.
-2. User's manual checks: `area_plans/webapp.md` "Stage 4, by hand", `area_plans/gui2.md` "For the user to
+1. Done: shadow check clean against `29aa333ba`, two ledger entries added.
+2. Done, confirmed by the user 2026-12-23. Manual checks: `area_plans/webapp.md` "Stage 4, by hand", `area_plans/gui2.md` "For the user to
    check in Stage 4", and the ePitaka and SC Now links in GoldenDict (RU and SBS).
-3. Retrospective, `finalize_accepted_sync.py`, archive, Close commit. Then the Docs session.
+3. Done: the owner reversed November D10 on 2026-12-23. The DPS tab now previews before saving:
+   `gui2/dps_preview.py` (new), `gui2/dps_view.py`, `tests/gui2/test_dps_preview.py` (new),
+   `tests/gui2/test_dps_view.py`, registry, decision history. Checked by the user in the GUI.
+   The GUI no longer starts the webapp; `tools/fast_api_utils_dps.py` is in `archive/dps/tools/`.
+4. Done: retrospective, `finalize_accepted_sync.py`, archive. The Close commit also holds the `apply_all_*` id fix
+   and `make_variants` = "yes" in `scripts/rus_exporter/set_config.py`, both approved by the user.
 
 ## Running counts
 
-- Sessions: 1. Commits: 3. Dispatches: 4 sync-pro (each resumed for plan and edits), 2 sync-fast.
+- Sessions: main 1, close more than 1 (not recorded exactly). Commits: 4 with Close. Dispatches: 4 sync-pro (each resumed for plan and edits), 2 sync-fast.
   Questions asked: 9.
 
 ## Friction notes
@@ -61,9 +66,12 @@
   add `uv.lock` to `no_sync_files`, next to the registered `pyproject.toml`.
 - The smoke test rewrites tracked files (`exporter/kindle/ru_components/epub/OEBPS/`,
   `shared_data/changed_templates`); they had to be restored by hand.
+- The Sync commit title says 569 files, but it holds 584: `git status --short` counts a new folder as one
+  entry. Count with `git diff --cached --name-only` after staging.
 
 ## Next session
 
 - **Model:** ADVANCED (Opus)
-- **User action required first:** the Stage 4 manual checks; only "all is good, proceed" releases the gate.
+- **First:** Docs Translation Track: 225 unchecked items in `kamma/upstream_sync/docs_translation_queue.md`.
+- **Not ours:** `gui2/data/dps_history.json` and `gui2/data/corrections_deva.json` change while the user works in the GUI.
 - **Start prompt:** `/update-upstream`
