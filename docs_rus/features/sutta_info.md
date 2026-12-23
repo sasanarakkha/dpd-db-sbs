@@ -71,6 +71,7 @@
 | **TBW Legacy** | Ссылка на сайт TBW Legacy. По умолчанию скрыта; включается локально через `[dictionary] show_tbw = yes` в `config.ini` |
 | **Dhamma.gift** | Ссылка на сайт Dhamma.gift |
 | **SC Express** | Ссылка на сайт SC Express |
+| **SC Now** | Ссылка на сайт SC Now |
 | **SC Voice** | Ссылка на сайт SC Voice | 
 
 ## Buddha Jayanti Tipiṭaka (BJT)

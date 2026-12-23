@@ -29,6 +29,7 @@ EXPECTED_LOCAL_ONLY: set[str] = {
 # docs/ files that are mirrored via redirect — no translation needed, skip staleness checks
 NO_TRANSLATE: set[str] = {
     "changelog.md",
+    "missing_words.md",
     "newsletters.md",
 }
 

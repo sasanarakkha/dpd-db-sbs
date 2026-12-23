@@ -14,13 +14,15 @@
 
 Нажмите на вкладку **Выделенные определения CST** в левом верхнем углу веб-страницы, чтобы открыть её.
 
-![Вкладка определений DPD](../pics/dpdict.net/dpdict_bd_tab.png)
+![Вкладка определений DPD](../pics/dpdict.net/dpdict_bd_tab_dark.png#only-dark)
+![Вкладка определений DPD](../pics/dpdict.net/dpdict_bd_tab_light.png#only-light)
 
 Есть два поисковых поля.
 
 В первое поле введите определение, которое вы хотите найти.
 
-![Поисковое поле 1](../pics/dpdict.net/dpdict_bd_searchbox1.png)
+![Поисковое поле 1](../pics/dpdict.net/dpdict_bd_searchbox1_dark.png#only-dark)
+![Поисковое поле 1](../pics/dpdict.net/dpdict_bd_searchbox1_light.png#only-light)
 
 > Совет: опускайте последнюю букву слова, так как она часто сливается с *iti* при сандхи.
 
@@ -28,7 +30,8 @@
 
 Результаты отобразятся ниже.
 
-![Результаты поиска](../pics/dpdict.net/dpdict_bd_results.png)
+![Результаты поиска](../pics/dpdict.net/dpdict_bd_results_dark.png#only-dark)
+![Результаты поиска](../pics/dpdict.net/dpdict_bd_results_light.png#only-light)
 
 В результатах вы увидите определяемое слово (выделенное), само определение и окружающий контекст. Источник текста и раздел будут выделены синим.
 
@@ -36,7 +39,8 @@
 
 Существует три различных режима поиска.
 
-![Режимы поиска](../pics/dpdict.net/dpdict_bd_search_modes.png)
+![Режимы поиска](../pics/dpdict.net/dpdict_bd_search_modes_dark.png#only-dark)
+![Режимы поиска](../pics/dpdict.net/dpdict_bd_search_modes_light.png#only-light)
 
 ### 1. Начинается с
 Показывает результаты, **начинающиеся** с введённого слова. Полезно, если вы точно знаете, что ищете.
@@ -53,15 +57,18 @@
 
 Иногда результаты оказываются слишком обширными.
 
-![Слишком много результатов](../pics/dpdict.net/dpdict_bd_too_many.png)
+![Слишком много результатов](../pics/dpdict.net/dpdict_bd_too_many_dark.png#only-dark)
+![Слишком много результатов](../pics/dpdict.net/dpdict_bd_too_many_light.png#only-light)
 
 Тогда можно воспользоваться вторым поисковым полем для уточнения результатов.
 
-![Поисковое поле 2](../pics/dpdict.net/dpdict_bd_searchbox2.png)
+![Поисковое поле 2](../pics/dpdict.net/dpdict_bd_searchbox2_dark.png#only-dark)
+![Поисковое поле 2](../pics/dpdict.net/dpdict_bd_searchbox2_light.png#only-light)
 
 Это значительно сократит число найденных фрагментов.
 
-![Меньше результатов](../pics/dpdict.net/dpdict_bd_less_results.png)
+![Меньше результатов](../pics/dpdict.net/dpdict_bd_less_results_dark.png#only-dark)
+![Меньше результатов](../pics/dpdict.net/dpdict_bd_less_results_light.png#only-light)
 
 Обратите внимание, что слово из второго поиска подсвечено синим в тексте.
 

@@ -28,7 +28,8 @@
 
 ### 6. Словарь с английского на Пали
 
-![epd](../pics/dpdict.net/dpdict_epd.png)
+![epd](../pics/dpdict.net/dpdict_epd_dark.png#only-dark)
+![epd](../pics/dpdict.net/dpdict_epd_light.png#only-light)
 
 ### 7. Словарь с русского на Пали
 

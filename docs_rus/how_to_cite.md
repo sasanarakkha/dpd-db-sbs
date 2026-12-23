@@ -4,28 +4,28 @@ DPD обновляется каждый месяц. Всегда указыва�
 
 ## Словарь
 
-> Bodhirasa Bhikkhu. Digital Pāḷi Dictionary. Version v0.4.20261026. https://doi.org/10.5281/zenodo.22979413
+> Bodhirasa Bhikkhu. Digital Pāḷi Dictionary. Version v0.4.20261124. https://doi.org/10.5281/zenodo.22979413
 
 DOI <https://doi.org/10.5281/zenodo.22979413> всегда ведёт на самый новый релиз.
 
 ## Отдельная словарная статья
 
-> Bodhirasa Bhikkhu. "gacchati 1." *Digital Pāḷi Dictionary*, version v0.4.20261026. <https://dpdict.net/24043>
+> Bodhirasa Bhikkhu. "gacchati 1." *Digital Pāḷi Dictionary*, version v0.4.20261124. <https://dpdict.net/24043>
 
 **Chicago (note)**
 
-> Bodhirasa Bhikkhu, "gacchati 1," *Digital Pāḷi Dictionary*, version v0.4.20261026,
+> Bodhirasa Bhikkhu, "gacchati 1," *Digital Pāḷi Dictionary*, version v0.4.20261124,
 > https://dpdict.net/24043.
 
 **MLA**
 
-> Bodhirasa Bhikkhu. "gacchati 1." *Digital Pāḷi Dictionary*, version v0.4.20261026,
+> Bodhirasa Bhikkhu. "gacchati 1." *Digital Pāḷi Dictionary*, version v0.4.20261124,
 > dpdict.net/24043.
 
 **APA**
 
 > Bodhirasa Bhikkhu. (2026). gacchati 1. In *Digital Pāḷi Dictionary*
-> (version v0.4.20261026). https://dpdict.net/24043
+> (version v0.4.20261124). https://dpdict.net/24043
 
 ## Как узнать версию
 

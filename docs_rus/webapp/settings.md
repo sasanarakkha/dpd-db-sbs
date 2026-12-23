@@ -56,7 +56,8 @@
 
 Скрыть или отобразить краткое изложение результатов в верхней части страницы. Эта настройка включена по умолчанию. 
 
-![summary](../pics/dpdict.net/dpdict_settings_summary_show.png)
+![summary](../pics/dpdict.net/dpdict_settings_summary_show_dark.png#only-dark)
+![summary](../pics/dpdict.net/dpdict_settings_summary_show_light.png#only-light)
 
 ## Показать сандхи символом '
 

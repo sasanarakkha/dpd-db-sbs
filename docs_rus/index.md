@@ -1,6 +1,6 @@
 # Добро пожаловать в Цифровой Пали Словарь
 
-DPD - это богатый возможностями словарь Палийского языка на английском и русском, который работает <a href='https://ru.dpdict.net' target='_blank'>онлайн</a> в GoldenDict, MDict, [DictTango](install/android_dicttango.md), [Kindle](install/kindle.md), на устройствах для чтения через [KOReader](install/koreader.md), или в любом другом приложении, поддерживающем эти форматы.
+DPD - это богатый возможностями словарь Палийского языка на английском и русском, который работает <a href='https://ru.dpdict.net' target='_blank'>онлайн</a>, в [приложении DPD для Android (бета)](install/dpd_app.md), в GoldenDict, MDict, [DictTango](install/android_dicttango.md), [Kindle](install/kindle.md), на устройствах для чтения через [KOReader](install/koreader.md), или в любом другом приложении, поддерживающем эти форматы.
 
 Скачайте последнюю версию с [этой страницы на GitHub](https://github.com/sasanarakkha/dpd-db-sbs/releases/latest/).
 
@@ -14,7 +14,7 @@ DPD - это богатый возможностями словарь Палий
 
 Вот удобное руководство по некоторым [возможностям](features/index.md), доступным в DPD.
 
-Прежде всего, вам нужно установить и настроить GoldenDict, DictTango или MDict на вашем устройстве ([Win](install/win.md) / [Mac](install/mac.md) / [iOS](install/ios.md) / [Linux](install/linux.md) / [Android](install/android_dicttango.md)) или [обновить](install/update.md) раз в месяц, если вы уже установили их.
+Прежде всего, вам нужно установить и настроить GoldenDict, DictTango или MDict на вашем устройстве ([Win](install/win.md) / [Mac](install/mac.md) / [iOS](install/ios.md) / [Linux](install/linux.md) / Android: [приложение DPD](install/dpd_app.md) или [DictTango](install/android_dicttango.md)) или [обновить](install/update.md) раз в месяц, если вы уже установили их.
 
 Затем можно [настроить горячую клавишу](goldendict/hotkey.md), если вы используете Windows или Mac, или попробовать [всплывающее окно](goldendict/scan_popup.md), если вы используете Linux. Это позволит вам щелкнуть любое слово в любом тексте на Пали, и автоматически открыть его в GoldenDict.
 

@@ -12,7 +12,8 @@
 
 (2) Нажмите **Установить**.
 
-![установить в chrome](../pics/extension/chrome_add_to_chrome.png)
+![установить в chrome](../pics/extension/chrome_add_to_chrome_dark.png#only-dark)
+![установить в chrome](../pics/extension/chrome_add_to_chrome_light.png#only-light)
 
 (3) Нажмите **Установить расширение** во всплывающем окне.
 
@@ -25,11 +26,13 @@
 
 (2) Нажмите **Добавить в Firefox**.
 
-![добавить в firefox](../pics/extension/firefox_add_to_firefox_light.png) 
+![добавить в firefox](../pics/extension/firefox_add_to_firefox_dark.png#only-dark)
+![добавить в firefox](../pics/extension/firefox_add_to_firefox_light.png#only-light)
 
 (3) Нажмите **Добавить** во всплывающем окне.
 
-![добавить в firefox](../pics/extension/firefox_add_popup.png)
+![добавить в firefox](../pics/extension/firefox_add_popup_dark.png#only-dark)
+![добавить в firefox](../pics/extension/firefox_add_popup_light.png#only-light)
 
 ## Закрепление расширения
 

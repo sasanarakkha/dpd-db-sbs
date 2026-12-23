@@ -12,231 +12,231 @@ no-translate redirect). Items are checked off as translations land.
 
 ## Pending
 
-- [ ] docs/abbreviations.md
-- [ ] docs/changelog.md
-- [ ] docs/features/deconstructor.md
-- [ ] docs/features/features.md
-- [ ] docs/features/frequency.md
-- [ ] docs/features/grammardict.md
-- [ ] docs/features/rootdict.md
-- [ ] docs/features/sutta_info.md
-- [ ] docs/feedback/add_missing_word.md
-- [ ] docs/feedback/bug_report.md
-- [ ] docs/feedback/correct_mistake.md
-- [ ] docs/how_to_cite.md
-- [ ] docs/index.md
-- [ ] docs/install/browser_extension.md
-- [ ] docs/install/dpd_app.md
-- [ ] docs/install/koreader.md
-- [ ] docs/install/linux.md
-- [ ] docs/install/mac.md
-- [ ] docs/install/win.md
-- [ ] docs/integrations/collated_tipitaka.md
-- [ ] docs/integrations/paliverse.md
-- [ ] docs/integrations/sutta_central.md
-- [ ] docs/integrations/sutta_central_express.md
-- [ ] docs/integrations/sutta_central_now.md
-- [ ] docs/integrations/tpr.md
-- [ ] docs/javascripts/pali_resources.js
-- [ ] docs/missing_words.md
-- [ ] docs/missing_words.pdf
-- [ ] docs/newsletters.md
-- [ ] docs/other_dicts.md
-- [ ] docs/pali_resources.md
-- [ ] docs/pics/collated_tipitaka/apparatus_and_scan.png
-- [ ] docs/pics/collated_tipitaka/multilingual.png
-- [ ] docs/pics/collated_tipitaka/search.png
-- [ ] docs/pics/collated_tipitaka/translation_and_dpd.png
-- [ ] docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_dark.png
-- [ ] docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_light.png
-- [ ] docs/pics/deconstructor/dinnantiādikāpīti_dark.png
-- [ ] docs/pics/deconstructor/dinnantiādikāpīti_light.png
-- [ ] docs/pics/deconstructor/dpd_deconstructor_folder_dark.png
-- [ ] docs/pics/deconstructor/dpd_deconstructor_folder_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_less_results_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_less_results_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_results_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_results_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_search_modes_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_search_modes_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_searchbox1_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_searchbox1_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_searchbox2_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_searchbox2_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_tab_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_tab_light.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_too_many_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_bd_too_many_light.png
-- [ ] docs/pics/dpdict.net/dpdict_deconstructor_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_deconstructor_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dpd_main_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dpd_main_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_columns_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_columns_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_export_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_export_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_filters_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_filters_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_presets_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_presets_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_results_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_results_light.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_tab_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_dq_tab_light.png
-- [ ] docs/pics/dpdict.net/dpdict_epd_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_epd_light.png
-- [ ] docs/pics/dpdict.net/dpdict_fullapge_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_fullapge_light.png
-- [ ] docs/pics/dpdict.net/dpdict_grammar_dict_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_grammar_dict_light.png
-- [ ] docs/pics/dpdict.net/dpdict_help_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_help_light.png
-- [ ] docs/pics/dpdict.net/dpdict_no_results_found_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_no_results_found_light.png
-- [ ] docs/pics/dpdict.net/dpdict_roots_dict_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_roots_dict_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_example_closed_open_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_example_closed_open_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_examples_open_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_examples_open_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_font_size_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_font_size_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_grammar_button_open_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_grammar_button_open_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_grammar_open_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_grammar_open_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_light_dark_mode_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_light_dark_mode_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_niggahita_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_niggahita_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_sans_serif_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_sans_serif_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_summary_hide_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_summary_hide_light.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_summary_show_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_settings_summary_show_light.png
-- [ ] docs/pics/dpdict.net/dpdict_summary_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_summary_light.png
-- [ ] docs/pics/dpdict.net/dpdict_variant_dark.png
-- [ ] docs/pics/dpdict.net/dpdict_variant_light.png
-- [ ] docs/pics/extension/chrome_add_to_chrome_dark.png
-- [ ] docs/pics/extension/chrome_add_to_chrome_light.png
-- [ ] docs/pics/extension/firefox_add_popup_dark.png
-- [ ] docs/pics/extension/firefox_add_popup_light.png
-- [ ] docs/pics/extension/firefox_add_to_firefox_dark.png
-- [ ] docs/pics/extension/firefox_add_to_firefox_light.png
-- [ ] docs/pics/features/1pali2english_dark.png
-- [ ] docs/pics/features/1pali2english_light.png
-- [ ] docs/pics/features/2rootsdict_dark.png
-- [ ] docs/pics/features/2rootsdict_light.png
-- [ ] docs/pics/features/3english2pali_dark.png
-- [ ] docs/pics/features/3english2pali_light.png
-- [ ] docs/pics/features/5helpabbreviations_dark.png
-- [ ] docs/pics/features/5helpabbreviations_light.png
-- [ ] docs/pics/features/compact line_dark.png
-- [ ] docs/pics/features/compact line_light.png
-- [ ] docs/pics/features/compound family2_dark.png
-- [ ] docs/pics/features/compound family2_light.png
-- [ ] docs/pics/features/compound family_dark.png
-- [ ] docs/pics/features/compound family_light.png
-- [ ] docs/pics/features/declension_dark.png
-- [ ] docs/pics/features/declension_light.png
-- [ ] docs/pics/features/devanagari_dark.png
-- [ ] docs/pics/features/devanagari_light.png
-- [ ] docs/pics/features/eng-to-pali_dark.png
-- [ ] docs/pics/features/eng-to-pali_light.png
-- [ ] docs/pics/features/examples_dark.png
-- [ ] docs/pics/features/examples_light.png
-- [ ] docs/pics/features/frequency_dark.png
-- [ ] docs/pics/features/frequency_light.png
-- [ ] docs/pics/features/grammar2_dark.png
-- [ ] docs/pics/features/grammar2_light.png
-- [ ] docs/pics/features/grammar_dark.png
-- [ ] docs/pics/features/grammar_light.png
-- [ ] docs/pics/features/inflected forms_dark.png
-- [ ] docs/pics/features/inflected forms_light.png
-- [ ] docs/pics/features/renumbering_dark.png
-- [ ] docs/pics/features/renumbering_light.png
-- [ ] docs/pics/features/root family_dark.png
-- [ ] docs/pics/features/root family_light.png
-- [ ] docs/pics/features/wiki_dark.png
-- [ ] docs/pics/features/wiki_light.png
-- [ ] docs/pics/features/word_family_dark.png
-- [ ] docs/pics/features/word_family_light.png
-- [ ] docs/pics/feedback/add_a_missing_word_dark.png
-- [ ] docs/pics/feedback/add_a_missing_word_light.png
-- [ ] docs/pics/feedback/feedback_dark.png
-- [ ] docs/pics/feedback/feedback_light.png
-- [ ] docs/pics/feedback/github_issue_dark.png
-- [ ] docs/pics/feedback/github_issue_light.png
-- [ ] docs/pics/feedback/grammar_dark.png
-- [ ] docs/pics/feedback/grammar_light.png
-- [ ] docs/pics/feedback/inflection_dark.png
-- [ ] docs/pics/feedback/inflection_light.png
-- [ ] docs/pics/frequency/aññā-abhidhamma_dark.png
-- [ ] docs/pics/frequency/aññā-abhidhamma_light.png
-- [ ] docs/pics/frequency/aññā-visuddhimagga_dark.png
-- [ ] docs/pics/frequency/aññā-visuddhimagga_light.png
-- [ ] docs/pics/frequency/aññā_dark.png
-- [ ] docs/pics/frequency/aññā_light.png
-- [ ] docs/pics/frequency/frequency-overview_dark.png
-- [ ] docs/pics/frequency/frequency-overview_light.png
-- [ ] docs/pics/frequency/khuddaka_dark.png
-- [ ] docs/pics/frequency/khuddaka_light.png
-- [ ] docs/pics/frequency/vinaya-ṭīkā_dark.png
-- [ ] docs/pics/frequency/vinaya-ṭīkā_light.png
-- [ ] docs/pics/grammar/anupassinā_dark.png
-- [ ] docs/pics/grammar/anupassinā_light.png
-- [ ] docs/pics/grammar/mantavho_dark.png
-- [ ] docs/pics/grammar/mantavho_light.png
-- [ ] docs/pics/paliverse/dictionary_view_dark.png
-- [ ] docs/pics/paliverse/dictionary_view_light.png
-- [ ] docs/pics/paliverse/lookup_dark.png
-- [ ] docs/pics/paliverse/lookup_light.png
-- [ ] docs/pics/paliverse/main_light.png
-- [ ] docs/pics/paliverse/open_text_dark.png
-- [ ] docs/pics/paliverse/open_text_light.png
-- [ ] docs/pics/rootsdict/rootfamily_dark.png
-- [ ] docs/pics/rootsdict/rootfamily_light.png
-- [ ] docs/pics/rootsdict/rootinfo_dark.png
-- [ ] docs/pics/rootsdict/rootinfo_light.png
-- [ ] docs/pics/rootsdict/rootsdict_dark.png
-- [ ] docs/pics/rootsdict/rootsdict_light.png
-- [ ] docs/pics/rootsdict/rootsmatrix_dark.png
-- [ ] docs/pics/rootsdict/rootsmatrix_light.png
-- [ ] docs/pics/sutta_central/click_word_dark.jpg
-- [ ] docs/pics/sutta_central/click_word_light.jpg
-- [ ] docs/pics/sutta_central/views_english_dark.jpg
-- [ ] docs/pics/sutta_central/views_english_light.jpg
-- [ ] docs/pics/sutta_central/views_line_by_line_dark.jpg
-- [ ] docs/pics/sutta_central/views_line_by_line_light.jpg
-- [ ] docs/pics/sutta_central_express/lookup-dark.png
-- [ ] docs/pics/sutta_central_express/lookup-light.png
-- [ ] docs/pics/sutta_central_express/main-view-dark.png
-- [ ] docs/pics/sutta_central_express/main-view-light.png
-- [ ] docs/pics/sutta_central_express/turn-on-dark.png
-- [ ] docs/pics/sutta_central_express/turn-on-light.png
-- [ ] docs/pics/tpr/tpr_click_word_dark.png
-- [ ] docs/pics/tpr/tpr_click_word_light.png
-- [ ] docs/pics/tpr/tpr_grammar_info_dark.png
-- [ ] docs/pics/tpr/tpr_grammar_info_light.png
-- [ ] docs/pics/tpr/tpr_open_grammar_dark.png
-- [ ] docs/pics/tpr/tpr_open_grammar_light.png
-- [ ] docs/robots.txt
-- [ ] docs/stylesheets/extra.css
-- [ ] docs/stylesheets/pali_resources.css
-- [ ] docs/technical/api_endpoints.md
-- [ ] docs/webapp/cst_bold_def.md
-- [ ] docs/webapp/database_query.md
-- [ ] docs/webapp/dictionary_display.md
-- [ ] docs/webapp/index.md
-- [ ] docs/webapp/search.md
-- [ ] docs/webapp/settings.md
-- [ ] docs/webapp/summary.md
+- [x] docs/abbreviations.md
+- [x] docs/changelog.md
+- [x] docs/features/deconstructor.md
+- [x] docs/features/features.md
+- [x] docs/features/frequency.md
+- [x] docs/features/grammardict.md
+- [x] docs/features/rootdict.md
+- [x] docs/features/sutta_info.md
+- [x] docs/feedback/add_missing_word.md
+- [x] docs/feedback/bug_report.md
+- [x] docs/feedback/correct_mistake.md
+- [x] docs/how_to_cite.md
+- [x] docs/index.md
+- [x] docs/install/browser_extension.md
+- [x] docs/install/dpd_app.md
+- [x] docs/install/koreader.md
+- [x] docs/install/linux.md
+- [x] docs/install/mac.md
+- [x] docs/install/win.md
+- [x] docs/integrations/collated_tipitaka.md
+- [x] docs/integrations/paliverse.md
+- [x] docs/integrations/sutta_central.md
+- [x] docs/integrations/sutta_central_express.md
+- [x] docs/integrations/sutta_central_now.md
+- [x] docs/integrations/tpr.md
+- [x] docs/javascripts/pali_resources.js
+- [x] docs/missing_words.md
+- [x] docs/missing_words.pdf
+- [x] docs/newsletters.md
+- [x] docs/other_dicts.md
+- [x] docs/pali_resources.md
+- [x] docs/pics/collated_tipitaka/apparatus_and_scan.png
+- [x] docs/pics/collated_tipitaka/multilingual.png
+- [x] docs/pics/collated_tipitaka/search.png
+- [x] docs/pics/collated_tipitaka/translation_and_dpd.png
+- [x] docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_dark.png
+- [x] docs/pics/deconstructor/bahalamadhukatelanāgabalapicchillādīnaṃ_light.png
+- [x] docs/pics/deconstructor/dinnantiādikāpīti_dark.png
+- [x] docs/pics/deconstructor/dinnantiādikāpīti_light.png
+- [x] docs/pics/deconstructor/dpd_deconstructor_folder_dark.png
+- [x] docs/pics/deconstructor/dpd_deconstructor_folder_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_less_results_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_less_results_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_results_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_results_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_search_modes_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_search_modes_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_searchbox1_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_searchbox1_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_searchbox2_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_searchbox2_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_tab_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_tab_light.png
+- [x] docs/pics/dpdict.net/dpdict_bd_too_many_dark.png
+- [x] docs/pics/dpdict.net/dpdict_bd_too_many_light.png
+- [x] docs/pics/dpdict.net/dpdict_deconstructor_dark.png
+- [x] docs/pics/dpdict.net/dpdict_deconstructor_light.png
+- [x] docs/pics/dpdict.net/dpdict_dpd_main_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dpd_main_light.png
+- [x] docs/pics/dpdict.net/dpdict_dq_columns_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dq_columns_light.png
+- [x] docs/pics/dpdict.net/dpdict_dq_export_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dq_export_light.png
+- [x] docs/pics/dpdict.net/dpdict_dq_filters_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dq_filters_light.png
+- [x] docs/pics/dpdict.net/dpdict_dq_presets_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dq_presets_light.png
+- [x] docs/pics/dpdict.net/dpdict_dq_results_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dq_results_light.png
+- [x] docs/pics/dpdict.net/dpdict_dq_tab_dark.png
+- [x] docs/pics/dpdict.net/dpdict_dq_tab_light.png
+- [x] docs/pics/dpdict.net/dpdict_epd_dark.png
+- [x] docs/pics/dpdict.net/dpdict_epd_light.png
+- [x] docs/pics/dpdict.net/dpdict_fullapge_dark.png
+- [x] docs/pics/dpdict.net/dpdict_fullapge_light.png
+- [x] docs/pics/dpdict.net/dpdict_grammar_dict_dark.png
+- [x] docs/pics/dpdict.net/dpdict_grammar_dict_light.png
+- [x] docs/pics/dpdict.net/dpdict_help_dark.png
+- [x] docs/pics/dpdict.net/dpdict_help_light.png
+- [x] docs/pics/dpdict.net/dpdict_no_results_found_dark.png
+- [x] docs/pics/dpdict.net/dpdict_no_results_found_light.png
+- [x] docs/pics/dpdict.net/dpdict_roots_dict_dark.png
+- [x] docs/pics/dpdict.net/dpdict_roots_dict_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_example_closed_open_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_example_closed_open_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_examples_open_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_examples_open_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_font_size_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_font_size_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_grammar_button_open_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_grammar_button_open_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_grammar_open_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_grammar_open_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_light_dark_mode_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_light_dark_mode_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_niggahita_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_niggahita_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_one_button_at_a_time_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_sandhi_hide_show_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_sans_serif_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_sans_serif_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_summary_hide_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_summary_hide_light.png
+- [x] docs/pics/dpdict.net/dpdict_settings_summary_show_dark.png
+- [x] docs/pics/dpdict.net/dpdict_settings_summary_show_light.png
+- [x] docs/pics/dpdict.net/dpdict_summary_dark.png
+- [x] docs/pics/dpdict.net/dpdict_summary_light.png
+- [x] docs/pics/dpdict.net/dpdict_variant_dark.png
+- [x] docs/pics/dpdict.net/dpdict_variant_light.png
+- [x] docs/pics/extension/chrome_add_to_chrome_dark.png
+- [x] docs/pics/extension/chrome_add_to_chrome_light.png
+- [x] docs/pics/extension/firefox_add_popup_dark.png
+- [x] docs/pics/extension/firefox_add_popup_light.png
+- [x] docs/pics/extension/firefox_add_to_firefox_dark.png
+- [x] docs/pics/extension/firefox_add_to_firefox_light.png
+- [x] docs/pics/features/1pali2english_dark.png
+- [x] docs/pics/features/1pali2english_light.png
+- [x] docs/pics/features/2rootsdict_dark.png
+- [x] docs/pics/features/2rootsdict_light.png
+- [x] docs/pics/features/3english2pali_dark.png
+- [x] docs/pics/features/3english2pali_light.png
+- [x] docs/pics/features/5helpabbreviations_dark.png
+- [x] docs/pics/features/5helpabbreviations_light.png
+- [x] docs/pics/features/compact line_dark.png
+- [x] docs/pics/features/compact line_light.png
+- [x] docs/pics/features/compound family2_dark.png
+- [x] docs/pics/features/compound family2_light.png
+- [x] docs/pics/features/compound family_dark.png
+- [x] docs/pics/features/compound family_light.png
+- [x] docs/pics/features/declension_dark.png
+- [x] docs/pics/features/declension_light.png
+- [x] docs/pics/features/devanagari_dark.png
+- [x] docs/pics/features/devanagari_light.png
+- [x] docs/pics/features/eng-to-pali_dark.png
+- [x] docs/pics/features/eng-to-pali_light.png
+- [x] docs/pics/features/examples_dark.png
+- [x] docs/pics/features/examples_light.png
+- [x] docs/pics/features/frequency_dark.png
+- [x] docs/pics/features/frequency_light.png
+- [x] docs/pics/features/grammar2_dark.png
+- [x] docs/pics/features/grammar2_light.png
+- [x] docs/pics/features/grammar_dark.png
+- [x] docs/pics/features/grammar_light.png
+- [x] docs/pics/features/inflected forms_dark.png
+- [x] docs/pics/features/inflected forms_light.png
+- [x] docs/pics/features/renumbering_dark.png
+- [x] docs/pics/features/renumbering_light.png
+- [x] docs/pics/features/root family_dark.png
+- [x] docs/pics/features/root family_light.png
+- [x] docs/pics/features/wiki_dark.png
+- [x] docs/pics/features/wiki_light.png
+- [x] docs/pics/features/word_family_dark.png
+- [x] docs/pics/features/word_family_light.png
+- [x] docs/pics/feedback/add_a_missing_word_dark.png
+- [x] docs/pics/feedback/add_a_missing_word_light.png
+- [x] docs/pics/feedback/feedback_dark.png
+- [x] docs/pics/feedback/feedback_light.png
+- [x] docs/pics/feedback/github_issue_dark.png
+- [x] docs/pics/feedback/github_issue_light.png
+- [x] docs/pics/feedback/grammar_dark.png
+- [x] docs/pics/feedback/grammar_light.png
+- [x] docs/pics/feedback/inflection_dark.png
+- [x] docs/pics/feedback/inflection_light.png
+- [x] docs/pics/frequency/aññā-abhidhamma_dark.png
+- [x] docs/pics/frequency/aññā-abhidhamma_light.png
+- [x] docs/pics/frequency/aññā-visuddhimagga_dark.png
+- [x] docs/pics/frequency/aññā-visuddhimagga_light.png
+- [x] docs/pics/frequency/aññā_dark.png
+- [x] docs/pics/frequency/aññā_light.png
+- [x] docs/pics/frequency/frequency-overview_dark.png
+- [x] docs/pics/frequency/frequency-overview_light.png
+- [x] docs/pics/frequency/khuddaka_dark.png
+- [x] docs/pics/frequency/khuddaka_light.png
+- [x] docs/pics/frequency/vinaya-ṭīkā_dark.png
+- [x] docs/pics/frequency/vinaya-ṭīkā_light.png
+- [x] docs/pics/grammar/anupassinā_dark.png
+- [x] docs/pics/grammar/anupassinā_light.png
+- [x] docs/pics/grammar/mantavho_dark.png
+- [x] docs/pics/grammar/mantavho_light.png
+- [x] docs/pics/paliverse/dictionary_view_dark.png
+- [x] docs/pics/paliverse/dictionary_view_light.png
+- [x] docs/pics/paliverse/lookup_dark.png
+- [x] docs/pics/paliverse/lookup_light.png
+- [x] docs/pics/paliverse/main_light.png
+- [x] docs/pics/paliverse/open_text_dark.png
+- [x] docs/pics/paliverse/open_text_light.png
+- [x] docs/pics/rootsdict/rootfamily_dark.png
+- [x] docs/pics/rootsdict/rootfamily_light.png
+- [x] docs/pics/rootsdict/rootinfo_dark.png
+- [x] docs/pics/rootsdict/rootinfo_light.png
+- [x] docs/pics/rootsdict/rootsdict_dark.png
+- [x] docs/pics/rootsdict/rootsdict_light.png
+- [x] docs/pics/rootsdict/rootsmatrix_dark.png
+- [x] docs/pics/rootsdict/rootsmatrix_light.png
+- [x] docs/pics/sutta_central/click_word_dark.jpg
+- [x] docs/pics/sutta_central/click_word_light.jpg
+- [x] docs/pics/sutta_central/views_english_dark.jpg
+- [x] docs/pics/sutta_central/views_english_light.jpg
+- [x] docs/pics/sutta_central/views_line_by_line_dark.jpg
+- [x] docs/pics/sutta_central/views_line_by_line_light.jpg
+- [x] docs/pics/sutta_central_express/lookup-dark.png
+- [x] docs/pics/sutta_central_express/lookup-light.png
+- [x] docs/pics/sutta_central_express/main-view-dark.png
+- [x] docs/pics/sutta_central_express/main-view-light.png
+- [x] docs/pics/sutta_central_express/turn-on-dark.png
+- [x] docs/pics/sutta_central_express/turn-on-light.png
+- [x] docs/pics/tpr/tpr_click_word_dark.png
+- [x] docs/pics/tpr/tpr_click_word_light.png
+- [x] docs/pics/tpr/tpr_grammar_info_dark.png
+- [x] docs/pics/tpr/tpr_grammar_info_light.png
+- [x] docs/pics/tpr/tpr_open_grammar_dark.png
+- [x] docs/pics/tpr/tpr_open_grammar_light.png
+- [x] docs/robots.txt
+- [x] docs/stylesheets/extra.css
+- [x] docs/stylesheets/pali_resources.css
+- [x] docs/technical/api_endpoints.md
+- [x] docs/webapp/cst_bold_def.md
+- [x] docs/webapp/database_query.md
+- [x] docs/webapp/dictionary_display.md
+- [x] docs/webapp/index.md
+- [x] docs/webapp/search.md
+- [x] docs/webapp/settings.md
+- [x] docs/webapp/summary.md
 - [x] docs/bibliography.md
 - [x] docs/contact.md
 - [x] docs/contributing/code.md
