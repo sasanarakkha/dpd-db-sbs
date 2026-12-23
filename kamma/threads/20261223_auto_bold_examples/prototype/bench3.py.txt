@@ -1,0 +1,87 @@
+"""Prototype of the single-word rules, scored on two samples of 4,000 headwords. Read-only."""
+import re,random,collections
+from db.db_helpers import get_db_session
+from db.models import DpdHeadword
+from pathlib import Path
+s=get_db_session(Path("dpd.db"))
+allids=[i for (i,) in s.query(DpdHeadword.id).filter(DpdHeadword.example_1.like('%<b>%')).all()]
+random.seed(7); random.shuffle(allids)
+def load(ids):
+    return s.query(DpdHeadword).filter(DpdHeadword.id.in_(ids)).all()
+dev=load(allids[:4000]); test=load(allids[4000:8000])
+strip=lambda t:t.replace('<b>','').replace('</b>','')
+TOK=re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
+PART=re.compile(r"[^\W\d_]+")
+L={'a':'ā','i':'ī','u':'ū'}; V='aāiīuūeo'
+def variants(f):
+    out=set(f)
+    for x in f:
+        if x.endswith('ṃ'): out|={x[:-1]+c for c in 'mñnṅṇ'}
+        if x[-1:] in L: out.add(x[:-1]+L[x[-1]])
+    return out
+def wrap(t,spans):
+    for a,b in sorted(set(spans),reverse=True): t=t[:a]+'<b>'+t[a:b]+'</b>'+t[b:]
+    return t
+def flex(x): # allow ' and - between letters, any space run
+    return r"['’-]?".join(re.escape(c) if c!=' ' else r'\s+' for c in x)
+def old(h,t,forms):
+    v=variants(forms); sp=[m.span() for m in PART.finditer(t) if m[0].lower() in v]
+    if sp: return wrap(t,sp),'exact'
+    for x in sorted((x for x in forms if len(x)>2),key=len,reverse=True):
+        if x in t: return t.replace(x,'<b>'+x+'</b>'),'sub'
+    return t,'none'
+def new(h,t,forms,stemfb=False):
+    low=t.lower(); v=variants(forms)
+    sp=[m.span() for m in PART.finditer(low) if m[0] in v]
+    if sp: return wrap(t,sp),'exact'
+    # elided final vowel before apostrophe
+    el={x[:-1] for x in forms if len(x)>3 and x[-1] in V}|{x[:-2] for x in forms if len(x)>4 and x[-1]=='ṃ'}
+    sp=[m.span() for m in PART.finditer(low) if m[0] in el and low[m.end():m.end()+1] in "'’" and low[m.end():m.end()+1]]
+    if sp: return wrap(t,sp),'elided'
+    # form written across marks or several words
+    c=sorted((x for x in v if len(x)>3),key=len,reverse=True)
+    if c:
+        for x in c:
+            if x[:2] and re.sub(r"['’-]",'',low).find(x.split(' ')[0])<0: continue
+            sp=[m.span() for m in re.finditer(r'(?<!\w)'+flex(x)+r'(?!\w)',low)]
+            if sp: return wrap(t,sp),'joined'
+    # compounds: inflected form only at the end of a part; bare lemma anywhere
+    lem=h.lemma_clean
+    best=[]
+    for m in PART.finditer(low):
+        w=m[0]; cand=[x for x in v if len(x)>2 and w.endswith(x)]
+        if cand:
+            x=max(cand,key=len); best.append((len(x),m.end()-len(x),m.end()))
+        base={lem}|({lem[:-1]+{'ā':'a','ī':'i','ū':'u'}[lem[-1]]} if lem[-1:] in 'āīū' and lem else set())
+        for x in base:
+            if len(x)>2 and x in w:
+                i=m.start()+w.index(x); best.append((len(x)+.5,i,i+len(x)))
+    if best:
+        k=max(b[0] for b in best); return wrap(t,[(a,b) for n,a,b in best if n==k]),'compound'
+    if stemfb:
+        st=lem.rstrip(V+'ṃ')
+        if len(st)>2:
+            sp=[m.span() for m in PART.finditer(low) if m[0].startswith(st) and len(m[0])<=len(lem)+4]
+            if sp: return wrap(t,sp),'stem'
+    return t,'none'
+def run(name,rows,f,show=()):
+    c=collections.Counter();by=collections.defaultdict(collections.Counter);ex=collections.defaultdict(list)
+    for h in rows:
+        g=h.example_1.replace(' </b>','</b> ');t=strip(g); r,how=f(h,t)
+        k='same' if r==g else 'none' if r==t else 'differs'
+        c[k]+=1;by[how][k]+=1
+        if k!='same':
+            a=re.search('.{0,8}<b>.*?</b>.{0,8}',g,re.S);b=re.search('.{0,8}<b>.*?</b>.{0,8}',r,re.S)
+            ex[how].append((h.lemma_1,h.pos,a and a[0],b and b[0]))
+    print(name,{k:f'{v/len(rows):.1%}' for k,v in c.items()},{k:dict(v) for k,v in by.items()})
+    for w in show: print(' --',w);print(*ex[w][:22],sep='\n')
+full=lambda h:{x for x in h.inflections_list if x}|{h.lemma_clean}
+lem=lambda h:{h.lemma_clean}
+run('old full',dev,lambda h,t:old(h,t,full(h)),('none',))
+run('new full',dev,lambda h,t:new(h,t,full(h)),('none','compound'))
+run('old lemma-only',dev,lambda h,t:old(h,t,lem(h)))
+run('new lemma-only+stem',dev,lambda h,t:new(h,t,lem(h),True))
+run('new full+stem',dev,lambda h,t:new(h,t,full(h),True),('stem',))
+run('HELDOUT old',test,lambda h,t:old(h,t,full(h)))
+run('HELDOUT new full+stem',test,lambda h,t:new(h,t,full(h),True))
+run('HELDOUT lemma+stem',test,lambda h,t:new(h,t,lem(h),True))

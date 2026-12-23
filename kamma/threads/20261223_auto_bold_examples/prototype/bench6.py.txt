@@ -1,0 +1,51 @@
+"""Final prototype: all rules together, scored on idioms and the whole dictionary. Read-only."""
+src=open('kamma/threads/20261223_auto_bold_examples/prototype/bench5.py.txt').read().split("print('multiword',")[0]
+exec(src)
+# idiom word that is itself inflected (muccanti): add forms of headwords containing it
+need={w for h in idi for w in h.lemma_clean.split() if w not in byl}
+extra=collections.defaultdict(set)
+for l,fs in list(byl.items()):
+    for w in need & fs: extra[w]|=fs
+for w in need: byl[w]=extra.get(w,set())|{w}
+def apart(h,t):
+    ws=h.lemma_clean.split(); low=t.lower()
+    if len(ws)<2: return t,'none'
+    sets=[variants(byl.get(w,set())|{w})|{x[:-1] for x in byl.get(w,()) if len(x)>3 and x[-1] in V} for w in ws]
+    sp=[]
+    for sm in re.finditer(r'[^.?!…]+',low):
+        P=[(m.start()+sm.start(),m.end()+sm.start(),m[0]) for m in PART.finditer(sm[0])]
+        hit=[[i for i,p in enumerate(P) if p[2] in st] for st in sets]
+        if all(hit):
+            # nearest occurrence of each word to the last word
+            for k in hit[-1][:1]:
+                idx={min(x,key=lambda i:abs(i-k)) for x in hit}
+                if len(idx)==len(ws) and max(idx)-min(idx)<=len(ws)+4: sp+=[P[i][:2] for i in idx]
+    return (wrap(t,sp),'apart') if sp else (t,'none')
+def final(h,t):
+    if ' ' in h.lemma_clean:
+        r,how=new(h,t,full(h),True)
+        if how in('exact','joined'): return r,how
+        r,how=idiom(h,t)
+        return (r,how) if how!='none' else apart(h,t)
+    r,how=new(h,t,full(h),False)
+    if how!='none': return r,how
+    r,how=old(h,t,full(h))
+    if how!='none': return r,'oldsub'
+    return new(h,t,full(h),True)
+run('IDIOMS final',idi,final,('none','apart'))
+# editors split bold per word or join it: same letters bolded?
+def letters(x):
+    out=[];b=False
+    for tok in re.split(r'(</?b>)',x):
+        if tok=='<b>':b=True
+        elif tok=='</b>':b=False
+        else: out+=[(ch,b) for ch in tok if ch.isalpha()]
+    return out
+print('idioms same letters',sum(letters(final(h,strip(h.example_1))[0])==letters(h.example_1) for h in idi),len(idi))
+c=collections.Counter()
+for h in ALL:
+    g=h.example_1.replace(' </b>','</b> ');t=strip(g)
+    o,how=old(h,t,full(h));n,_=final(h,t)
+    c['simple lost']+=how=='exact' and o==g and n!=g
+    c['old right lost']+=o==g and n!=g; c['new right']+=n==g; c['none']+=n==t
+print(len(ALL),dict(c))

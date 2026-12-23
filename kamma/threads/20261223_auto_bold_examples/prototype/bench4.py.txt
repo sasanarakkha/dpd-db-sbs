@@ -1,0 +1,31 @@
+"""Prototype of guessing the pattern when stem or pattern is blank. Read-only."""
+src=open('kamma/threads/20261223_auto_bold_examples/prototype/bench3.py.txt').read().split("run('old full'")[0]
+exec(src)
+from db.models import InflectionTemplates
+from db.inflections.generate_inflection_tables import make_inflection_table
+tp={t.pattern:t for t in s.query(InflectionTemplates).all()}
+# usual pattern for (pos, lemma ending), learned without test rows
+testids={h.id for h in test}
+cnt=collections.defaultdict(collections.Counter)
+for i,l,pos,pat,st in s.query(DpdHeadword.id,DpdHeadword.lemma_1,DpdHeadword.pos,DpdHeadword.pattern,DpdHeadword.stem):
+    if i in testids or not pat or not st or '!' in st or '*' in st: continue
+    l=re.sub(r' \d.*$','',l)
+    if not l.startswith(st): continue
+    for n in (3,2,1): cnt[(pos,l[-n:])][(pat,len(l)-len(st))]+=1
+def guess(h):
+    l=h.lemma_clean
+    for n in (3,2,1):
+        c=cnt.get((h.pos,l[-n:]))
+        if c:
+            (pat,cut),k=c.most_common(1)[0]
+            if pat in tp:
+                w=DpdHeadword(lemma_1=h.lemma_1,pos=h.pos,stem=l[:len(l)-cut] if cut else l,pattern=pat)
+                return set(make_inflection_table(w,tp[pat],None)[1])
+    return {l}
+def stemfirst(h,t):
+    l=h.lemma_clean; st=l.rstrip(V+'ṃ'); v=variants({l}); low=t.lower()
+    sp=[m.span() for m in PART.finditer(low) if m[0] in v or (len(st)>2 and m[0].startswith(st) and len(m[0])<=len(l)+3)]
+    return (wrap(t,sp),'stemfirst') if sp else new(h,t,{l},True)
+run('HELDOUT blank, stem-first',test,stemfirst)
+run('HELDOUT blank, guessed pattern',test,lambda h,t:new(h,t,guess(h),True))
+print('patterns blank in db',s.query(DpdHeadword).filter(DpdHeadword.pattern=='').count())

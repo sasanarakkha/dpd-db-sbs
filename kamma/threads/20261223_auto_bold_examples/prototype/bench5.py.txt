@@ -1,0 +1,62 @@
+"""Prototype of matching idiom words side by side, and the whole-dictionary comparison. Read-only."""
+src=open('kamma/threads/20261223_auto_bold_examples/prototype/bench3.py.txt').read().split("run('old full'")[0]
+exec(src)
+# word -> all forms of every single-word headword with that lemma
+byl=collections.defaultdict(set)
+for l,inf in s.query(DpdHeadword.lemma_1,DpdHeadword.inflections):
+    l=re.sub(r' \d.*$','',l)
+    if ' ' not in l: byl[l]|={x for x in inf.split(',') if x}
+# form -> lemmas, for idiom words that are themselves inflected are kept literal
+def idiom(h,t):
+    ws=h.lemma_clean.split()
+    low=t.lower()
+    if len(ws)<2: return t,'none'
+    sets=[]
+    for i,w in enumerate(ws):
+        f=byl.get(w,set())|{w}
+        sets.append(variants(f)|{x[:-1] for x in f if len(x)>3 and x[-1] in V})
+    # tokens with marks removed; parts too
+    toks=[(m.start(),m.end(),m[0]) for m in PART.finditer(low)]
+    sp=[]
+    i=0
+    while i<len(toks):
+        # each word may cover 1-3 parts joined by marks
+        def walk(k,pos):
+            if k==len(sets): return pos
+            for n in (1,2,3):
+                if pos+n>len(toks): break
+                if any(not re.fullmatch(r"['’-]",low[toks[j][1]:toks[j+1][0]]) for j in range(pos,pos+n-1)): break
+                if ''.join(x[2] for x in toks[pos:pos+n]) in sets[k]:
+                    if k+1<len(sets) and pos+n<len(toks) and not re.fullmatch(r"[\s'’-]+",low[toks[pos+n-1][1]:toks[pos+n][0]]): continue
+                    r=walk(k+1,pos+n)
+                    if r: return r
+            return None
+        e=walk(0,i)
+        if e: sp.append((toks[i][0],toks[e-1][1])); i=e
+        else: i+=1
+    return (wrap(t,sp),'idiom') if sp else (t,'none')
+def combo(h,t):
+    r,how=new(h,t,full(h),True)
+    if ' ' in h.lemma_clean and how in('none','compound','stem','elided'):
+        r2,h2=idiom(h,t)
+        if h2=='idiom': return r2,h2
+        return t,'none'
+    return r,how
+full=lambda h:{x for x in h.inflections_list if x}|{h.lemma_clean}
+ALL=s.query(DpdHeadword).filter(DpdHeadword.example_1.like('%<b>%')).all()
+idi=[h for h in ALL if ' ' in h.lemma_clean]
+one=[h for h in ALL if ' ' not in h.lemma_clean]
+print('multiword',len(idi),'single',len(one),collections.Counter(h.pos for h in idi).most_common(4))
+run('multiword before',idi,lambda h,t:new(h,t,full(h),True))
+run('multiword after',idi,combo,('none','idiom'))
+# safety over the WHOLE dictionary
+c=collections.Counter();lost=[]
+for h in ALL:
+    g=h.example_1.replace(' </b>','</b> ');t=strip(g)
+    a=old(h,t,full(h))[0]==g
+    simple=old(h,t,full(h)); a1=simple[1]=='exact' and a
+    b=combo(h,t)[0]==g
+    c['simple right']+=a1; c['simple right, new wrong']+=a1 and not b
+    c['old right']+=a; c['old right, new wrong']+=a and not b; c['new right']+=b
+    if a and not b and len(lost)<15: lost.append((h.lemma_1,re.search('.{0,8}<b>.*?</b>.{0,6}',g,re.S)[0],(re.search('.{0,8}<b>.*?</b>.{0,6}',combo(h,t)[0],re.S) or [None])[0]))
+print(len(ALL),dict(c));print(*lost,sep='\n')
