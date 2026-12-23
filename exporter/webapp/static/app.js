@@ -1,3 +1,6 @@
+// The SBS page lives at /sbs, so its addresses must stay there.
+const homePath = /^\/sbs(\/|$)/.test(window.location.pathname) ? "/sbs" : "/";
+
 const appState = {
   activeTab: "dpd", // 'dpd' or 'bd'
   dpd: {
@@ -777,14 +780,14 @@ function updateURL() {
 function searchURL() {
   let url;
   if (appState.activeTab === "dpd") {
-    url = `/?tab=dpd&q=${encodeURIComponent(appState.dpd.searchTerm)}`;
+    url = `${homePath}?tab=dpd&q=${encodeURIComponent(appState.dpd.searchTerm)}`;
   } else if (appState.activeTab === "bd") {
-    url = `/?tab=bd&q1=${encodeURIComponent(
+    url = `${homePath}?tab=bd&q1=${encodeURIComponent(
       appState.bd.searchTerm1
     )}&q2=${encodeURIComponent(appState.bd.searchTerm2)}&option=${appState.bd.searchOption
       }`;
   } else if (appState.activeTab === "tt") {
-    url = `/?tab=tt&q=${encodeURIComponent(appState.tt.searchTerm)}&book=${encodeURIComponent(appState.tt.books.join(","))}&lang=${encodeURIComponent(appState.tt.language)}`;
+    url = `${homePath}?tab=tt&q=${encodeURIComponent(appState.tt.searchTerm)}&book=${encodeURIComponent(appState.tt.books.join(","))}&lang=${encodeURIComponent(appState.tt.language)}`;
   }
   return url;
 }
@@ -1401,7 +1404,7 @@ function clearHistory() {
   updateHistoryPanel();
 
   // Update the URL to remove query parameters
-  window.history.pushState(navigationState(), "", "/");
+  window.history.pushState(navigationState(), "", homePath);
 }
 
 // Function to perform a search for a specific history item

@@ -47,12 +47,14 @@
       "sync_rule": "PORT",
       "local_changes": [
         "`performSearch` requests `/sbs/search_json` when the page language is `en`, otherwise `/search_json`.",
-        "`render` start message has `en` and `ru` branches with local links (study-tools, dpd.rus)."
+        "`render` start message has `en` and `ru` branches with local links (study-tools, dpd.rus).",
+        "`homePath` keeps search and Clear history addresses on `/sbs` for the SBS page."
       ],
       "watch_for": [
         "Upstream JS refactors may move SBS link anchors — verify after sync that SBS link is still rendered.",
         "Keep start messages in step with `ru_templates/welcome.html` and `sbs_templates/welcome.html`.",
-        "Upstream `test_startup_template.py` needs the literal `DPD_DESCRIPTION` line."
+        "Upstream `test_startup_template.py` needs the literal `DPD_DESCRIPTION` line.",
+        "New hardcoded `/` page addresses from upstream must use `homePath`."
       ]
     },
     {
