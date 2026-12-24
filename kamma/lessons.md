@@ -46,3 +46,4 @@
 - 2026-12-23 [WORKFLOW] The kamma_gate stop hook forced `/kamma:3-review` in the implementing session while the user ran a second review in a fresh one, so the thread was reviewed twice and `review.md` was overwritten.
 - 2026-12-24 [WORKFLOW] A plan whose last phase is owner check, commits and upstream PR reached finalize with that phase open; do not close the GitHub issue then, let the PR's "Fixes #N" close it.
 - 2026-12-24 [POSITIVE] Rendering HEAD and the working tree side by side gave byte-identical 1375 px screenshots, which proved a layout change left the default width alone.
+- 2026-12-24 [WORKFLOW] The bare-pytest hook rejects a command that runs pytest on a shell variable, or only quotes such a command in text, and blocks the whole call; write test file paths literally.

@@ -19,11 +19,7 @@
         ({{ d.i.plus_case }}) 
         {% endif %}
         
-        {% if d.su and d.su.tbw %}
-        <a class="link" href="{{ d.su.tbw }}">{{ d.meaning_combo_html }}</a>
-        {% else %}
         {{ d.meaning_combo_html }}
-        {% endif %}
         
         {% if d.construction_summary %}
         [{{ d.construction_summary }}]
