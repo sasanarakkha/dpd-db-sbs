@@ -184,7 +184,6 @@ class DpsFields:
                 ai_button = ft.Button(
                     "AI",
                     on_click=lambda e, mode="meaning": self._handle_ai_click(e, mode),
-                    width=50,
                     height=30,
                     tooltip="Generate Russian translation using AI",
                 )
@@ -194,7 +193,6 @@ class DpsFields:
                     on_click=lambda e, mode="meaning": self._handle_ai_click(
                         e, mode, True
                     ),
-                    width=50,
                     height=30,
                     tooltip="Generate list of Synonyms using AI",
                 )
@@ -213,7 +211,6 @@ class DpsFields:
                 ai_button = ft.Button(
                     "AI",
                     on_click=lambda e, mode="note": self._handle_ai_click(e, mode),
-                    width=50,
                     height=30,
                     tooltip="Generate Russian notes translation using AI",
                 )

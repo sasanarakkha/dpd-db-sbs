@@ -462,6 +462,7 @@
       "divergence_reason": "Implements the DPS RU/SBS editing tab: reuses upstream's View/Column/PopUpMixin shell but runs an independent data model (Russian/SBS tables), navigation, filters, and DB-write path that have evolved separately for over a year.",
       "sync_rule": "inspired_only",
       "local_changes": [
+        "Half-width layout: the toolbar row wraps; the ID/lemma box is a fixed 350 px and History 250 px, neither expands.",
         "Imports the `Russian` and `SBS` models plus `fetch_ru`/`fetch_sbs` from `dps_db_helpers` to load and write the DPS-only `Russian` and `SBS` tables (`_click_edit_headword`, `_update_russian_table`, `_update_sbs_table`), with a bulk update for `class_example_translation`.",
         "DPS navigation buttons \"Next Ru\" / \"Next Note\": `_click_next_ru` → `_get_next_word_ru` (DpdHeadword JOIN Russian JOIN SBS) and `_click_next_note` → `_get_next_note_ru` (`Russian.ru_notes.like(\"%ИИ%\")`).",
         "`_handle_filter_change` drives all/vib/class radio filters through `DpsFields.filter_fields()` (upstream uses all/root/compound/sutta/word/pass1).",
@@ -496,6 +497,7 @@
       "divergence_reason": "Same field-manager pattern but a wholly different mapping-driven RU/SBS field set with AI translation and SBS chant logic, so it cannot share upstream's FieldConfig-driven implementation.",
       "sync_rule": "inspired_only",
       "local_changes": [
+        "Half-width layout: the AI and Syn suggestion buttons have no fixed width, so each fits its label.",
         "Field construction is mapping-driven via `dps_field_mapping` (dict) rather than upstream's `field_configs: list[FieldConfig]`; `_build_fields` special-cases `DpsExampleField`, `DpsMeaningField`, and SBS chant `ft.Dropdown`s.",
         "Loads the SBS chant index (`_load_sbs_index` from `sbs_index_path` TSV) and auto-fills `chant_eng`/`chapter` via `_handle_sbs_chant_change`.",
         "AI integration: `_handle_ai_click` → `translate_with_ai_from_gui` (from `dps_ai_service`) for `dps_suggestion`/`dps_notes_suggestion`, plus `_handle_copy_split_click` splitting Russian suggestions on \"досл.\"/\"букв.\" delimiters and `_handle_copy_notes_click`.",

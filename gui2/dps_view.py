@@ -88,22 +88,19 @@ class DpsView(ft.Column, PopUpMixin):
             "",
             autofocus=True,
             border=field_border(color=ft.Colors.BLUE_200),
-            expand_loose=True,
-            expand=True,
             hint_style=ft.TextStyle(color=LABEL_COLOUR, size=14),
             hint_text="Enter ID or Lemma",
             on_submit=self._click_edit_headword,
             on_blur=self._disable_id_field_autofocus,
             text_size=14,
-            width=400,
+            width=350,
         )
 
         self._history_dropdown = ft.Dropdown(
             hint_text="History",
             hint_style=ft.TextStyle(color=ft.Colors.BLUE_200),
             options=[],
-            expand=True,
-            expand_loose=True,
+            width=250,
             border=field_border(),
             text_size=14,
             on_select=self._handle_history_selection,
@@ -178,6 +175,7 @@ class DpsView(ft.Column, PopUpMixin):
                     list[ft.Control],
                     [
                         ft.Row(
+                            wrap=True,
                             controls=[
                                 self._enter_id_or_lemma_field,
                                 self._translation_hint_button,
