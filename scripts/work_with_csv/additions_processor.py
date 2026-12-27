@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from gui2.paths import Gui2Paths
+from tools.fork_tsv import remap_ids
 from tools.paths_dps import DPSPaths
 from tools.printer import printer as pr
 
@@ -87,23 +88,8 @@ def replace_ids_in_tsv(tsv_path: Path, id_mapping: dict[str, int]) -> int:
         pr.amber(f"Warning: TSV file {tsv_path} does not exist")
         return 0
 
-    lines = tsv_path.read_text(encoding="utf-8").splitlines(keepends=True)
-
-    replacements = 0
-    updated_lines = []
-    for line in lines:
-        columns = line.split("\t", 1)
-        current_id = columns[0].strip().strip('"')
-        if current_id in id_mapping:
-            new_id = id_mapping[current_id]
-            columns[0] = f'"{new_id}"'
-            line = "\t".join(columns)
-            replacements += 1
-            pr.cyan(f"Replaced '{current_id}' with '{new_id}' in {tsv_path.name}")
-        updated_lines.append(line)
-
-    tsv_path.write_text("".join(updated_lines), encoding="utf-8")
-
+    replacements = remap_ids(tsv_path, id_mapping)
+    pr.cyan(f"Replaced {replacements} ids in {tsv_path.name}")
     return replacements
 
 
@@ -140,12 +126,16 @@ def process_additions() -> None:
     pr.cyan(f"Updating Russian TSV file: {pthdps.russian_path}")
     russian_replacements = replace_ids_in_tsv(pthdps.russian_path, new_id_mapping)
 
+    pr.cyan(f"Updating Tamil TSV file: {pthdps.tamil_path}")
+    tamil_replacements = replace_ids_in_tsv(pthdps.tamil_path, new_id_mapping)
+
     pr.cyan("Updating processed IDs file...")
     save_processed_ids(pthdps.addition_replaced_json_path, set(new_id_mapping))
 
     pr.green("Processing complete!")
     pr.green(f"- SBS replacements: {sbs_replacements}")
     pr.green(f"- Russian replacements: {russian_replacements}")
+    pr.green(f"- Tamil replacements: {tamil_replacements}")
     pr.green(f"- Total new additions processed: {len(new_id_mapping)}")
 
 

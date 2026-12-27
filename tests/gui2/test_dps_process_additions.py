@@ -1,6 +1,7 @@
 """Tests DPS addition review filtering by reviewer comments."""
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import gui2.dps_process_additions as process_additions
@@ -65,3 +66,51 @@ def test_main_shows_unprocessed_entries_with_comment(
     assert "Comment: review this item" in output
     assert "ID: 2" not in output
     assert "ID: 3" not in output
+
+
+def _setup(tmp_path, monkeypatch, additions: list[dict], processed: list) -> Path:
+    additions_path = tmp_path / "additions_added.json"
+    processed_path = tmp_path / "addition_processed.json"
+    additions_path.write_text(json.dumps(additions), encoding="utf-8")
+    processed_path.write_text(json.dumps(processed), encoding="utf-8")
+    monkeypatch.setattr(
+        process_additions,
+        "DPSPaths",
+        lambda: SimpleNamespace(addition_processed_json_path=processed_path),
+    )
+    monkeypatch.setattr(
+        process_additions,
+        "Gui2Paths",
+        lambda: SimpleNamespace(additions_added_path=additions_path),
+    )
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    return processed_path
+
+
+def test_number_and_text_ids_are_saved_together(tmp_path, monkeypatch) -> None:
+    additions = [
+        {"id": 2, "comment": "done before"},
+        {"id": "90442", "comment": "text id"},
+        {"id": 7, "comment": "number id"},
+    ]
+    processed_path = _setup(tmp_path, monkeypatch, additions, [2])
+
+    process_additions.main()
+
+    assert json.loads(processed_path.read_text(encoding="utf-8")) == [2, 7, 90442]
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_a_failed_write_keeps_the_old_processed_file(tmp_path, monkeypatch) -> None:
+    processed_path = _setup(tmp_path, monkeypatch, [{"id": 7, "comment": "x"}], [2])
+    before = processed_path.read_bytes()
+
+    def fail(*_args: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(Path, "replace", fail)
+
+    process_additions.main()
+
+    assert processed_path.read_bytes() == before
+    assert list(tmp_path.glob("*.tmp")) == []

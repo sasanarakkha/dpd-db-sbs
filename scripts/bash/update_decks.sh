@@ -20,7 +20,7 @@ if [[ $response == "y" ]]; then
         uv run "$PROJECT_DIR/tools/ask.py" --print -c red "SBS consistency tests FAILED. Aborting before anki_csv.py."
         exit 1
     fi
-    uv run python scripts/export/anki_csv.py
+    uv run python scripts/export/anki_csv.py || exit 1
 fi
 
 
@@ -34,7 +34,7 @@ fi
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to make updated grammar.csv?") || exit 1
 if [[ $response == "y" ]]; then
-    uv run python scripts/work_with_csv/anki_class_grammar.py
+    uv run python scripts/work_with_csv/anki_class_grammar.py || exit 1
 fi
 
 
@@ -42,16 +42,16 @@ fi
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to generate patimokkha.csv?") || exit 1
 if [[ $response == "y" ]]; then
-    uv run python scripts/work_with_csv/pat_for_anki.py
+    uv run python scripts/work_with_csv/pat_for_anki.py || exit 1
 fi
 
 uv run python "$PROJECT_DIR/tools/ask.py" "please close Anki Desktop before updating!" > /dev/null || exit 1
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to update SBS Anki collection?") || exit 1
 if [[ $response == "y" ]]; then
     uv run python scripts/export/sbs_anki_fields_check.py || exit 1
-    uv run python scripts/export/sbs_anki_updater.py
-    uv run python scripts/export/sbs_anki_move_grammar.py || exit 1
-    uv run python scripts/export/sbs_anki_templates.py
+    uv run python scripts/export/sbs_anki_updater.py || exit 1
+    uv run python scripts/export/sbs_anki_move_grammar.py --no-backup || exit 1
+    uv run python scripts/export/sbs_anki_templates.py || exit 1
 fi
 
 uv run python "$PROJECT_DIR/tools/ask.py" "open Anki Desktop to review the changes." > /dev/null || exit 1
@@ -61,8 +61,12 @@ case $response in
         uv run python scripts/export/sbs_anki_apkg.py
         ;;
     n)
-        uv run python scripts/export/sbs_anki_revert.py
-        uv run python "$PROJECT_DIR/tools/ask.py" "Reverted. Make corrections and re-run update_decks.sh." > /dev/null || exit 1
+        if uv run python scripts/export/sbs_anki_revert.py; then
+            result="Reverted."
+        else
+            result="NOT reverted."
+        fi
+        uv run python "$PROJECT_DIR/tools/ask.py" "$result Make corrections and re-run update_decks.sh." > /dev/null || exit 1
         exit 0
         ;;
 esac

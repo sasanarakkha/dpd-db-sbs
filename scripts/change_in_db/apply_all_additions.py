@@ -9,6 +9,7 @@ from db.models import DpdHeadword
 from gui2.database_manager import DatabaseManager
 from gui2.paths import Gui2Paths
 from tools.configger import config_read
+from tools.fork_tsv import remap_ids
 from tools.paths import ProjectPaths
 from tools.paths_dps import DPSPaths
 from tools.printer import printer as pr
@@ -20,30 +21,18 @@ dpspth = DPSPaths()
 
 def replace_old_ids_in_tsv_files(id_map: dict[str, int]) -> None:
     """Replaces old IDs with new IDs in specified TSV files."""
-    pr.green_title("Replacing old IDs in TSV files (russian.tsv, sbs.tsv)...")
+    pr.green_title("Replacing old IDs in TSV files (russian, sbs, tamil)...")
 
     if not id_map:
         pr.red("ID map is empty. No TSV files to update.")
         return
 
-    for file_path in [dpspth.russian_path, dpspth.sbs_path]:
+    for file_path in [dpspth.russian_path, dpspth.sbs_path, dpspth.tamil_path]:
         try:
-            with open(file_path, "r", newline="", encoding="utf-8") as file:
-                lines = file.readlines()
+            replacements_done = remap_ids(file_path, id_map)
         except FileNotFoundError:
             pr.red(f"File not found: {file_path}")
             continue
-
-        replacements_done = 0
-        with open(file_path, "w", newline="", encoding="utf-8") as file:
-            for line in lines:
-                columns = line.strip().split("\t")
-                if columns:
-                    id_to_check = columns[0].strip().strip('"')
-                    if id_to_check in id_map:
-                        columns[0] = f'"{id_map[id_to_check]}"'
-                        replacements_done += 1
-                file.write("\t".join(columns) + "\n")
         pr.green(
             f"Finished processing {file_path}. Replacements made: {replacements_done}"
         )
@@ -85,9 +74,12 @@ def add_all_additions_with_new_ids() -> None:
 
     processed_count = 0
     failed_count = 0
+    existing_count = 0
     successful_id_map: dict[str, int] = {}
 
     for old_id_str, addition_data in all_additions_to_process.items():
+        # gui2 keys are "{username}_{id}", but the TSV files hold the bare id.
+        tsv_id = str(addition_data.get("id", old_id_str))
         lemma_1_to_check = addition_data.get("lemma_1")
         if lemma_1_to_check:
             existing_headword = (
@@ -96,10 +88,11 @@ def add_all_additions_with_new_ids() -> None:
                 .first()
             )
             if existing_headword:
-                pr.red(
-                    f"  Error: Lemma '{lemma_1_to_check}' (from old ID {old_id_str}) already exists in DB with ID {existing_headword.id}. Skipping this addition."
+                pr.amber(
+                    f"  Lemma '{lemma_1_to_check}' (from old ID {old_id_str}) already exists in DB with ID {existing_headword.id}. Not added; its TSV rows move to this ID."
                 )
-                failed_count += 1
+                successful_id_map[tsv_id] = existing_headword.id
+                existing_count += 1
                 continue
         else:
             pr.red(
@@ -135,8 +128,6 @@ def add_all_additions_with_new_ids() -> None:
             db_session.add(new_headword)
             db_session.commit()
             processed_count += 1
-            # gui2 keys are "{username}_{id}", but the TSV files hold the bare id.
-            tsv_id = str(addition_data.get("id", old_id_str))
             successful_id_map[tsv_id] = new_id
         except Exception as e:  # noqa: BLE001
             db_session.rollback()
@@ -161,6 +152,7 @@ def add_all_additions_with_new_ids() -> None:
     pr.green_title("Batch Addition Summary")
     pr.green(f"Total additions attempted: {len(all_additions_to_process)}")
     pr.green(f"Successfully prepared and (attempted) to add to DB: {processed_count}")
+    pr.green(f"Already in DB, TSV rows moved: {existing_count}")
     pr.green(f"Failed during preparation or DB commit: {failed_count}")
     pr.green("Batch script finished. additions.json was NOT modified.")
     pr.yes("ok")

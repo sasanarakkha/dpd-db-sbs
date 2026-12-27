@@ -193,6 +193,11 @@ def main() -> int:
     parser.add_argument(
         "--collection", help="path to a collection copy (default: config db_path_sbs)"
     )
+    parser.add_argument(
+        "--no-backup",
+        action="store_true",
+        help="skip the backup (the caller has just made one)",
+    )
     args = parser.parse_args()
 
     if not MAP_PATH.exists():
@@ -230,7 +235,8 @@ def main() -> int:
         pr.red("db_path_sbs not found in config.ini")
         return 1
 
-    if not args.collection and not args.dry_run and not backup_anki_db():
+    needs_backup = not (args.collection or args.dry_run or args.no_backup)
+    if needs_backup and not backup_anki_db():
         return 1
 
     pr.green_tmr("open anki collection")

@@ -303,6 +303,8 @@ class DpsView(ft.Column, PopUpMixin):
         self.sbs_word = fetch_sbs(self._db.db_session, headword.id)
         self.tests_passed = False  # Reset test state when loading new word
 
+        # New fields, so that no text stays from the word before
+        self._rebuild_middle_section()
         self.dps_fields.populate_dps_tab(headword, self.ru_word, self.sbs_word)
         self.add_headword_to_dps_examples()  # Populate word_to_find fields with stem
         self.update_message(f"Loaded {headword.lemma_1}")
@@ -430,8 +432,8 @@ class DpsView(ft.Column, PopUpMixin):
                     field.word_to_find_field.value = stem
                     field.word_to_find_field.update()  # Force UI update
 
-    def _click_clear_all(self, _e: ft.Event[ft.Button] | None = None) -> None:
-        """Clear all fields by rebuilding the middle section."""
+    def _rebuild_middle_section(self) -> None:
+        """Replace every field with an empty one, keeping the chosen filter."""
         # Rebuild middle section to ensure a clean state for all controls
         self._middle_section = self._build_middle_section()
 
@@ -443,6 +445,10 @@ class DpsView(ft.Column, PopUpMixin):
             self.dps_fields.filter_fields(VIB_FIELDS)
         elif self._filter_radios.value == "class":
             self.dps_fields.filter_fields(CLASS_FIELDS)
+
+    def _click_clear_all(self, _e: ft.Event[ft.Button] | None = None) -> None:
+        """Clear all fields by rebuilding the middle section."""
+        self._rebuild_middle_section()
 
         # Clear relevant top-section fields and reset state
         self._enter_id_or_lemma_field.value = ""

@@ -2,13 +2,15 @@
 
 """Save latest Russian, Tamil, SBS, and roots tables to backup_tsv folder."""
 
-import csv
 import subprocess
+from collections.abc import Sequence
+from pathlib import Path
 
 from sqlalchemy.orm.session import Session
 
 from db.db_helpers import get_db_session
 from db.models import SBS, DpdRoot, Russian, Tamil
+from tools.fork_tsv import write_tsv
 from tools.paths import ProjectPaths
 from tools.paths_dps import DPSPaths
 from tools.printer import printer as pr
@@ -26,6 +28,17 @@ def backup_dps():
     backup_roots_ru(db_session, dpspth)
     db_session.close()
     pr.toc()
+
+
+def _write_table(
+    path: Path,
+    model: type[Russian] | type[SBS] | type[Tamil],
+    records: Sequence[object],
+) -> None:
+    """Write all columns of a table's records to TSV."""
+    column_names = [column.name for column in model.__mapper__.columns]
+    rows = [[getattr(i, name) for name in column_names] for i in records]
+    write_tsv(path, [column_names, *rows])
 
 
 def backup_ru(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
@@ -46,16 +59,7 @@ def backup_ru(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
     # Use the custom path if provided, otherwise use the default path
     russian_path = custom_path if custom_path else dpspth.russian_path
 
-    with open(russian_path, "w", newline="", encoding="utf-8") as tsvfile:
-        csvwriter = csv.writer(
-            tsvfile, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL
-        )
-        column_names = [column.name for column in Russian.__mapper__.columns]
-        csvwriter.writerow(column_names)
-
-        for i in db:
-            row = [getattr(i, column.name) for column in Russian.__mapper__.columns]
-            csvwriter.writerow(row)
+    _write_table(Path(russian_path), Russian, db)
 
 
 def backup_sbs(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
@@ -76,16 +80,7 @@ def backup_sbs(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
     # Use the custom path if provided, otherwise use the default path
     sbs_path = custom_path if custom_path else dpspth.sbs_path
 
-    with open(sbs_path, "w", newline="", encoding="utf-8") as tsvfile:
-        csvwriter = csv.writer(
-            tsvfile, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL
-        )
-        column_names = [column.name for column in SBS.__mapper__.columns]
-        csvwriter.writerow(column_names)
-
-        for i in db:
-            row = [getattr(i, column.name) for column in SBS.__mapper__.columns]
-            csvwriter.writerow(row)
+    _write_table(Path(sbs_path), SBS, db)
 
 
 def backup_ta(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
@@ -106,16 +101,7 @@ def backup_ta(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
     # Use the custom path if provided, otherwise use the default path
     tamil_path = custom_path if custom_path else dpspth.tamil_path
 
-    with open(tamil_path, "w", newline="", encoding="utf-8") as tsvfile:
-        csvwriter = csv.writer(
-            tsvfile, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL
-        )
-        column_names = [column.name for column in Tamil.__mapper__.columns]
-        csvwriter.writerow(column_names)
-
-        for i in db:
-            row = [getattr(i, column.name) for column in Tamil.__mapper__.columns]
-            csvwriter.writerow(row)
+    _write_table(Path(tamil_path), Tamil, db)
 
 
 def backup_roots_ru(db_session: Session, dpspth: DPSPaths, custom_path: str = ""):
@@ -128,6 +114,11 @@ def backup_roots_ru(db_session: Session, dpspth: DPSPaths, custom_path: str = ""
     # Check if the table is empty
     if not db:
         pr.red("Error: DpdRoot table is empty. Backup aborted.")
+        return
+
+    # All blank happens after a rebuild that stopped halfway; keep the old file.
+    if not any(record.root_ru_meaning for record in db):
+        pr.red("Error: No root has a Russian meaning. Backup aborted.")
         return
 
     # Proceed with backup if the table is not empty
@@ -143,25 +134,14 @@ def backup_roots_ru(db_session: Session, dpspth: DPSPaths, custom_path: str = ""
     # Use the custom path if provided, otherwise use the default path
     ru_root_path = custom_path if custom_path else dpspth.ru_root_path
 
-    with open(ru_root_path, "w", newline="", encoding="utf-8") as tsvfile:
-        used_columns = ["root", "root_ru_meaning", "sanskrit_root_ru_meaning"]
-        csvwriter = csv.writer(
-            tsvfile, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL
-        )
-        column_names = [
-            column.name
-            for column in DpdRoot.__mapper__.columns
-            if column.name in used_columns
-        ]
-        csvwriter.writerow(column_names)
-
-        for i in db:
-            row = [
-                getattr(i, column.name)
-                for column in DpdRoot.__mapper__.columns
-                if column.name in used_columns
-            ]
-            csvwriter.writerow(row)
+    used_columns = ["root", "root_ru_meaning", "sanskrit_root_ru_meaning"]
+    column_names = [
+        column.name
+        for column in DpdRoot.__mapper__.columns
+        if column.name in used_columns
+    ]
+    rows = [[getattr(i, name) for name in column_names] for i in db]
+    write_tsv(Path(ru_root_path), [column_names, *rows])
 
 
 def git_commit_dps() -> None:

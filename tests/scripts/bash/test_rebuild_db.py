@@ -116,3 +116,15 @@ def test_no_echo_statements_for_output() -> None:
 def test_no_abort_by_user_message() -> None:
     content = SCRIPT.read_text(encoding="utf-8")
     assert "Aborted by user." not in content
+
+
+def test_dps_files_are_checked_before_the_database_is_rebuilt() -> None:
+    content = SCRIPT.read_text(encoding="utf-8")
+    check = content.index("db_rebuild_from_tsv_dps.py --check-only")
+    assert check < content.index("set_config.py --profile build_full")
+    assert check < content.index("scripts/build/db_rebuild_from_tsv.py")
+
+
+def test_rebuild_question_warns_when_the_backup_was_skipped() -> None:
+    content = SCRIPT.read_text(encoding="utf-8")
+    assert "edits made since the last backup will be lost" in content

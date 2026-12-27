@@ -1,0 +1,144 @@
+# Plan: Upstream sync, small fixes from the December audit
+
+Spec: `spec.md` in this folder. Status: draft, not approved.
+
+**Tier:** Pro for all phases. The work is small, so there is no model split.
+
+## Working rules
+- Find anchors by the quoted text, not by line number. Line numbers are from 2026-12-25.
+- Failing test first, then the fix. Run only the named test files, never the full suite.
+- Every touched Python file passes `ruff check --fix`, `ruff format`, `pyright` and `pyrefly`. For files under
+  `tests/` use `uv run pyright --project /dev/null <file>`.
+- Use `pr` for output, `Path` for paths, modern type hints, and a one-sentence docstring at the top.
+- Do not touch `resources/other-dictionaries`, `gui2/data/*.json` or other open threads.
+
+## Phase 1: Submodule pins
+
+- [ ] **1.1 Tests first:** create `tests/test_check_submodule_pins.py`. Replace the GitHub lookup with a fake; no
+  network in the suite. Each test must fail for its own reason:
+  - a pin that GitHub does not have → reported, exit 1
+  - an upstream submodule path with no pointer in our index → reported, exit 1
+  - a lookup that fails for another reason (offline, 404) → reported as "could not check", exit 1
+  - a pin that lags behind upstream but exists → passes, because lag is allowed
+  → verify: all fail before the script exists.
+- [ ] **1.2 Script:** create `kamma/upstream_sync/scripts/check_submodule_pins.py [thread_dir]`.
+  - Our pins: `git ls-files -s -z`, mode `160000`. Read the index, not `HEAD`, so it works before the Sync commit.
+  - Upstream paths: `git ls-tree -r -z <sha>`, using the manifest's `to_upstream_sha` when `thread_dir` is given,
+    otherwise the SHA in `accepted_sync.json`.
+  - URLs: `git config -f .gitmodules --get-regexp '\.(path|url)$'`.
+  - Lookup: `gh api repos/<owner>/<repo>/commits/<sha>`. Success = exists; HTTP 422 = missing; anything else, or a
+    URL outside GitHub, = could not check. Run the lookups in parallel with a `ThreadPoolExecutor`.
+  - It only reports. It never changes a pointer.
+  → verify: `uv run pytest tests/test_check_submodule_pins.py -v` passes.
+- [ ] **1.3 Known-bad input:** by hand, look up `0af3762a3c8f684314181e4cbee3fc94fc89e9f4` in
+  `digitalpalidictionary/other-dictionaries`, then run the script on the real repo.
+  → verify: the first is "missing"; the second passes on all pins.
+- [ ] **1.4 Guide, § Stage 3 step 2 (Verify):** add the script. If a pin is missing, stop and ask the user which
+  commit to use; do not copy upstream's pin without checking it too.
+- [ ] **1.5 Guide, § Stage 3 gotchas:** shorten "Every `.gitmodules` path needs a gitlink in `HEAD`" to one
+  sentence pointing to the script. Keep the `git update-index --add --cacheinfo` repair command.
+- [ ] **1.6 Guide, § Stage 3 step 4:** after `git add .`, add the command that takes moved pointers out again:
+
+  ```
+  git diff --cached --raw --diff-filter=M | awk '$1==":160000"{print $NF}' | xargs -r git restore --staged --
+  ```
+
+  It leaves added and removed submodules staged, which is wanted. Tested in a throwaway repo on 2026-12-25.
+- [ ] **1.7** Add the script to `templates/sync_thread_plan.md` item 3.2.
+  → verify: `uv run pytest tests/test_upstream_sync_docs_policy.py tests/test_init_sync_thread.py -v` passes.
+
+## Phase 2: `execute_sync.py`
+
+- [ ] **2.1 Fetch, test first:** in `tests/test_execute_sync.py` change the expected call
+  `["git", "fetch", "upstream"]` to `["git", "fetch", "--no-recurse-submodules", "upstream"]`.
+  → verify: the test fails, then passes once `execute_sync()` uses the same list.
+- [ ] **2.2 Dead check, test first:** in `test_run_sync_assertions_uses_python_git_checks` remove the third mocked
+  result and the third expected call. Then delete the block in `run_sync_assertions()` from `new_files = [` to
+  `pr.yes("no new templates")`. Keep the diff summary and the `db/models.py` check.
+  → verify: `uv run pytest tests/test_execute_sync.py tests/test_sync_deletion_propagation.py -v` passes, and
+  `rg "new templates|new_templates" kamma/upstream_sync/scripts` finds nothing.
+
+## Phase 3: Database protection for `sync-pro`
+
+- [ ] **3.1 Test:** create `tests/test_db_read_only_role.py` with temporary SQLite files:
+  - with `DPD_GUI2_ROLE=contributor-server`, a write through `get_db_session` raises `OperationalError`
+  - without it, the same write succeeds, which proves the test can fail
+  - use a separate file for each case, because `db_helpers.py` caches one engine per path
+  → verify: both pass; no test opens `dpd.db`.
+- [ ] **3.2 Agent file:** in `.claude/agents/sync-pro.md` replace the "Probe on a copy of `dpd.db`…" bullet in
+  Analyse mode with this bullet under "## Limits", so it covers every mode:
+
+  > - Never write to the live `dpd.db` unless an approved plan item says so. Start every probe with
+  >   `DPD_GUI2_ROLE=contributor-server`, which makes `get_db_session` read-only. If the code opens the
+  >   database itself (`sqlite3.connect`, `create_engine`) or must write, use a copy
+  >   (`cp -c dpd.db temp/<area>_probe.db`) and delete it afterwards. Names mislead:
+  >   `generate_root_matrix()` commits.
+
+  → verify: `uv run pytest tests/test_upstream_sync_docs_policy.py -v` passes.
+
+## Phase 4: Sync figures
+
+- [ ] **4.1** Replace the table in `kamma/upstream_sync/templates/retrospective.md` with these rows:
+  - Upstream commits / files changed (`git`)
+  - Sessions (main / close / docs), and why any were extra (`handoff.md`)
+  - Commits (`git log`)
+  - `sync-pro` / `sync-fast` dispatches; any that could not be resumed (`handoff.md`)
+  - Questions asked (`handoff.md`)
+  - `DECIDED` items the user objected to
+  - Problems found in manual testing
+  - Problems found since the previous sync closed: fixes in `git log`, failed release runs
+
+  Dropped: `DECIDED` / `RESOLVED` counts, questions the user found unnecessary, token use.
+- [ ] **4.2 Guide, § Handoff:** in "Running counts", say that the count is updated at every gate and that a new Close
+  session adds one to the session count. Extra closing sessions were the figure lost in December.
+- [ ] **4.3** Update the "Next review" sentence in `archive_improvements.md` §31 to name the same figures.
+  → verify: `rg "unnecessary questions|Token use" kamma/upstream_sync` finds nothing.
+
+## Phase 5: Record and final checks
+
+- [ ] **5.1** Add §32 to `archive_improvements.md`: a workaround for a failing command must not close the note
+  until its cause is checked. December silenced the submodule fetch error, and the release failed the same day.
+- [ ] **5.2** Run ruff, pyright and pyrefly on the touched Python files.
+  → verify: clean, or each remaining warning is listed with its reason.
+- [ ] **5.3** Run `validate_registry.py` and the sync tooling tests: `test_check_submodule_pins`,
+  `test_db_read_only_role`, `test_execute_sync`, `test_sync_deletion_propagation`, `test_stage1`,
+  `test_sync_status`, `test_init_sync_thread`, `test_upstream_sync_docs_policy`.
+  → verify: all pass. `kamma/` is in `no_sync_files`, so the new script should need no registry entry.
+- [ ] **5.4** Run `git status --short` and confirm that only files of this plan changed.
+- [ ] **5.5** Prepare the commit message and stop. The title must not start with `#sync: upstream `, because the
+  shadow check would take it for a sync commit. Suggested:
+
+  ```
+  fix(sync): check submodule pins and guard the live db
+
+  Refs sasanarakkha/dpd-db-sbs#51
+  ```
+
+## Optional: items that can wait
+
+Do these only if the owner asks. None depends on another.
+
+- [ ] **O.1 Command file in git:** move the file to `kamma/upstream_sync/update-upstream.md` and put a symlink in
+  `~/.claude/commands/`, as `git-make-branch.md` already does. Add it to the README table.
+  → verify: `/update-upstream` still appears in a new session.
+- [ ] **O.2 Shorter thread `plan.md`:** reduce the template to a pointer to the guide. Several tests in
+  `tests/test_upstream_sync_docs_policy.py` read this template and must change too. `plan.md` must still
+  exist, because the spec-gate hook needs it. Recommended: leave it until the five-sync review.
+- [ ] **O.3 Stage 3 stop text:** in `sync_status.py` change "All items in dynamic_plan.md marked [x]" to
+  "All items in area_plans/ marked [x]".
+  → verify: `uv run pytest tests/test_sync_status.py -v` passes.
+- [ ] **O.4 Wrong target path:** in `prep_analyzer.py` `build_mapped_action()`, when the derived file does not exist,
+  add `"target_exists": false`. Check first that `sync_schema.py` accepts the extra field, and mention it in
+  guide § Stage 2 step 1.
+  → verify: new test in `tests/test_prep_analyzer.py` for a renamed shadow.
+
+## Separate: `resources/other-dictionaries` (owner decides)
+
+Not part of any phase. Until it is settled, do not run `git add .` in this repo.
+
+1. The owner looks at the 10 edited files: `git -C resources/other-dictionaries diff`.
+2. If they matter, save them outside the submodule as a patch, and check that the patch file is not empty.
+3. Keep the old commits reachable with a local branch at `0af3762a`.
+4. Only then move the checkout to the pinned commit `035ef98c` and reapply the patch if wanted.
+
+Step 4 changes files the owner has edited, so it needs an explicit yes at that moment.

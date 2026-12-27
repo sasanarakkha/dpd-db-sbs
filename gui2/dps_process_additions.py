@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+"""Interactively review addition comments and remember processed IDs."""
 
 import json
 
+from gui2.dps_process_corrections import _normalize_id
 from gui2.paths import Gui2Paths
 from tools.paths_dps import DPSPaths
 from tools.printer import printer as pr
@@ -25,13 +27,17 @@ def main() -> None:
         pr.red(f"Error loading {input_file}: {e}")
         return
 
-    processed_ids: set[str] = set()
+    processed_ids: set[int] = set()
     if processed_file.exists():
         try:
             with open(processed_file, encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, list):
-                    processed_ids = set(data)
+                    processed_ids = {
+                        normalized_id
+                        for id_val in data
+                        if (normalized_id := _normalize_id(id_val)) is not None
+                    }
         except json.JSONDecodeError:
             pr.amber(f"Warning: {processed_file} is empty or invalid. Starting fresh.")
 
@@ -39,7 +45,9 @@ def main() -> None:
     total_with_comment = len(all_with_comment)
 
     to_process = [
-        item for item in all_with_comment if item.get("id") not in processed_ids
+        item
+        for item in all_with_comment
+        if _normalize_id(item.get("id")) not in processed_ids
     ]
 
     if not to_process:
@@ -55,7 +63,7 @@ def main() -> None:
 
     try:
         for i, item in enumerate(to_process):
-            item_id = item.get("id")
+            item_id = _normalize_id(item.get("id"))
             if item_id is None:
                 pr.amber(f"Warning: Skipping item at index {i} because it has no ID.")
                 continue
@@ -123,13 +131,16 @@ def main() -> None:
         pr.amber("Interrupted by user.")
 
     if newly_processed:
+        temp_file = processed_file.with_name(f"{processed_file.name}.tmp")
         try:
-            with open(processed_file, "w", encoding="utf-8") as f:
-                json.dump(sorted(processed_ids), f, indent=4)
+            text = json.dumps(sorted(processed_ids), indent=4)
+            temp_file.write_text(text, encoding="utf-8")
+            temp_file.replace(processed_file)
             pr.green(
                 f"Saved {len(newly_processed)} newly processed IDs to {processed_file}."
             )
         except OSError as e:
+            temp_file.unlink(missing_ok=True)
             pr.red(f"Error saving processed IDs to {processed_file}: {e}")
     else:
         pr.white("No IDs were marked as processed.")

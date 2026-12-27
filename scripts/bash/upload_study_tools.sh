@@ -2,7 +2,7 @@
 #
 # Create or append to a sasanarakkha/study-tools GitHub release and upload assets.
 #
-# Called by .github/workflows/anki_release.yml after stage_study_tools.sh.
+# Run after stage_study_tools.sh. No workflow calls it since anki_release.yml was removed.
 # If the latest release already contains our assets, a new release tag is created.
 # Otherwise, assets are appended to the latest release (handles CI retry mid-upload).
 #

@@ -295,6 +295,8 @@ WHITELIST: dict[str, WhitelistEntry] = {
             "check_no_duplicate_lemma_1",
         ],
         "imports": [
+            # Writing moved to tools/fork_tsv.py (temp file, then replace).
+            "csv",
             "db.models.DpdHeadword",
             "pathlib.Path",
             "sqlalchemy.func",

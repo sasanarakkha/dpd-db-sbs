@@ -580,7 +580,6 @@
   ],
   "unique_paths": [
     ".github/workflows/sync_upstream.yml",
-    ".github/workflows/anki_release.yml",
     "db/tpd/__init__.py",
     "gui2/data/addition_processed.json",
     "gui2/data/addition_replaced.json",
@@ -623,6 +622,7 @@
     "shared_data/pali_class/grammar/",
     "shared_data/rus/",
     "shared_data/sbs_csvs/",
+    "tools/fork_tsv.py",
     "tools/ai_batch_processor.py",
     "tools/ai_json_parser.py",
     "tools/ai_related.py",
@@ -1233,6 +1233,7 @@
       "sync_rule": "PORT",
       "local_changes": [
         "New script: `backup_russian`, `backup_sbs`, `backup_ta`, and `backup_ru_roots` functions.",
+        "Writes through `tools/fork_tsv.write_tsv` (temporary file, then replace); skips `ru_roots.tsv` if no root has a Russian meaning.",
         "Writes to `russian.tsv`, `sbs.tsv`, `tamil.tsv`, and `ru_roots.tsv` in the backup folder.",
         "Aborts if the `Russian` table is empty (safety check); aborts if `Tamil` table is empty (safety check).",
         "Tamil backup follows the same TSV structure as Russian and SBS (header row + data rows).",
@@ -1250,12 +1251,12 @@
       "sync_rule": "PORT",
       "local_changes": [
         "New script: populates localized tables from TSV.",
-        "Duplicate check on IDs before import (Russian, SBS, Tamil).",
+        "File checks before import (`check_tsv_files()`): file exists, columns match the models, no duplicate IDs (Russian, SBS, Tamil, roots). `--check-only` runs only these, without opening the database.",
         "Orphaned row check: verifies that all Russian/SBS/Tamil IDs exist in the main `DpdHeadword` table.",
         "Tamil rebuild helper `make_table_data_ta()` mirrors Russian/SBS pattern: reads TSV, zips columns, filters empty keys, instantiates Tamil rows."
       ],
       "watch_for": [
-        "SBS missing rows prompt for removal; Russian and Tamil missing rows are removed silently.",
+        "Unmatched rows of all three tables: one question; \"n\" stops and changes no file. With `CI` set they are removed without asking.",
         "Tamil TSV will be empty until after AI meaning generation runs and data is backed up."
       ]
     },

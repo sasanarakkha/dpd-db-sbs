@@ -12,6 +12,7 @@ from scripts.export import sbs_anki_updater, anki_csv
 from scripts.work_with_csv import anki_class_grammar, pat_for_anki
 from tools.paths_dps import DPSPaths
 from db.models import DpdHeadword, SBS
+from scripts.export.sbs_anki_deck_config import GRAMMAR_CSV_MODELS
 from scripts.export.sbs_anki_updater import deck_selector
 from tools.configger import config_read
 
@@ -354,6 +355,28 @@ def test_note_moves_between_decks(tmp_path):
         col.close()
 
 
+def add_other_required_csvs(csv_dir: Path) -> None:
+    """Add the other CSVs the updater needs; it stops if one is missing."""
+    paths = [
+        csv_dir / "pali_class" / "common_roots.csv",
+        csv_dir / "anki_patimokkha.csv",
+        *(csv_dir / "pali_class" / "grammar" / name for name in GRAMMAR_CSV_MODELS),
+    ]
+    for path in paths:
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("key\nfiller\n", encoding="utf-8")
+
+
+def word_with_sbs() -> DpdHeadword:
+    """A word with SBS data and no target deck; the updater needs one."""
+    word = DpdHeadword()
+    word.id = TEST_DPD_ID
+    word.lemma_1 = "buddha 1"
+    word.sbs = SBS()
+    return word
+
+
 def test_csv_deck_update(tmp_path):
     """Test that notes are updated from a CSV source (Patimokkha)."""
     collection_path = prepare_collection_with_note(
@@ -377,9 +400,12 @@ def test_csv_deck_update(tmp_path):
             patch("scripts.export.sbs_anki_updater.recalculate_all_sbs_indices"),
             patch("scripts.export.sbs_anki_updater.DPSPaths") as mock_paths,
         ):
+            add_other_required_csvs(csv_dir)
             mock_paths.return_value.anki_csvs_dir = csv_dir
             mock_session = mock_get_session.return_value
-            mock_session.query.return_value.options.return_value.all.return_value = []
+            mock_session.query.return_value.options.return_value.all.return_value = [
+                word_with_sbs()
+            ]
 
             sbs_anki_updater.run_pipeline(skip_collection=False)
 
@@ -417,9 +443,12 @@ def test_csv_deck_deletion_removes_stale_note(tmp_path):
             patch("scripts.export.sbs_anki_updater.recalculate_all_sbs_indices"),
             patch("scripts.export.sbs_anki_updater.DPSPaths") as mock_paths,
         ):
+            add_other_required_csvs(csv_dir)
             mock_paths.return_value.anki_csvs_dir = csv_dir
             mock_session = mock_get_session.return_value
-            mock_session.query.return_value.options.return_value.all.return_value = []
+            mock_session.query.return_value.options.return_value.all.return_value = [
+                word_with_sbs()
+            ]
             sbs_anki_updater.run_pipeline(skip_collection=False)
 
         col = Collection(str(collection_path))
@@ -469,9 +498,12 @@ def test_deck_reorder_and_force_new(tmp_path):
             patch("scripts.export.sbs_anki_updater.recalculate_all_sbs_indices"),
             patch("scripts.export.sbs_anki_updater.DPSPaths") as mock_paths,
         ):
+            add_other_required_csvs(csv_dir)
             mock_paths.return_value.anki_csvs_dir = csv_dir
             mock_session = mock_get_session.return_value
-            mock_session.query.return_value.options.return_value.all.return_value = []
+            mock_session.query.return_value.options.return_value.all.return_value = [
+                word_with_sbs()
+            ]
             sbs_anki_updater.run_pipeline(skip_collection=False)
 
         col = Collection(str(collection_path))

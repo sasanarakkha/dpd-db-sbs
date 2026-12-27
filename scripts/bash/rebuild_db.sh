@@ -6,8 +6,10 @@ test -e dpd.db || touch dpd.db
 git checkout sbs-ru
 
 answer=$(uv run tools/ask.py -c cyan "Backup Ru and SBS tables? [y/n] ")
+backup_warning="No backup was made: edits made since the last backup will be lost. "
 if [ "$answer" = "y" ]; then
     db/backup_tsv/backup_dps.py
+    backup_warning=""
 fi
 
 answer=$(uv run tools/ask.py -c cyan "Replace id in DPS backup files from additions_added.json? [y/n] ")
@@ -15,8 +17,9 @@ if [ "$answer" = "y" ]; then
     scripts/work_with_csv/additions_processor.py
 fi
 
-answer=$(uv run tools/ask.py -c cyan "Rebuild db from db/backup_tsv? [y/n] ")
+answer=$(uv run tools/ask.py -c cyan "${backup_warning}Rebuild db from db/backup_tsv? [y/n] ")
 if [ "$answer" = "y" ]; then
+    scripts/build/db_rebuild_from_tsv_dps.py --check-only
     uv run python scripts/rus_exporter/set_config.py --profile build_full
     scripts/build/db_rebuild_from_tsv.py
     scripts/change_in_db/apply_all_additions.py

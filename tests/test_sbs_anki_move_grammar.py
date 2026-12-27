@@ -1,9 +1,12 @@
 """Tests for the grammar-subdeck routing of sbs_anki_move_grammar (map parsing, overrides)."""
 
+import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
+from scripts.export import sbs_anki_move_grammar, sbs_anki_revert
 from scripts.export.sbs_anki_move_grammar import (
     ABBREV_MODEL,
     MAP_PATH,
@@ -144,3 +147,61 @@ def test_real_map_matches_real_tsvs() -> None:
     assert check_map_coverage({t.stem for t in grammar_dir.glob("*.tsv")}, table) == []
     rows, _ = load_rows(grammar_dir)
     assert check_overrides(overrides, rows, table) == []
+
+
+@pytest.mark.parametrize("flags, backups", [([], 1), (["--no-backup"], 0)])
+def test_main_backup_can_be_switched_off(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    flags: list[str],
+    backups: int,
+) -> None:
+    module = "scripts.export.sbs_anki_move_grammar"
+    monkeypatch.setattr(sys, "argv", ["sbs_anki_move_grammar.py", *flags])
+    monkeypatch.setattr(sbs_anki_move_grammar, "MAP_PATH", write_map(tmp_path))
+    with (
+        patch(f"{module}.load_rows", return_value=({}, [])),
+        patch(f"{module}.check_overrides", return_value=[]),
+        patch(f"{module}.check_map_coverage", return_value=[]),
+        patch(f"{module}.config_read", return_value=str(tmp_path / "c.anki2")),
+        patch(f"{module}.backup_anki_db", return_value=True) as backup,
+        patch(f"{module}.Collection") as collection,
+        patch(f"{module}.find_subdecks", return_value={}),
+    ):
+        sbs_anki_move_grammar.main()
+
+    assert backup.call_count == backups
+    collection.assert_called_once()
+
+
+@pytest.mark.parametrize("answer, restored", [("n", False), ("", False), ("y", True)])
+def test_revert_shows_backup_and_asks_first(
+    tmp_path: Path, answer: str, restored: bool
+) -> None:
+    collection = tmp_path / "collection.anki2"
+    collection.write_text("current", encoding="utf-8")
+    backups = tmp_path / "backups"
+    backups.mkdir()
+    name = "collection_20260102030405.anki2"
+    (backups / name).write_text("backup", encoding="utf-8")
+    config = {"db_path_sbs": str(collection), "backup_path_sbs": str(backups)}
+
+    with (
+        patch(
+            "scripts.export.sbs_anki_revert.config_read",
+            side_effect=lambda _, key: config[key],
+        ),
+        patch(
+            "scripts.export.sbs_anki_revert.ask_question", return_value=answer
+        ) as ask,
+        patch("scripts.export.sbs_anki_revert.pr") as printer,
+    ):
+        assert sbs_anki_revert.revert_to_latest_backup() is restored
+
+    ask.assert_called_once()
+    shown = " ".join(str(call.args[0]) for call in printer.amber.call_args_list)
+    assert name in shown
+    assert "2026-01-0" in shown
+    assert collection.read_text(encoding="utf-8") == (
+        "backup" if restored else "current"
+    )

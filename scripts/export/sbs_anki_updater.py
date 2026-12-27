@@ -698,8 +698,43 @@ def reorder_all_decks(col: Collection) -> None:
     pr.yes("reorder done")
 
 
-def run_pipeline(skip_collection: bool = False):
-    """Regenerate all CSVs and optionally update Anki collection."""
+def _csv_has_rows(path: Path) -> bool:
+    """True if the tab-separated file has at least one row under its header."""
+    with open(path, "r", encoding="utf-8") as f:
+        return next(csv.DictReader(f, delimiter="\t"), None) is not None
+
+
+def find_source_problems(db: list[DpdHeadword], csv_dir: Path) -> list[str]:
+    """List every missing source that would make the update delete notes."""
+    problems: list[str] = []
+
+    if not any(i.sbs for i in db):
+        problems.append("no word has SBS data")
+
+    csv_paths: list[Path] = []
+    for deck in DECKS:
+        if deck.source != "csv":
+            continue
+        if deck.deck_name == "Grammar Pali Class":
+            grammar_dir = csv_dir / "pali_class" / "grammar"
+            csv_paths.extend(grammar_dir / name for name in GRAMMAR_CSV_MODELS)
+        else:
+            csv_paths.append(csv_dir / deck.csv_path_attr)
+
+    for path in csv_paths:
+        if not path.exists():
+            problems.append(f"csv missing: {path}")
+        elif not _csv_has_rows(path):
+            problems.append(f"csv has no rows: {path}")
+
+    return problems
+
+
+def run_pipeline(skip_collection: bool = False) -> bool:
+    """Regenerate all CSVs and optionally update Anki collection.
+
+    Return False if the collection was not updated.
+    """
 
     pr.green("setup db")
     pth = ProjectPaths()
@@ -715,11 +750,19 @@ def run_pipeline(skip_collection: bool = False):
 
     if skip_collection:
         pr.yes("pipeline complete (skipped collection)")
-        return
+        return True
+
+    paths = DPSPaths()
+    problems = find_source_problems(db, paths.anki_csvs_dir)
+    if problems:
+        pr.red("Aborting before collection update. The collection was not changed.")
+        for problem in problems:
+            pr.amber(problem)
+        return False
 
     if not backup_anki_db():
         pr.red("Aborting before collection update because backup failed.")
-        return
+        return False
 
     deck_names = [d.deck_name for d in DECKS]
     col, data_dict, all_data, deck_dict, model_dict = setup_anki_updater(deck_names)
@@ -730,14 +773,13 @@ def run_pipeline(skip_collection: bool = False):
         or deck_dict is None
         or model_dict is None
     ):
-        return
+        return False
 
     stats = UpdateStats()
     try:
         update_from_db(db, col, data_dict, deck_dict, model_dict, stats)
 
         deck_specs = {d.deck_name: d for d in DECKS if d.source == "csv"}
-        paths = DPSPaths()
 
         for deck_name, deck_config in deck_specs.items():
             if deck_name == "Grammar Pali Class":
@@ -787,10 +829,13 @@ def run_pipeline(skip_collection: bool = False):
     finally:
         col.close()
 
+    return True
 
-def main():
+
+def main() -> None:
     pr.tic()
-    run_pipeline()
+    if not run_pipeline():
+        raise SystemExit(1)
     pr.toc()
 
 

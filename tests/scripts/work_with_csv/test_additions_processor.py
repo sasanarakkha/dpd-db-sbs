@@ -2,6 +2,9 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 from scripts.work_with_csv import additions_processor as mod
 
@@ -79,3 +82,30 @@ def test_replace_ids_in_tsv_matches_only_first_column(tmp_path: Path) -> None:
     assert '"99990"' in output  # id "7" in the id column was replaced
     assert "DHP408" in output  # collision bait left untouched
     assert "DHP12345" not in output  # old buggy output must not reappear
+
+
+def test_ids_are_replaced_in_all_three_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    additions = tmp_path / "additions_added.json"
+    additions.write_text(json.dumps([{"id_add": "7", "id": 700}]), encoding="utf-8")
+    paths = {name: tmp_path / f"{name}.tsv" for name in ("russian", "sbs", "tamil")}
+    before = b'"id"\t"text"\r\n"7"\t"a  \n  b "\r\n'
+    for tsv in paths.values():
+        tsv.write_bytes(before)
+    monkeypatch.setattr(
+        mod, "Gui2Paths", lambda: SimpleNamespace(additions_added_path=additions)
+    )
+    monkeypatch.setattr(
+        mod,
+        "DPSPaths",
+        lambda: SimpleNamespace(
+            addition_replaced_json_path=tmp_path / "replaced.json",
+            **{f"{n}_path": path for n, path in paths.items()},
+        ),
+    )
+
+    mod.process_additions()
+
+    for tsv in paths.values():
+        assert tsv.read_bytes() == before.replace(b'"7"', b'"700"')

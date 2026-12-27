@@ -2,7 +2,9 @@
 
 """Adding to existing db newly made Russian, Tamil, and SBS tables and modify data in existing Root table, read data from files in backup_tsv folder."""
 
+import argparse
 import csv
+import os
 import sys
 from collections.abc import Iterator
 from tools.duplicates import has_duplicate_values_in_column
@@ -11,123 +13,119 @@ from sqlalchemy.orm.session import Session
 
 from db.db_helpers import get_db_session
 from db.models import DpdRoot, Russian, SBS, Tamil
+from tools.fork_tsv import read_tsv, write_tsv
 from tools.printer import printer as pr
 from tools.paths import ProjectPaths
 from pathlib import Path
 from tools.paths_dps import DPSPaths
 
 
-def main() -> None:
-    pr.tic()
-    pr.yellow_title("populating ru sbs tables from tsvs")
-
-    pth = ProjectPaths()
-    dpspth = DPSPaths()
-
-    # Define TSV files and their ID columns to check for duplicates
-    tsvs_to_check: list[tuple[Path, str]] = [
-        (dpspth.russian_path, "id"),
-        (dpspth.sbs_path, "id"),
-        (dpspth.tamil_path, "id"),
-        (dpspth.ru_root_path, "root"),
+def expected_columns(dpspth: DPSPaths) -> list[tuple[Path, str, set[str]]]:
+    """List each TSV file with its ID column and the columns it must have."""
+    tables = [
+        (dpspth.russian_path, Russian),
+        (dpspth.sbs_path, SBS),
+        (dpspth.tamil_path, Tamil),
     ]
+    expected = [
+        (path, "id", {column.name for column in model.__mapper__.columns})
+        for path, model in tables
+    ]
+    root_columns = {"root", "root_ru_meaning", "sanskrit_root_ru_meaning"}
+    return [*expected, (dpspth.ru_root_path, "root", root_columns)]
 
-    # Check each TSV for duplicates before processing
-    for tsv_path, id_col in tsvs_to_check:
+
+def check_tsv_files(dpspth: DPSPaths) -> None:
+    """Exit with 1 if a file is missing, has wrong columns or duplicate IDs."""
+    for tsv_path, id_col, columns in expected_columns(dpspth):
+        pr.green_tmr(f"checking {tsv_path.name}")
         if not tsv_path.exists():
+            pr.no("missing")
             pr.red(f"TSV backup file does not exist: {tsv_path}")
+            sys.exit(1)
+
+        with open(tsv_path, "r", newline="", encoding="utf-8") as f:
+            header = next(csv.reader(f, delimiter="\t"), [])
+        # empty column headers are dropped when the rows are loaded
+        found = {name for name in header if name}
+        if found != columns:
+            pr.no("wrong columns")
+            pr.red(f"Wrong columns in '{tsv_path}'")
+            pr.red(f"  missing: {sorted(columns - found)}")
+            pr.red(f"  unknown: {sorted(found - columns)}")
             sys.exit(1)
 
         has_dupes, dupes_list, dupes_lines = has_duplicate_values_in_column(
             tsv_path=tsv_path, column_name=id_col
         )
         if has_dupes:
+            pr.no("duplicates")
             pr.red(f"Duplicate values found in '{tsv_path}' (column: '{id_col}'):")
             for val in dupes_list:
                 lines = ", ".join(map(str, dupes_lines[val]))
                 pr.red(f"  - Value: '{val}' found on lines: {lines}")
             pr.red("Please fix the TSV file and try again.")
             sys.exit(1)
-        else:
-            pr.yes
 
-    # Check that all IDs in russian_path and sbs_path exist in pali_word_path
+        pr.yes("ok")
+
+
+def remove_unmatched_rows(tsv_paths: list[Path], headword_ids: set[str]) -> None:
+    """Ask once, then remove the rows whose ID is not a headword. CI answers yes."""
+    cleaned: dict[Path, list[list[str]]] = {}
+    for path in tsv_paths:
+        header, *rows = read_tsv(path)
+        kept = [row for row in rows if row and row[0] in headword_ids]
+        if len(kept) == len(rows):
+            continue
+        cleaned[path] = [header, *kept]
+        pr.red(f"IDs in {path.name} not found in pali_word_path:")
+        for row in rows:
+            if not row or row[0] not in headword_ids:
+                pr.red("  - " + "\t".join(row))
+
+    if not cleaned:
+        return
+
+    if not os.environ.get("CI"):
+        answer = input("Can we remove them? (y/n): ").strip().lower()
+        if answer != "y":
+            pr.red("Aborted by user. No TSV file was changed.")
+            sys.exit(1)
+
+    for path, rows in cleaned.items():
+        write_tsv(path, rows)
+        pr.green(f"Removed unused IDs from {path.name}.")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check-only",
+        action="store_true",
+        help="check the TSV files and stop without opening the database",
+    )
+    args = parser.parse_args(argv)
+
+    pr.tic()
+    pr.yellow_title("populating ru sbs tables from tsvs")
+
+    pth = ProjectPaths()
+    dpspth = DPSPaths()
+
+    check_tsv_files(dpspth)
+    if args.check_only:
+        pr.toc()
+        return
+
+    # Check that all IDs in the TSV files exist in pali_word_path
     db_session = get_db_session(pth.dpd_db_path)
     pali_word_ids_query = db_session.query(DpdHeadword.id).all()
     pali_word_ids = {str(id_tuple[0]) for id_tuple in pali_word_ids_query}
 
-    # --- SBS: print missing, ask, remove if yes ---
-    sbs_missing_rows = []
-    sbs_rows = []
-    with open(dpspth.sbs_path, "r", newline="", encoding="utf-8") as f:
-        reader = csv.reader(f, delimiter="\t", quotechar='"')
-        sbs_columns = next(reader)
-        sbs_rows.append(sbs_columns)
-        for row in reader:
-            sbs_rows.append(row)
-            tsv_id = row[0]
-            if tsv_id not in pali_word_ids:
-                sbs_missing_rows.append(row)
-
-    if sbs_missing_rows:
-        pr.red("IDs in SBS TSV not found in pali_word_path:")
-        for row in sbs_missing_rows:
-            pr.red("  - " + "\t".join(row))
-        answer = input("Can we remove them? (y/n): ").strip().lower()
-        if answer == "y":
-            # Remove missing rows from SBS TSV
-            new_sbs_rows = [row for row in sbs_rows[1:] if row[0] in pali_word_ids]
-            with open(dpspth.sbs_path, "w", newline="", encoding="utf-8") as f:
-                csvwriter = csv.writer(
-                    f, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL
-                )
-                csvwriter.writerow(sbs_columns)
-                for row in new_sbs_rows:
-                    csvwriter.writerow(row)
-            pr.green("Removed unused IDs from SBS TSV.")
-        else:
-            pr.red("Aborted by user.")
-            sys.exit(1)
-
-    # --- Russian: print missing, remove silently ---
-    russian_missing_rows = []
-    russian_rows = []
-    with open(dpspth.russian_path, "r", newline="", encoding="utf-8") as f:
-        reader = csv.reader(f, delimiter="\t", quotechar='"')
-        ru_columns = next(reader)
-        russian_rows.append(ru_columns)
-        for row in reader:
-            if row[0] in pali_word_ids:
-                russian_rows.append(row)
-            else:
-                russian_missing_rows.append(row)
-    if russian_missing_rows:
-        pr.red("IDs in Russian TSV not found in pali_word_path:")
-        for row in russian_missing_rows:
-            pr.red("  - " + "\t".join(row))
-    with open(dpspth.russian_path, "w", newline="", encoding="utf-8") as f:
-        csvwriter = csv.writer(f, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL)
-        csvwriter.writerows(russian_rows)
-
-    # --- Tamil: print missing, remove silently ---
-    tamil_missing_rows = []
-    tamil_rows = []
-    with open(dpspth.tamil_path, "r", newline="", encoding="utf-8") as f:
-        reader = csv.reader(f, delimiter="\t", quotechar='"')
-        ta_columns = next(reader)
-        tamil_rows.append(ta_columns)
-        for row in reader:
-            if row[0] in pali_word_ids:
-                tamil_rows.append(row)
-            else:
-                tamil_missing_rows.append(row)
-    if tamil_missing_rows:
-        pr.red("IDs in Tamil TSV not found in pali_word_path:")
-        for row in tamil_missing_rows:
-            pr.red("  - " + "\t".join(row))
-    with open(dpspth.tamil_path, "w", newline="", encoding="utf-8") as f:
-        csvwriter = csv.writer(f, delimiter="\t", quotechar='"', quoting=csv.QUOTE_ALL)
-        csvwriter.writerows(tamil_rows)
+    remove_unmatched_rows(
+        [dpspth.sbs_path, dpspth.russian_path, dpspth.tamil_path], pali_word_ids
+    )
 
     # Re-read the cleaned data for processing
     db_session = get_db_session(pth.dpd_db_path)

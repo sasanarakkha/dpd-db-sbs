@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 import flet as ft
 import pytest
 
+from db.models import SBS, DpdHeadword, Russian
 from gui2.dps_fields import DpsFields
 from gui2.dps_fields_lists import ALL_DPS, CLASS_FIELDS, VIB_FIELDS
 from gui2.dps_view import DpsView
@@ -132,3 +133,56 @@ def test_update_db_needs_passed_tests(view: Any) -> None:
 
     assert view.dialogs == []
     assert view.messages == ["tests first"]
+
+
+@pytest.mark.parametrize(("filter_type", "shown"), FILTERS)
+def test_loading_a_word_leaves_no_text_from_the_word_before(
+    view: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    filter_type: str,
+    shown: list[str],
+) -> None:
+    def build_middle_section() -> ft.Column:
+        fields: Any = _fresh_fields()
+        fields.view = SimpleNamespace(page=MagicMock())
+        fields.fields = {name: ft.TextField(value="") for name in ALL_DPS}
+        view.dps_fields = fields
+        return ft.Column()
+
+    view._build_middle_section = build_middle_section
+    view._filter_radios.value = filter_type
+    build_middle_section()
+
+    words = {
+        number: DpdHeadword(
+            id=number, lemma_1=lemma, pos="masc", grammar="masc", meaning_1="meaning"
+        )
+        for number, lemma in ((1, "kata 1"), (2, "kata 2"))
+    }
+    monkeypatch.setattr(
+        "gui2.dps_view.fetch_ru",
+        lambda _session, number: (
+            Russian(id=1, ru_meaning="старое значение") if number == 1 else None
+        ),
+    )
+    monkeypatch.setattr(
+        "gui2.dps_view.fetch_sbs",
+        lambda _session, number: (
+            SBS(id=1, sbs_notes="old note") if number == 1 else None
+        ),
+    )
+    view._db.get_headword_by_id_or_lemma = lambda text: words[int(text)]
+
+    view._click_edit_headword(MagicMock())
+    assert view.dps_fields.fields["dps_ru_meaning"].value == "старое значение"
+    assert view.dps_fields.fields["dps_sbs_notes"].value == "old note"
+
+    view._enter_id_or_lemma_field.value = "2"
+    view._click_edit_headword(MagicMock())
+
+    assert view.dps_fields.fields["dps_ru_meaning"].value == ""
+    assert view.dps_fields.fields["dps_sbs_notes"].value == ""
+    assert view.dps_fields.fields["dps_lemma_1"].value == "kata 2"
+    assert _visible(view) == set(shown) & set(ALL_DPS)
+    assert view._enter_id_or_lemma_field.value == "2"
+    assert view.messages[-1] == "Loaded kata 2"
