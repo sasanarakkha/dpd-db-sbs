@@ -2078,7 +2078,7 @@ class SBS(Base):
             example and example.strip()
             for example in (
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
                 self.dhp_example,
                 self.pat_example,
                 self.vib_example,
@@ -2093,7 +2093,7 @@ class SBS(Base):
             example and example.strip()
             for example in (
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
             )
         )
 
@@ -2103,7 +2103,7 @@ class SBS(Base):
         if self.dhp_example:
             examples = [
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
                 self.class_example,
             ]
             if not any(examples):
@@ -2121,7 +2121,7 @@ class SBS(Base):
         if self.pat_example:
             examples = [
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
                 self.class_example,
             ]
             if not any(examples):
@@ -2139,7 +2139,7 @@ class SBS(Base):
         if self.vib_example:
             examples = [
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
                 self.class_example,
             ]
             if not any(examples):
@@ -2157,7 +2157,7 @@ class SBS(Base):
         if self.class_example:
             examples = [
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
             ]
             if not any(examples):
                 return True
@@ -2174,7 +2174,7 @@ class SBS(Base):
         if self.discourses_example:
             examples = [
                 self.sbs_example_1 if self.sbs_chapter_1 else "",
-                self.sbs_example_2 if self.sbs_chapter_1 else "",
+                self.sbs_example_2 if self.sbs_chapter_2 else "",
                 self.class_example,
             ]
             if not any(examples):

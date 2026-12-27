@@ -206,7 +206,7 @@ def update_from_db(
             if counter % 5000 == 0:
                 pr.counter(counter, len(db), i.lemma_1)
         else:
-            if i.id in data_dict:
+            if id in data_dict:
                 pr.cyan(str(data_dict[id]))
                 deleted_list.append(i.id)
 

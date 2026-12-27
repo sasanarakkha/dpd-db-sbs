@@ -26,6 +26,7 @@ def main() -> None:
     if not (
         config_test("exporter", "make_dpd", "yes")
         or config_test("regenerate", "db_rebuild", "yes")
+        or config_test("exporter", "make_ebook", "yes")
     ):
         pr.green_tmr("disabled in config.ini")
         pr.toc()

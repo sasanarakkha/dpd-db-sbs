@@ -361,7 +361,7 @@ def update_deck(
                 for card in item_data["cards"]:
                     card.did = deck_dict[target_deck_name]
                     card.queue = 0
-                    card.lapse = 0
+                    card.lapses = 0
                     card.due = 0
                     col.update_card(card)
 

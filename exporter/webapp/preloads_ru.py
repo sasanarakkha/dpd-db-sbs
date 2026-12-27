@@ -4,7 +4,7 @@ from db.models import DpdHeadword, Lookup
 
 
 def make_headwords_clean_set_ru(db_session: Session) -> set[str]:
-    """Make a set of Pāḷi headwords and English and Russian meanings."""
+    """Make a set of Pāḷi headwords and Russian meanings."""
 
     # Use the model's lemma_clean property
     results = (
@@ -21,14 +21,10 @@ def make_headwords_clean_set_ru(db_session: Session) -> set[str]:
     )
     headwords_clean_set = set([i.lemma_clean for i in results])
 
-    # add all english and russian meanings
+    # add all russian meanings; the Russian page shows no English entries (epd),
+    # so suggesting an English key would lead to an empty page
     # lookup_key is a primary key (column), so this is efficient
-    lookup_results = (
-        db_session.query(Lookup.lookup_key)
-        .filter(Lookup.epd != "")
-        .filter(Lookup.rpd != "")
-        .all()
-    )
+    lookup_results = db_session.query(Lookup.lookup_key).filter(Lookup.rpd != "").all()
     headwords_clean_set.update([i.lookup_key for i in lookup_results])
 
     return headwords_clean_set

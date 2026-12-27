@@ -130,10 +130,9 @@ class GrammarData:
         self.ru_grammar = []
         for item in self.grammar:
             headword, pos, components = item
-            ru_headword = ru_replace_abbreviations(headword, "no")
             ru_pos = ru_replace_abbreviations(pos, "gram")
             ru_components = [ru_replace_abbreviations(c, "gram") for c in components]
-            self.ru_grammar.append((ru_headword, ru_pos, ru_components))
+            self.ru_grammar.append((headword, ru_pos, ru_components))
 
     def _process_grammar(self, grammar_list):
         processed_list = []

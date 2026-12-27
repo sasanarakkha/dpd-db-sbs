@@ -5,6 +5,7 @@ from typing import Dict, List, Tuple
 from minify_html import minify
 from sqlalchemy.orm import Session
 
+from tools.configger import config_read
 from tools.paths_ru import RuPaths
 from tools.goldendict_exporter import DictEntry
 from tools.paths import ProjectPaths
@@ -15,6 +16,14 @@ from tools.utils import (
     default_rendered_sizes,
     extract_body,
     squash_whitespaces,
+)
+from tools.version import (
+    AUTHOR,
+    DOI,
+    EXAMPLE_ID,
+    EXAMPLE_LEMMA,
+    make_citation,
+    make_permalink,
 )
 from exporter.jinja2_env import get_jinja2_env
 from exporter.goldendict.data_classes_dps import (
@@ -94,6 +103,10 @@ def generate_help_html(
     thanks = add_thanks(rupth, header)
     help_data_list.extend(thanks)
     size_dict["help"] += len(str(thanks))
+
+    citation = add_citation(header)
+    help_data_list.extend(citation)
+    size_dict["help"] += len(str(citation))
 
     abbrev_other = add_abbrev_other_html(rupth, jinja_env)
     help_data_list.extend(abbrev_other)
@@ -260,16 +273,14 @@ def add_bibliography(rupth: RuPaths, header: str) -> List[DictEntry]:
     html += "<div class='tertiary'>"
     html += "<h2>Bibliography</h2>"
 
-    # i = current item, n = next item
-    n = None
-    for x in range(len(bibliography_dict)):
-        i = bibliography_dict[x]
-        if x + 1 < len(bibliography_dict):
-            n = bibliography_dict[x + 1]
-
+    list_open = False
+    for i in bibliography_dict:
         if i.category:
+            if list_open:
+                html += "</ul>"
             html += f"<h3 class='dpd'>{i.category}</h3>"
             html += "<ul>"
+            list_open = True
         if i.surname:
             html += f"<li><b>{i.surname}</b>"
         if i.firstname:
@@ -289,9 +300,8 @@ def add_bibliography(rupth: RuPaths, header: str) -> List[DictEntry]:
         if i.surname:
             html += "</li>"
 
-        if n is not None and n.category:
-            html += "</ul>"
-
+    if list_open:
+        html += "</ul>"
     html += "</div></body></html>"
 
     html = squash_whitespaces(header) + minify(html)
@@ -320,18 +330,15 @@ def add_thanks(rupth: RuPaths, header: str) -> List[DictEntry]:
     html += "<body>"
     html += "<div class='tertiary'>"
 
-    # i = current item, n = next item
-    for x in range(len(thanks)):
-        i = thanks[x]
-        if x + 1 > len(thanks) - 1:
-            break
-        else:
-            n = thanks[x + 1]
-
+    list_open = False
+    for i in thanks:
         if i.category:
+            if list_open:
+                html += "</ul>"
             html += f"<h2>{i.category}</h2>"
             html += f"<p>{i.what}</p>"
             html += "<ul>"
+            list_open = True
         if i.who:
             html += f"<li><b>{i.who}</b>"
         if i.where:
@@ -341,9 +348,8 @@ def add_thanks(rupth: RuPaths, header: str) -> List[DictEntry]:
         if i.who:
             html += "</li>"
 
-        if n.category:
-            html += "</ul>"
-
+    if list_open:
+        html += "</ul>"
     html += "</div></body></html>"
 
     html = squash_whitespaces(header) + minify(html)
@@ -360,3 +366,45 @@ def add_thanks(rupth: RuPaths, header: str) -> List[DictEntry]:
     help_data_list.append(res)
 
     return help_data_list
+
+
+def add_citation(header: str) -> list[DictEntry]:
+    """A 'cite' entry carrying the citation for this build.
+
+    Built here rather than stored in a TSV so that the version it names is the
+    version the reader actually has, offline, without a lookup elsewhere."""
+
+    version = config_read("version", "version") or "unknown"
+    citation = make_citation(version, DOI)
+
+    html = ""
+    html += "<body>"
+    html += "<div class='tertiary'>"
+    html += "<h2>How to Cite DPD</h2>"
+    html += "<p>DPD is revised every month. Always cite the version you used.</p>"
+    html += "<h3 class='dpd'>The dictionary</h3>"
+    html += f"<p>{citation}</p>"
+    html += "<h3 class='dpd'>A single entry</h3>"
+    html += (
+        f"<p>{AUTHOR}. &ldquo;{EXAMPLE_LEMMA}.&rdquo; Digital Pāḷi Dictionary, "
+        f"version {version}. {make_permalink(EXAMPLE_ID)}</p>"
+    )
+    html += (
+        "<p>The permalink is on the second line after the <b>feedback</b> button "
+        "under each entry. Ids are permanent and never reused.</p>"
+    )
+    html += (
+        "<p><a href='https://digitalpalidictionary.github.io/how_to_cite/'>"
+        "Chicago, MLA and APA forms</a></p>"
+    )
+    html += "</div></body></html>"
+    html = squash_whitespaces(header) + minify(html)
+
+    return [
+        DictEntry(
+            word="cite",
+            definition_html=html,
+            definition_plain="",
+            synonyms=["dpd cite", "cite", "citation", "how to cite", "version"],
+        )
+    ]

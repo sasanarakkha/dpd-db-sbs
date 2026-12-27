@@ -47,6 +47,7 @@
       "sync_rule": "PORT",
       "local_changes": [
         "`performSearch` requests `/sbs/search_json` when the page language is `en`, otherwise `/search_json`.",
+        "`performSearch` requests `/sbs/bd_search` on the SBS page, otherwise `/bd_search`.",
         "`render` start message has `en` and `ru` branches with local links (study-tools, dpd.rus).",
         "`homePath` keeps search and Clear history addresses on `/sbs` for the SBS page."
       ],
@@ -953,7 +954,7 @@
       "sync_rule": "PORT",
       "local_changes": [
         "`HeadwordData.__init__` populates `ru_meaning`, `ru_complete`, `ru_grammar`, `ru_pos`, `ru_plus_case`, `ru_root_base`, `ru_phonetic`, and `inflections_html_ru`.",
-        "`GrammarData` translates headword, POS, and components to Russian.",
+        "`GrammarData` translates POS and components to Russian; the Pāḷi headword stays unchanged.",
         "`RpdData` class added for Russian EPD lookups.",
         "`HeadwordData.permalink` uses local `RU_PERMALINK_BASE = https://ru.dpdict.net` instead of upstream `tools.version.make_permalink` (dpdict.net)."
       ],
@@ -966,7 +967,7 @@
       "upstream": "exporter/webapp/preloads.py",
       "sync_rule": "PORT",
       "local_changes": [
-        "`make_headwords_clean_set_ru` filters `Lookup` entries to only include those with Russian EPD data (`Lookup.rpd != \"\"`).",
+        "`make_headwords_clean_set_ru` takes `Lookup` keys with a Russian entry (`Lookup.rpd` not empty) where upstream takes `Lookup.epd`: the Russian page does not show `epd`.",
         "Replaces upstream load routines to utilize localized subsets of database values."
       ],
       "watch_for": [
@@ -1007,6 +1008,7 @@
         "`templates_ru` and `templates_sbs` initialized separately.",
         "`db_search_json_ru` calls `make_dpd_html_ru`.",
         "`db_search_gd_ru` returns Russian HTML for GoldenDict API.",
+        "`db_search_bd` is a shared function, not a route: `/bd_search` (`db_search_bd_ru`) and `/sbs/bd_search` (`db_search_bd_sbs`) pass it their templates and messages.",
         "Application entry point changed to `main_ru:app`.",
         "`SITE_FACTS_RU` supplies the RU description; SBS uses upstream `SITE_FACTS`.",
         "`/llms.txt`, JSON-LD, canonical and `og:url` are not ported: they describe dpdict.net."

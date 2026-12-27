@@ -1,15 +1,17 @@
 """Tests for normalize_anki_text, _natural_sort_key, and deck_selector."""
 
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
 from db.models import DpdHeadword
+from scripts.export.sbs_anki_deck_config import DECKS
 from scripts.export.sbs_anki_updater import (
     _natural_sort_key,
     deck_selector,
     normalize_anki_text,
+    update_deck,
 )
 
 
@@ -151,3 +153,28 @@ def test_deck_selector_no_duplicates() -> None:
         )
     )
     assert len(result) == len(set(result))
+
+
+# ── update_deck tests ─────────────────────────────────────────────────────────
+
+
+def test_moved_card_starts_again_with_no_lapses() -> None:
+    target = DECKS[0]
+    card = SimpleNamespace(did=1, queue=2, lapses=3, due=50)
+    updated_cards: list[SimpleNamespace] = []
+    col: Any = SimpleNamespace(update_card=updated_cards.append)
+    note: Any = SimpleNamespace(mid=10, fields=[])
+
+    moved = update_deck(
+        col,
+        note,
+        _make_hw(),
+        target.deck_name,
+        {"deck": "Old Deck", "cards": [card]},
+        {target.deck_name: 2},
+        {target.model_name: 10},
+    )
+
+    assert moved is True
+    assert updated_cards == [card]
+    assert (card.did, card.queue, card.lapses, card.due) == (2, 0, 0, 0)

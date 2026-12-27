@@ -48,3 +48,6 @@
 - 2026-12-24 [POSITIVE] Rendering HEAD and the working tree side by side gave byte-identical 1375 px screenshots, which proved a layout change left the default width alone.
 - 2026-12-24 [WORKFLOW] The bare-pytest hook rejects a command that runs pytest on a shell variable, or only quotes such a command in text, and blocks the whole call; write test file paths literally.
 - 2026-12-27 [POSITIVE] The handoff listed the changes made after review and outside the spec, with a suggested commit scope, so finalize could settle that commit without guessing.
+- 2026-12-27 [POSITIVE] A review that followed a suggestion through to the page it opens found that the approved filter led to empty Russian pages; check what the user sees after the changed step, not only the step.
+- 2026-12-27 [BEHAVIOR] The owner was asked to test with general descriptions ("a word with several links") and had to ask for real entries; the rule is now in AGENTS.md "Asking The Owner To Test".
+- 2026-12-27 [WORKFLOW] Items noticed during implementation reached only the chat or plan notes; the three leftovers needed a separate draft (20261227_wrong_results_leftovers) so they were not lost at finalize.

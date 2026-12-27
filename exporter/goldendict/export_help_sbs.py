@@ -266,16 +266,14 @@ def add_bibliography(pth: DPSPaths, header: str) -> List[DictEntry]:
     html += "<div class='tertiary'>"
     html += "<h2>Bibliography</h2>"
 
-    # i = current item, n = next item
-    n = None
-    for x in range(len(bibliography_dict)):
-        i = bibliography_dict[x]
-        if x + 1 < len(bibliography_dict):
-            n = bibliography_dict[x + 1]
-
+    list_open = False
+    for i in bibliography_dict:
         if i.category:
+            if list_open:
+                html += "</ul>"
             html += f"<h3 class='dpd'>{i.category}</h3>"
             html += "<ul>"
+            list_open = True
         if i.surname:
             html += f"<li><b>{i.surname}</b>"
         if i.firstname:
@@ -295,9 +293,8 @@ def add_bibliography(pth: DPSPaths, header: str) -> List[DictEntry]:
         if i.surname:
             html += "</li>"
 
-        if n is not None and n.category:
-            html += "</ul>"
-
+    if list_open:
+        html += "</ul>"
     html += "</div></body></html>"
 
     html = squash_whitespaces(header) + minify(html)
@@ -326,18 +323,15 @@ def add_thanks(pth: DPSPaths, header: str) -> List[DictEntry]:
     html += "<body>"
     html += "<div class='tertiary'>"
 
-    # i = current item, n = next item
-    for x in range(len(thanks)):
-        i = thanks[x]
-        if x + 1 > len(thanks) - 1:
-            break
-        else:
-            n = thanks[x + 1]
-
+    list_open = False
+    for i in thanks:
         if i.category:
+            if list_open:
+                html += "</ul>"
             html += f"<h2>{i.category}</h2>"
             html += f"<p>{i.what}</p>"
             html += "<ul>"
+            list_open = True
         if i.who:
             html += f"<li><b>{i.who}</b>"
         if i.where:
@@ -347,9 +341,8 @@ def add_thanks(pth: DPSPaths, header: str) -> List[DictEntry]:
         if i.who:
             html += "</li>"
 
-        if n.category:
-            html += "</ul>"
-
+    if list_open:
+        html += "</ul>"
     html += "</div></body></html>"
 
     html = squash_whitespaces(header) + minify(html)

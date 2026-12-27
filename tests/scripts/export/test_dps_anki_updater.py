@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
+import pytest
+
+from scripts.export import dps_anki_updater
 from scripts.export.dps_anki_updater import deck_selector, make_search_query
 
 
@@ -92,3 +97,22 @@ def test_deck_selector_returns_none_when_sbs_has_no_content() -> None:
     i = FakeHeadword()
     i.sbs = FakeSBS()
     assert deck_selector(i) is None
+
+
+def test_word_with_a_note_but_no_deck_is_counted_as_deleted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    summary: dict[str, int] = {}
+    monkeypatch.setattr(
+        dps_anki_updater.pr,
+        "summary",
+        lambda name, count: summary.update({name: count}),
+    )
+    words = [SimpleNamespace(id=7, sbs=None), SimpleNamespace(id=8, sbs=None)]
+
+    # the collection is None: counting must not touch it
+    dps_anki_updater.update_from_db(
+        words, None, {"7": {"nid": 1}}, {}, {}, "12-27", False
+    )
+
+    assert summary == {"added": 0, "updated": 0, "changed deck": 0, "deleted": 1}

@@ -378,8 +378,9 @@ async function performSearch(addHistory = true, syncTerms = true) {
       // Always perform BD search if we're on the BD tab, regardless of whether search terms are empty
       // This ensures history is properly managed even when search terms are cleared
 
+      const bdSearchUrl = homePath === "/sbs" ? "/sbs/bd_search" : "/bd_search";
       const response = await fetch(
-        `/bd_search?q1=${encodeURIComponent(
+        `${bdSearchUrl}?q1=${encodeURIComponent(
           appState.bd.searchTerm1
         )}&q2=${encodeURIComponent(appState.bd.searchTerm2)}&option=${appState.bd.searchOption
         }`

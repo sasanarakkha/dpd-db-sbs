@@ -78,6 +78,7 @@ EXCEPTIONS = {
     "home_page_sbs",
     "bold_definitions_page",
     "db_search_bd",
+    "db_search_bd_sbs",
     "db_search_gd_ru",
     "db_search_gd_sbs",
     "db_search_html_sbs",

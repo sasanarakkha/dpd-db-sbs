@@ -400,14 +400,18 @@ def db_search_gd_sbs(request: Request, search: str):
 BD_DISPLAY_LIMIT = 100
 
 
-@app.get("/bd_search", response_class=HTMLResponse)
 def db_search_bd(
     request: Request,
     q1: str,
     q2: str,
     option: str,
-):
-    """Search route for bold definitions."""
+    templates: Jinja2Templates,
+    found: str,
+    advice: str,
+) -> Response:
+    """Search bold definitions and render them with the templates of one page.
+
+    `found` follows the number of results, `advice` is added when there are none."""
 
     from tools.bold_definitions_search import BoldDefinitionsSearchManager
 
@@ -422,9 +426,9 @@ def db_search_bd(
 
             if results:
                 count = f"{BD_DISPLAY_LIMIT}+" if too_many_results else len(results)
-                message = f"<b>{count}</b> результатов найдено"
+                message = f"<b>{count}</b> {found}"
             else:
-                message = "<b>0</b> результатов найдено - расширьте поиск или попробуйте опцию нечёткого поиска"
+                message = f"<b>0</b> {found} - {advice}"
 
             # highlight search_2
             if q2:
@@ -446,7 +450,7 @@ def db_search_bd(
 
     history_list = update_history(q1, q2, option)
 
-    return templates_ru.TemplateResponse(
+    return templates.TemplateResponse(
         request,
         "bold_definitions.html",
         {
@@ -458,6 +462,46 @@ def db_search_bd(
             "too_many_results": too_many_results,
             "history": history_list,
         },
+    )
+
+
+@app.get("/bd_search", response_class=HTMLResponse)
+def db_search_bd_ru(
+    request: Request,
+    q1: str,
+    q2: str,
+    option: str,
+):
+    """Russian search route for bold definitions."""
+
+    return db_search_bd(
+        request,
+        q1,
+        q2,
+        option,
+        templates_ru,
+        found="результатов найдено",
+        advice="расширьте поиск или попробуйте опцию нечёткого поиска",
+    )
+
+
+@app.get("/sbs/bd_search", response_class=HTMLResponse)
+def db_search_bd_sbs(
+    request: Request,
+    q1: str,
+    q2: str,
+    option: str,
+):
+    """SBS search route for bold definitions."""
+
+    return db_search_bd(
+        request,
+        q1,
+        q2,
+        option,
+        templates_sbs,
+        found="results found",
+        advice="broaden your search or try the fuzzy option",
     )
 
 

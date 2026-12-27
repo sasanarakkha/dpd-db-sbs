@@ -3,8 +3,12 @@
 import csv
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from db.models import SBS, DpdHeadword
 from scripts.export import anki_csv
 from tools.paths_dps import DPSPaths
 
@@ -466,3 +470,58 @@ def test_dhp_writes_translation_column(tmp_path: Path) -> None:
     translation_column_index = 29
     for row in rows:
         assert row[translation_column_index] == "Literal: x<br>Figurative: y"
+
+
+SBS_SET = ("SN 1", "sbs sutta", "sbs text")
+
+
+@pytest.mark.parametrize(
+    ("own_set", "sbs_set", "expected"),
+    [
+        pytest.param(("-", "", ""), SBS_SET, SBS_SET, id="own_mark_without_example"),
+        pytest.param(
+            ("DHP 1", "", "own text"),
+            SBS_SET,
+            ("DHP 1", "", "own text"),
+            id="own_example_without_sutta",
+        ),
+        pytest.param(
+            ("DHP 1", "vagga", "a\nb"),
+            SBS_SET,
+            ("DHP 1", "vagga", "a<br>b"),
+            id="own_set_comes_first",
+        ),
+        pytest.param(
+            ("-", "x\ny", ""),
+            ("", "", ""),
+            ("-", "x<br>y", ""),
+            id="no_example_anywhere",
+        ),
+    ],
+)
+def test_dps_row_takes_source_sutta_and_example_from_one_place(
+    tmp_path: Path,
+    own_set: tuple[str, str, str],
+    sbs_set: tuple[str, str, str],
+    expected: tuple[str, str, str],
+) -> None:
+    headword = DpdHeadword(
+        **{column.name: "" for column in DpdHeadword.__table__.columns}
+    )
+    headword.id = 1
+    headword.lemma_1 = "kamma"
+    headword.source_1, headword.sutta_1, headword.example_1 = own_set
+    sbs = SBS(**{column.name: "" for column in SBS.__table__.columns})
+    sbs.class_anki = 1
+    sbs.class_source, sbs.class_sutta, sbs.class_example = sbs_set
+    headword.sbs = sbs
+
+    dpspth = SimpleNamespace(
+        anki_csvs_dir=tmp_path, sbs_anki_style_dir=tmp_path / "missing"
+    )
+    anki_csv.dps(dpspth, [headword])
+
+    with open(tmp_path / "anki_dps.csv", encoding="utf-8", newline="") as f:
+        [row] = csv.reader(f, delimiter="\t")
+    source_column_index = 30
+    assert tuple(row[source_column_index : source_column_index + 3]) == expected

@@ -851,13 +851,14 @@ def dps(dpspth, dpd_db):
     ]
 
     def dps_row(i: DpdHeadword) -> list[str]:
-        source, sutta, example = get_example_for_class(i.sbs, i)
-        if i.source_1:
-            source = i.source_1.replace("\n", "<br>")
-        if i.sutta_1:
-            sutta = i.sutta_1.replace("\n", "<br>")
+        # all three from one place, so an example never gets another one's source
         if i.example_1:
-            example = i.example_1.replace("\n", "<br>")
+            example_set = (i.source_1, i.sutta_1, i.example_1)
+        else:
+            example_set = get_example_for_class(i.sbs, i)
+        source, sutta, example = (
+            value.replace("\n", "<br>") if value else None for value in example_set
+        )
 
         root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
 
