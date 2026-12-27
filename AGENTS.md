@@ -226,6 +226,14 @@ files.
 - **Research:** Always perform Google Search for framework/OS quirks.
 - **Sync Tracking:** Only track and update exporters in the sync registry that contain localized data (Russian, SBS, or DPS-specific).
 
+## Asking The Owner To Test
+
+- Give exact things to test, never general ideas: the real word, ID, page address, command or button, what the owner
+  should see, and what the fault looked like before. Not "open a word with several links" but "search `alagadda`
+  (9115): two separate links".
+- Find the examples yourself in the real database, opened read-only, and check first that each one shows the change. If
+  the data has no example, say so instead of asking the owner to look for one.
+
 ## Pre-Commit Sanity Checks
 
 This repo enforces quality via `.pre-commit-config.yaml` (ruff lint, ruff format, pyright). Install once per clone with `pre-commit install`; run manually with `pre-commit run --all-files`. Static checks are necessary but NOT sufficient.
