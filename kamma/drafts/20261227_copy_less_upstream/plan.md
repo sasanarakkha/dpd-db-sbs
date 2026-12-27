@@ -1,0 +1,43 @@
+# Plan: Copy less code from upstream
+
+Spec: `spec.md` in this folder. Codes such as E2 refer to it. Status: draft, not approved.
+
+## Working rules
+
+- Find anchors by the quoted text, not by line number. Line numbers are from 2026-12-25.
+- Items marked [R] in the spec: confirm in the code first. If the finding is wrong, write that down and skip it.
+- Failing test first, then the fix. Run only the named test files, never the full suite.
+- Never test on the live `dpd.db`, the real Anki collection or the real TSV files. Use `tmp_path` or a copy.
+- Every touched Python file passes `ruff check --fix`, `ruff format`, `pyright` and `pyrefly`. For files under `gui2/`
+  and `tests/` use `uv run pyright --project /dev/null <file>`.
+- Any new, renamed or removed fork file: update `registry.json` in the same change, then run
+  `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`.
+- Do not touch `resources/`, `gui2/data/*.json` or other open threads.
+
+## Tasks
+
+One group per thread. Before each: save the current output as a reference. After: the output is identical, except for
+changes named in the thread.
+
+- [ ] **6.1 SBS webapp templates (E2).** The trial for the whole idea. Use Jinja's `ChoiceLoader`. Delete the 18 identical
+  files, then look at the 10 small differences one by one.
+  → verify: every SBS page gives the same HTML as before. Note the lines removed, to test the 6/10 estimate.
+- [ ] **6.2 Path classes (E3, D3).** Remove unused attributes first, then inherit. Look out for `RuPaths` names that also
+  exist in `ProjectPaths` with another value.
+  → verify: print all paths before and after; only removed names differ.
+- [ ] **6.3 Help exporters (E5).** → verify: the help entries are identical after #62.
+- [ ] **6.4 DPS GUI classes (E4).** After `20261223_auto_bold_examples`. Stash manager, then database helpers, then test
+  dialogs, then the example field. Stop if upstream's class has to be edited.
+- [ ] **6.5 Anki rows (E6).** Compare both versions of each function and ask the owner which result is right where they
+  differ.
+- [ ] **6.6** Update `registry.json` and `tests/test_shadow_parity.py` for each converted file.
+
+**Parked:** real git merges for the sync (C4, in `20261227_fork_ci_checks/spec.md`). Take the figures to the five-sync review. The steps would be: check the
+registered upstream files against `8dd95f5c0`, record that commit with `git merge -s ours` on a trial branch, then
+compare one normal merge with one normal sync.
+
+## Before finishing
+
+- [ ] Ruff, format, pyright and pyrefly on the touched files; the named tests; the registry validator.
+- [ ] `git status --short` shows only files of this task.
+- [ ] Prepare the commit message and stop. The owner commits.
