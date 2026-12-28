@@ -2,6 +2,7 @@
 name: sync-fast
 description: Mechanical FAST executor for upstream sync (Stage 3 literal edits, Docs Track translation). Dispatched by the ADVANCED orchestrator for literal plan execution, file copying, formatting, testing, and bulk translation. Do NOT use for analysis, planning, judgment, or conflict resolution.
 model: sonnet
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 

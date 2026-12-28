@@ -97,7 +97,8 @@ this table and the `model:` line in `.claude/agents/sync-*.md`. Start every sess
 ### Dispatch rules
 
 - **Areas:** group changed paths into areas (webapp, goldendict, kindle, gui2, tools/db/scripts…).
-  One `sync-pro` per area, 5 at most; merge small areas. For a small sync use none: the
+  One `sync-pro` per area, at most 2 running at the same time (the global subagent limit); the next
+  area starts when one finishes. Merge small areas. For a small sync use none: the
   orchestrator then does all `sync-pro` work itself (analysis, area plan, difficult edits).
 - **Prompt:** give the thread directory, area, its paths, mode, and the plan file. Agents do not
   read this guide in full; point them to the sections they need.
@@ -184,7 +185,7 @@ if a step fails or if `blocker_paths`/`discuss_paths` need Stage 2. It never pul
 **Goal**: Decide how each upstream change enters the fork, get approval, then pull.
 **Runs**: the orchestrator, with one `sync-pro` per area.
 
-1. **Analyse.** Dispatch areas in parallel (mode: analyse). Every changed path gets one class: port /
+1. **Analyse.** Dispatch areas (mode: analyse), at most 2 at the same time. Every changed path gets one class: port /
    mirror / preserve / discuss / inspired / skip / docs. The analysis must also cover:
    - The actual upstream diff of every path mapped to a shadow or `inspired_by_upstream` copy. Use
      `mapped_actions[].local_target_path` when present, `local_path` otherwise.
@@ -229,7 +230,7 @@ if a step fails or if `blocker_paths`/`discuss_paths` need Stage 2. It never pul
      next sync. It stops if that SHA has left upstream history.
    - It removes files upstream deleted, except protected paths and submodules (see the
      `propagate_upstream_deletions` docstring).
-   - `execute_sync.py <thread_dir>` leaves changes unstaged by default; `--stage` runs `git add .`.
+   - `execute_sync.py <thread_dir>` leaves changes unstaged by default. Do not use `--stage`, because it runs `git add .`.
 
 #### Area plan contents
 
@@ -325,9 +326,10 @@ candidate — never open a discuss item for an unregistered path.
      archive it. If it does, check that inline rendering replaced it before deleting. Record findings
      in `handoff.md` first.
    - Update `registry.json` to the new state.
-4. **Prepare the Sync commit** (⛔ USER GATE). The user reviews `git diff`. Stage with `git add .`,
-   which respects `.gitignore`; never `git add -A -- <file list>`. Exclude `resources/` submodule
-   pointers unless the user asks. Give the user the Stage 4 test checklist, write the handoff, and end
+4. **Prepare the Sync commit** (⛔ USER GATE). The user reviews `git diff`. First check
+   `git status --short` for files that are not from this sync, then stage the sync's files by name;
+   never `git add .` or `git add -A`, because other sessions share the tree. Exclude `resources/`
+   submodule pointers unless the user asks. Give the user the Stage 4 test checklist, write the handoff, and end
    the Main session.
 
 ### Stage 4: Verification & After-sync

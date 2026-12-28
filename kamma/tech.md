@@ -10,7 +10,7 @@
 - **TypeScript + WXT + Vite** — browser extension (Chrome/Firefox)
 - **uv** — Python package manager (never pip)
 - **Ruff** — linter and formatter
-- **ty** — type checker
+- **pyright** and **pyrefly** — type checkers
 - **Pytest** — testing framework
 - **Typst** — PDF generation
 - **kindling** (`exporter/kindle/kindling-cli`, pinned v0.45.6) — compiles the Kindle MOBI for both the upstream and the Russian exporters, replacing the old Amazon converter binary and the macOS Calibre fallback (both removed). The binary is gitignored: CI downloads it with a sha256 check; locally download the `kindling-cli-mac-apple-silicon` (or `-mac-intel`) release asset to that path and `chmod +x` it.
@@ -21,7 +21,6 @@ Internal development, with occasional external contributors submitting data via 
 GUI onboarding workflow.
 
 ## Constraints
-- **Strict Shadow Parity**: Files in the `strict_shadow` category (`registry.json`) must maintain strict logic parity with upstream equivalents. No new solutions, only layered localization.
 - **Namespace Isolation**: Follow the three-tier naming convention for all localized shadow copies:
     - **Tier 1 (Identical)**: Unmarked names (upstream parity).
     - **Tier 2 (Modified)**: Mandatory locale suffix (`_ru`, `_sbs`, `_dps`, `_ta`).
@@ -30,17 +29,7 @@ GUI onboarding workflow.
 - **Inspired-by Files**: Files in the `inspired_by_upstream` category may diverge from upstream structure but must document the `divergence_reason` in the registry and document any local changes/watch items in the registry entry.
 - **Upstream Sync Workflow**: All sync operations MUST follow the 4-stage workflow (plus the async Docs Translation Track) defined in `kamma/upstream_sync/guide.md`. One Opus orchestrator session covers Stages 1–3 and another covers Stage 4. It dispatches area analysis, area plans and difficult edits to `sync-pro` (`.claude/agents/sync-pro.md`), and literal edits and Docs Track translation to `sync-fast` (`.claude/agents/sync-fast.md`). Past owner rulings are in `kamma/upstream_sync/decision_history.md`. The async Docs Translation Track ensures `docs_rus/` stays in sync with `docs/` using the `check_docs_parity.py` tool.
 - All changes must pass `ruff check --fix` and `ruff format` before completion.
-- The root directory must stay clean. Never write temporary scripts, logs,
-  probes, transcripts, dumps, generated reports, fixtures, or test output files
-  to the repository root.
-- All temporary or scratch artifacts belong under `temp/`. `temp/` is
-  disposable trashcan storage: delete temporary files once they have fulfilled
-  their purpose. Anything that must survive belongs in an appropriate tracked
-  source, test, `kamma/threads/*`, or documentation file instead.
-- All tests belong under `tests/` or an existing nested test package inside
-  `tests/`.
-- **Atomic Rename Protocol**: Renames/moves are atomic. All imports, paths, scripts, registries, and docs MUST be updated and staged in the same commit as the `git mv`.
-- **Mandatory UI Tooling**: All Python scripts MUST use `tools.printer` (`pr`) for console output (UI, status, timing) instead of standard `print()`. Use `pr.tic()` / `pr.toc()` for script-level timing and `pr.bip()` / `pr.yes()` etc. for step-level timing. Standard `print()` is only allowed for outputting structured data intended for piping or when explicitly marked as debug (e.g., using `icecream`).
+- **UI Tooling** (main rule: `AGENTS.md` → Tools/printer.py): use `pr.tic()` / `pr.toc()` for script-level timing and `pr.bip()` / `pr.yes()` etc. for step-level timing. Plain `print()` is allowed only for structured data meant for piping.
 - Releases are time-boxed to Uposatha days (~monthly).
 - **Pali Class grammar data**: the deck source lives in tracked TSVs at
   `shared_data/pali_class/grammar/` (one per former Google Sheet, plus

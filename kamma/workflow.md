@@ -1,199 +1,131 @@
 # Project Workflow
 
-## Principles
+## Guiding Principles
 
-1. **The Plan is the Source of Truth:** All work must be tracked in `plan.md`.
-2. **Task Sequentiality:** Choose the next available task from `plan.md` in sequential order.
-3. **Scope Hard Stop:** Implement only what the user explicitly requested and
-   what the active plan/spec explicitly requires. If any unrequested edit seems
-   useful, necessary, safer, or required to proceed, stop before editing and ask
-   the user for explicit approval. Without approval, do not make that edit.
-4. **Root Hygiene:** The repository root is never a scratch directory. Temporary
-   scripts, logs, probes, transcripts, dumps, and generated artifacts must go
-   under `temp/`. Tests must go under `tests/`. Treat `temp/` as disposable
-   trashcan storage: delete temporary files once they have fulfilled their
-   purpose.
+1. **The Plan is the Source of Truth:** All work must be tracked in `plan.md`
+2. **Keep the Project Tech Notes Up to Date:** Changes to tools, constraints, resources, or working assumptions must be documented in `tech.md` *before* implementation
+3. **Write Tests:** Write tests for new functionality where appropriate
+4. **Non-Interactive & CI-Aware:** Prefer non-interactive commands
+5. **Review the Work Before Calling It Done:** Implementation is not complete until it has been reviewed
 
+## GitHub Issue Continuity
 
-## Task Lifecycle (TDD)
+If a thread is tied to a GitHub issue, preserve that issue number prominently from start to finish.
 
-All tasks follow a strict lifecycle:
+1. Include the issue number in the thread title or description.
+2. Include a dedicated issue reference near the top of the thread `spec.md`.
+3. Include the same issue reference near the top of the thread `plan.md`.
+4. Do not drop or rewrite the issue reference during implementation, review, or finalize.
 
-1. **Mark In Progress:** Change task status from `[ ]` to `[~]` in `plan.md`.
-2. **Red Phase (Failing Tests):**
-   - Create a new test file or add cases to existing ones in `tests/`.
-   - Run tests and confirm failure (see **Quality Gates** for commands).
-3. **Green Phase (Implementation):** Write minimum code to pass tests.
-4. **Refactor Phase:** Clean up code while keeping tests green.
-5. **Empirical Validation:** Run the script against a real test target and verify output. Confirm all **Quality Gates** pass.
-6. **Root Hygiene Check:** Run `git status --short` and confirm no new
-   root-level untracked scratch files were created. Move or remove any
-   agent-created scratch files before completion. Delete temporary files in
-   `temp/` once they have fulfilled their purpose; do not keep them for handoff.
-7. **Completion:** Mark task as complete `[x]` in `plan.md`. Do NOT commit yet.
+## Task Workflow
 
-### Phase Completion Verification and Checkpointing Protocol
+Work through tasks in this order:
 
-**Trigger:** This protocol is executed immediately after a task is completed that also concludes a phase in `plan.md`.
+### Standard Flow (Finite Threads)
 
-1.  **Announce Protocol Start:** Inform the user that the phase is complete and the verification protocol has begun.
+1. **Select Task:** Choose the next available task from `plan.md` in sequential order
 
-2.  **Ensure Test Coverage for Phase Changes:**
-    -   **Step 2.1: Determine Phase Scope:** Identify files changed since the last marked phase.
-    -   **Step 2.2: Verify and Create Tests:** For each modified code file, verify a corresponding test file exists. Create missing tests as needed.
+2. **Mark In Progress:** Edit `plan.md` and change the task from `[ ]` to `[~]`
 
-3.  **Execute Automated Tests with Proactive Debugging:**
-    -   Announce the test command (e.g., `CI=true pytest`).
-    -   Execute and debug if necessary (max 2 fix attempts).
+3. **Implement:** Write the code to complete the task. Follow the project's coding standards and conventions.
 
-4.  **Propose a Detailed, Actionable Manual Verification Plan:**
-    -   Generate a step-by-step plan for the user to verify the phase's goals.
+4. **Test:** Run relevant tests to verify the implementation works correctly. If a check fails, try to fix the code up to 2 times, and never weaken the check. Continue only if the failure existed before this thread and is recorded as pre-existing. A failure this thread caused must be fixed before the task is ticked.
 
-5.  **Await Explicit User Feedback:**
-    -   Ask the user: "**Does this meet your expectations? Please confirm with yes or provide feedback on what needs to be changed.**"
-    -   **PAUSE** and await the user's response.
+5. **Update Plan:**
+   - Update `plan.md`: change the task from `[~]` to `[x]`.
 
-6.  **Mark Phase as Complete in Plan:**
-    -   Update `plan.md` to show the phase is finished.
+**Document Deviations:** If implementation differs from the notes in `tech.md`, update `tech.md` inline with a dated note explaining the change — then continue without stopping.
 
-7.  **Announce Completion:** Inform the user that the phase is complete and ready for their manual checkpoint commit.
+### Loop Flow (Standing Threads)
 
-## Quality Gates
+1. **Select Thread:** Choose the active loop thread.
+
+2. **Run Cycle (`2-do`):**
+   - Read stable `spec.md`, `plan.md`, `learnings.md`, and current `handoff.md`. Read past cycle records only when one is needed.
+   - **Report:** Identify the next issue or task.
+   - **Analyze:** Propose a fix and validation.
+   - **Hard Stop:** Present the analysis and wait for explicit user approval before any source or test edits.
+   - Implement only the approved scope.
+   - Run the defined validation.
+   - Record the cycle in `cycles/NNNN_slug.md`.
+   - Update `handoff.md` and curate `learnings.md`.
+   - The loop stays open.
+
+3. **Review Cycle (`3-review`):**
+   - Review only the latest cycle: its diff and validation evidence.
+   - Record the verdict in the cycle file. Do not write a whole-thread `review.md`.
+   - The loop stays open for the next cycle.
+
+4. **Finalize Loop (`4-finalize`):**
+   - Only run when the user declares the loop complete according to its `spec.md`. Do not archive per cycle.
+   - Archive the thread.
+   - Promote only workflow-general or repo-general lessons from `learnings.md` to `kamma/lessons.md`.
+
+### Thread Checklist
+
+For finite threads. Use it after all tasks are ticked.
+
+1. **Fix Review Findings:**
+   - Apply valid findings from `/kamma:3-review`.
+   - Re-run relevant tests and verification.
+   - Repeat review if needed until blocking issues are resolved.
+
+2. **Finish the Thread:**
+   - After review is clear, run `/kamma:4-finalize`.
+   - Mark the thread complete, sync project docs, and archive the completed thread there.
+   - If the thread references a GitHub issue, use the preserved issue number to post a summary comment and close the issue during finalize.
+
+### When a Phase Ends
+
+**Trigger:** Executed when a task completes a phase in `plan.md`.
+
+1.  **Announce:** Inform the user that the phase is complete.
+
+2.  **Run Tests:** Execute the most relevant local verification for the affected area.
+    -   If verification fails, try to fix the code up to 2 times, and never weaken the check. Continue only if the failure existed before this thread and is recorded as pre-existing in `plan.md`. A failure this thread caused must be fixed before the task is ticked.
+
+3.  **Record Remaining Gaps:** If the phase cannot be fully validated yet because the broader feature is still incomplete, note what was checked and what must wait until end-to-end verification.
+
+4.  **Update Plan:** Record the phase completion in `plan.md`.
+
+### Before You Mark It Done
 
 Before marking any task complete, verify:
 
-- [ ] **Pre-completion validation — run ALL of the following on the exact changed file(s),
-      one command at a time, never batched together, never on `.` or the whole repo:**
-      1. `uv run ruff check --fix <file>`
-      2. `uv run ruff format <file>`
-      3. `uv run pyright <file>`
-      4. `uv run --with pyrefly pyrefly check --min-severity warn <file>`
-      5. `uv run pytest tests/test_<thread_name>.py -v`
-      **Do NOT report completion until every command passes.**
-      Pyrefly errors count as failures. Pyrefly warnings should be fixed
-      unless there is a good reason not to (e.g. upstream parity, or another
-      checker requires the flagged construct) — list each one left, with its
-      reason, in the completion report.
-      **NEVER use bare `uv run pytest` without a specific file path —
-      parallel bash calls spawn concurrent processes and cause macOS memory
-      explosions (91 GB+). Enforced by `~/.claude/hooks/guard_pytest.sh`.**
-- [ ] **Structural Integrity**: For all renames/moves, confirmed via `grep` that 100% of references (imports, scripts, workflows, docs) are updated.
-- [ ] **Blast-Radius (Shared Code)**: When the behavior, signature, return
-      shape, or contract of a shared symbol changed (anything under `tools/`, or
-      any module imported in more than one place), `grep`ed for every
-      importer/caller, read each call site, and ran the tests/entrypoints that
-      exercise them — not just the edited file. Dependents checked are listed in
-      the completion report; any caller that cannot be verified is called out.
-      A clean static check on the edited file says nothing about its callers;
-      this applies even when the symbol name is unchanged.
-- [ ] **Root Hygiene**: No new temporary scripts, logs, probes, transcripts,
-      dumps, generated reports, fixtures, or test output files exist in the
-      repository root. Scratch artifacts are in `temp/`; tests are in `tests/`.
-      Temporary files in `temp/` that have fulfilled their purpose are deleted,
-      not kept as hidden handoff state.
-- [ ] Code follows project style guides (see `conductor/code_styleguides/`).
-- [ ] No security vulnerabilities introduced.
-- [ ] Documentation updated if needed.
-- [ ] Data integrity preserved (no data removed from `docs/`).
-- [ ] All public functions/methods are documented.
-- [ ] Type safety is enforced.
-- [ ] Works correctly on mobile (if applicable).
-- [ ] `docs/` folder updated with all relevant changes (features, technical specs, API docs, etc.).
+- [ ] Implementation works correctly
+- [ ] Relevant tests pass, or a failure is recorded as pre-existing
+- [ ] Code follows project's style guidelines
+- [ ] No linting errors, or a failure is recorded as pre-existing
+- [ ] Documentation updated if needed
 
-## Review Protocol
+## Commit Guidelines
 
-When reviewing a thread's implementation:
+Follow the project's commit conventions. If none defined, use:
 
-1. Read `spec.md` and `plan.md` — does code match intent?
-2. Check against `conductor/code_styleguides/` files.
-3. Verify all **Quality Gates** pass.
-4. Run external review tool if available: `coderabbit --prompt-only`.
-5. Output findings with severity levels (Critical/High/Medium/Low).
-
-## Revert Protocol
-
-Since `kamma/` is version-controlled, revert via git:
-
-1. Identify scope (whole thread, single phase, or single task).
-2. Use `git revert` or `git checkout` for the relevant changes.
-3. Update `plan.md` to reflect reverted state.
-4. Document reason in `handoff.md`.
-
-## Thread File Set (Canonical)
-
-Every thread folder must contain:
-
-- **spec.md** — specification / requirements.
-- **plan.md** — implementation plan with status markers.
-  - **Plan Mode Target Enforcement:** The generated plan MUST be written directly to `kamma/threads/<thread_id>/plan.md`.
-- **handoff.md** — cross-session state (created when needed).
-
-## Definition of Done
-
-A thread is complete when:
-
-1. All tasks marked `[x]` in `plan.md`.
-2. All **Quality Gates** pass.
-3. User has approved all changes.
-4. Single atomic commit prepared by AI and manually committed by user.
-5. Thread archived to `kamma/archive/` (this folder is never committed).
-
-## Skills
-
-| Skill | Description |
-|---|---|
-| `/kamma:1-plan` | Create a new thread for planning a feature or task |
-| `/kamma:2-do` | Resume work on an in-progress thread |
-| `/kamma:3-review` | Review implementation against spec and quality gates |
-| `/kamma:4-finalize` | Finish, archive, and close a thread |
-| `/kamma:5-status` | Show current progress across all threads |
-
-## Development Commands
-
-### Daily Development
-```bash
-# Run each command separately on the exact file — never batch, never use `.` (whole repo)
-uv run ruff check --fix <file>
-uv run ruff format <file>
-uv run pyright <file>
-uv run --with pyrefly pyrefly check --min-severity warn <file>
-
-# Testing — always use targeted file paths in plans and agentic tasks
-uv run pytest tests/test_<specific>.py -v
-# WARNING: bare `uv run pytest` (no file path) is blocked by the
-# PreToolUse guard hook during agentic sessions. Manual use only.
-```
-
-## Testing Requirements
-
-### Unit Testing
-- Every module must have corresponding tests.
-- Test both success and failure cases.
-
-## Commit Guidelines (For User)
-
-### Submodule Scope
-When preparing commit plans, checkpoint commits, draft commit messages, or any
-discussion of what to commit, exclude `resources/` submodule pointer changes by
-default. Mention dirty `resources/*` submodules separately and never suggest
-staging or committing them unless the user explicitly asks for submodule
-updates.
-
-### Message Format
 ```
 <type>(<scope>): <description>
 ```
+
+If the thread references a GitHub issue, the suggested commit message must also reference that issue number, for example `fix(parser): handle empty input (closes #123)`.
 
 ### Types
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation only
-- `style`: Formatting, missing semicolons, etc.
 - `refactor`: Code change that neither fixes a bug nor adds a feature
 - `test`: Adding missing tests
 - `chore`: Maintenance tasks
 
-## Continuous Improvement
+## A Task Is Done When
 
-- Review workflow periodically.
-- Update based on pain points.
+1. All code implemented to specification
+2. Relevant tests passing, or a failure recorded as pre-existing
+3. Code passes linting, or a failure recorded as pre-existing
+4. `plan.md` updated
+
+## Project Rules
+
+These rules and the Kamma section of the global `AGENTS.md` win over the text above.
+
+- **Archive:** `kamma/archive/` is git-ignored. Only upstream sync threads are committed there, as `kamma/upstream_sync/guide.md` describes; other threads stay local unless the owner asks.
+- **Upstream syncs** follow `kamma/upstream_sync/guide.md`. Where it differs from this file, the guide wins.

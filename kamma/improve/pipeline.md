@@ -51,7 +51,7 @@ no API call is made.
 
 1. Determine the target:
    - File is under `scripts/` → move to `scripts/dps_archive/`
-   - File is under any other folder → move to `archive/`
+   - File is under any other folder → move to `archive/dps/`
 2. Run `git mv <source> <target>` to move it.
 3. Remove the file's old path from `unique_paths` in `kamma/upstream_sync/registry.json`.
    `scripts/dps_archive/` and `archive/` are already covered by their own wildcard

@@ -100,6 +100,12 @@ Use `from tools.printer import printer as pr` for colored terminal output and ti
 ## Project Overview
 Fork of the Digital Pāli Dictionary (DPD) database repository serving as the central development and synchronization hub for Russian (RU) and SBS localized versions.
 
+## Corrections To The Upstream Rules Above
+These lines win over the upstream part of this file. They stand here so that a sync does not undo them.
+- **Flet docs:** `resources/flet-docs` does not exist in this fork; use Context7.
+- **Tests:** never run the full test suite or a bare `uv run pytest -m slow`. Run the affected test files by name, e.g. `uv run pytest tests/test_<feature>.py -m slow`. Where a rule asks for the full suite (removing a dependency), ask the owner to run it.
+- **Lint scope:** lint, format and type errors in a file you edit are in scope, old ones too. This is the one exception to the Request Scope Boundary below.
+
 ## Local additions to DPD Database Model
 Key additions: `SBS` (SBS study tools data), `Russian` (Russian translations), `Sinhala` (Sinhala translations).
 Existing tables have extra `*_ru` columns (e.g., `root_ru_meaning`, `html_ru`). 
@@ -134,10 +140,10 @@ Existing tables have extra `*_ru` columns (e.g., `root_ru_meaning`, `html_ru`).
 - **Surgical Logic Layering**: Avoid rewriting core logic in shadow copies. Layer localized changes (RU/SBS) clearly on top of the original structure for easy sync.
 - **Namespace Isolation**:
   - **Tier 1 (Upstream copy)**: Exact upstream name, NO markers.
-  - **Tier 2 (Shadow copy) / Tier 3 (New)**: Add a single locale suffix (`_ru`, `_sbs`, `-ru`, `-sbs`). In mixed `*_dps.py` files, use `_dps` or `-dps` ONLY for logic shared by both, or non of them.
+  - **Tier 2 (Shadow copy) / Tier 3 (New)**: Add a single locale suffix (`_ru`, `_sbs`, `_ta`, `-ru`, `-sbs`). In mixed `*_dps.py` files, use `_dps` or `-dps` ONLY for logic shared by both, or non of them.
   - **No Double-Marking**: Never add a suffix if the name already has an intrinsic marker (e.g., `RPD`, `Ru`). Never use both a prefix and a suffix.
-  - **HTML IDs**: Always prefix with `ru_`, `sbs_`, or `dps_`.
-- **Clean Codebase**: Prefer modular abstractions. Use modern type hints and pathlib. Remove unused dependencies.
+  - **HTML IDs**: Always prefix with `ru_`, `sbs_`, `dps_`, or `ta_`.
+- **Clean Codebase**: Prefer modular abstractions. Use modern type hints and pathlib. Remove unused dependencies. Code style guides are in `conductor/code_styleguides/`.
 - **UI Migrations**: When migrating UI or logging (e.g., to `printer.py`), perform a "runtime sweep" to catch undefined variables (`NameError`) in callbacks or rarely-triggered code paths.
 - **Path Anchoring**: Internal module paths MUST be anchored to `__file__` (e.g., `Path(__file__).resolve().parent`) to ensure they resolve correctly regardless of the process CWD.
 - **Side-Effect-Free Imports**: Avoid heavy initialization (directory creation, network calls, large file reads) at module level. Defer these to runtime (e.g., inside `main()` or via lazy-initialization) to ensure clean test isolation and predictable import behavior.
@@ -176,7 +182,7 @@ Renames/moves are atomic. You MUST:
 1. `grep_search` the old name across the entire repository.
 2. Update all imports, hardcoded paths, scripts, workflows, registries (`kamma/upstream_sync/registry.json`), and docs.
 3. Run a final verification search to empirically prove zero stale references remain.
-4. Stage `registry.json` **in the same commit** as the `git mv`. Never let a rename land in git while its registry documentation is still in the working tree.
+4. Stage every updated reference (imports, paths, scripts, docs) and `registry.json` **in the same commit** as the `git mv`. Never let a rename land in git while its registry documentation is still in the working tree.
 
 ## Blast-Radius Check (Shared Code)
 When you change the **behavior, signature, return shape, or contract** of any
@@ -207,10 +213,11 @@ files.
 ## Pre-Completion Validation (MANDATORY)
 
 **Before reporting ANY Python code changes as complete, run ALL of:**
+(on the changed files only, one command at a time, never in parallel and never on `.` or the whole repo; parallel pytest runs have used up the memory)
 
 1. `uv run ruff check --fix <file>`
 2. `uv run ruff format <file>`
-3. `uv run pyright <file>`
+3. `uv run pyright <file>` (files under `gui2/`, `tests/` or `tools/cst_source/` need `--project /dev/null`, see Repo Gotchas)
 4. `uv run --with pyrefly pyrefly check --min-severity warn <file>`
 5. `uv run pytest tests/test_<feature>.py -v` (for affected tests)
 6. **If you created, renamed, moved, deleted, or reclassified ANY fork-local file** — this includes:
@@ -236,7 +243,7 @@ files.
 
 ## Pre-Commit Sanity Checks
 
-This repo enforces quality via `.pre-commit-config.yaml` (ruff lint, ruff format, pyright). Install once per clone with `pre-commit install`; run manually with `pre-commit run --all-files`. Static checks are necessary but NOT sufficient.
+This repo enforces quality via `.pre-commit-config.yaml` (ruff lint, ruff format, pyright, pyrefly). Install once per clone with `pre-commit install`; the owner can run `pre-commit run --all-files` for the whole repo, agents check only the files they changed. Static checks are necessary but NOT sufficient.
 
 Before committing, especially after refactors or dependency changes:
 

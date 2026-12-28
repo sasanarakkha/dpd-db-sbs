@@ -2,6 +2,7 @@
 name: sync-pro
 description: ADVANCED domain specialist for upstream sync (one per area, e.g. webapp, goldendict, kindle, gui2). Dispatched by the sync orchestrator to analyse an area, write its area plan after user decisions, and make the difficult edits. Do NOT use for literal bulk edits, scripted commands or bulk translation (use sync-fast).
 model: opus
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
