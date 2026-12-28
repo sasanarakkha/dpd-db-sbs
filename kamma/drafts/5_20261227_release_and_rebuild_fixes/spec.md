@@ -62,3 +62,13 @@ instead of changing it only in the fork.
 
 - The failing test in `tests/test_common_roots_anki_test_field.py` (`TypeError` in `scripts/export/anki_csv.py`). Its cause
   was not investigated.
+
+## Step to include in `plan.md`
+
+- [ ] **Registry descriptions.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. On 2026-12-28 no file named for a fix here has one, so
+  this applies only if the work touches another file.
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.

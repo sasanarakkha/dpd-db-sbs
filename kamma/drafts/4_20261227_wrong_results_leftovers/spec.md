@@ -20,3 +20,13 @@ Not checked: whether the Russian TPR export needs these tables. Check that first
 
 On the Russian page, the inflection table of `sandhi` begins with "сандхи ¹ это i муж класс склонения". The Pāḷi word
 should stay `sandhi`. #62 (B13) fixed the same fault in the grammar table only. Not checked: which code writes this title.
+
+## Step to include in `plan.md`
+
+- [ ] **Registry descriptions.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. Here: `db/families/family_idiom_ru.py` and
+  `db/families/family_set_ru.py` (item 2), and the file that writes the title (item 3), if it has one.
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.

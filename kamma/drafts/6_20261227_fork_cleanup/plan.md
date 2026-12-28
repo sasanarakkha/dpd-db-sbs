@@ -34,5 +34,13 @@ Spec: `spec.md` in this folder. Codes such as D1 refer to it. Status: draft, not
 ## Before finishing
 
 - [ ] Ruff, format, pyright and pyrefly on the touched files; the named tests; the registry validator.
+- [ ] **Registry descriptions.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. Here: `AGENTS.md` and `.pre-commit-config.yaml` (5.1),
+  `gui2/dps_test_manager.py`, `gui2/dps_view.py` and `exporter/webapp/sbs_templates/` (5.2),
+  `db/backup_tsv/backup_dps.py` if `git_commit_dps()` is removed, and `.gitignore` if 5.3 changes it.
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.
 - [ ] `git status --short` shows only files of this task.
 - [ ] Prepare the commit message and stop. The owner commits.

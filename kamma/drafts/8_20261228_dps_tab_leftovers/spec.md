@@ -49,3 +49,14 @@ list, so `.items()` would fail. Read in the code, not run. User `deva` does not 
 "Update DB" now refuses to save if the form changed after the preview (`gui2/dps_view.py`). The app was not started after
 this change. On the DPS tab open a word with "Next Note", run the tests, press "Update DB", then "Save". It must save and
 must not say "Not saved: the form changed after the preview".
+
+## Step to include in `plan.md`
+
+- [ ] **Registry descriptions.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. Here: `gui2/dps_example_field.py` (items 1, 2),
+  `gui2/dps_example_stash_manager.py` (item 3), `gui2/dps_test_manager.py` (items 3, 4), and `gui2/dps_view.py` if
+  item 7 leads to a change.
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.

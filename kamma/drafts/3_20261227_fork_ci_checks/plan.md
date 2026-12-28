@@ -16,7 +16,7 @@ Spec: `spec.md` in this folder. Codes such as C1 refer to it. Status: draft, not
 
 ## Tasks
 
-Do the five fixes in `2_20261225_sync_audit_fixes` first or together. They touch the same files.
+Do the five fixes in `kamma/threads/20261225_sync_audit_fixes` first or together. They touch the same files.
 
 - [ ] **4.1 (C3)** New `.github/workflows/fork_checks.yml` on pushes to `sbs-ru`: ruff, the registry validator and a named
   list of fork tests that need no database. Register it in `unique_paths`.
@@ -34,5 +34,12 @@ Do the five fixes in `2_20261225_sync_audit_fixes` first or together. They touch
 ## Before finishing
 
 - [ ] Ruff, format, pyright and pyrefly on the touched files; the named tests; the registry validator.
+- [ ] **Registry descriptions.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. Here: `.github/workflows/ru_release.yml` and
+  `.github/workflows/ru_release_kindle.yml` (4.5).
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.
 - [ ] `git status --short` shows only files of this task.
 - [ ] Prepare the commit message and stop. The owner commits.

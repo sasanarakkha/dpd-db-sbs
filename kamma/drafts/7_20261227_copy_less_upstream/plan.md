@@ -39,5 +39,14 @@ compare one normal merge with one normal sync.
 ## Before finishing
 
 - [ ] Ruff, format, pyright and pyrefly on the touched files; the named tests; the registry validator.
+- [ ] **Registry descriptions, in every thread made from this plan.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. Here: `exporter/webapp/sbs_templates/` and
+  `exporter/webapp/main_ru.py` (6.1); `tools/paths_ru.py` and `tools/paths_dps.py` (6.2);
+  `exporter/goldendict/export_help_ru.py` and `export_help_sbs.py` (6.3); `gui2/dps_example_stash_manager.py`,
+  `gui2/dps_test_manager.py`, `gui2/dps_example_field.py` and `gui2/dps_view.py` (6.4).
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.
 - [ ] `git status --short` shows only files of this task.
 - [ ] Prepare the commit message and stop. The owner commits.

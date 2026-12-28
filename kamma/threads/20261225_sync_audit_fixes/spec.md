@@ -1,10 +1,10 @@
 # Spec: Upstream sync, small fixes from the December audit
 
-- **Status:** draft, not approved. Nothing below is implemented.
+- **Status:** moved to `kamma/threads/` on 2026-12-28 at the owner's request, for `/kamma:2-do`. Nothing below is
+  implemented. All owner decisions are answered.
 - **Origin:** audit of `/update-upstream` on 2026-12-25, after the first real sync with the sync-pro flow.
 - **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/51
 - **Plan:** `plan.md` in this folder.
-- **To start:** move this folder to `kamma/threads/` after approval.
 
 ## Verdict of the audit
 
@@ -65,7 +65,8 @@ What already works:
 
 ## Can wait
 
-Small and harmless. Not part of the plan's main phases; the plan has short recipes for them.
+Small and harmless. Not part of the plan's main phases; the plan has short recipes for them. Only item 8 (O.3 in the
+plan) is done in this thread; the others wait for the five-sync review.
 
 6. `~/.claude/commands/update-upstream.md` is the only sync file not in git.
 7. The thread `plan.md` checklist is hardly used: 0 of 24 items ticked in December, 2 of 41 in November.
@@ -77,17 +78,11 @@ Small and harmless. Not part of the plan's main phases; the plan has short recip
 
 Items 8 and 9 were found in the audit but left out of the chat summary.
 
-## Needs the owner's decision: `resources/other-dictionaries`
+## Resolved: `resources/other-dictionaries`
 
-Outside this work. Nothing here may touch it without an explicit yes.
-
-- The local checkout is still on the missing commit `0af3762a`. `git add .` would bring back the broken
-  pin, and `execute_sync.py` refuses to pull while the pointer differs.
-- **Correction to the chat summary**, which said at least 5 commits are not in the new pin. The submodule's
-  history was rewritten, so the two have no common ancestor. The old side has 16 commits: 12 exist in the
-  new history with the same change; the other 4 are early setup commits (`fe03e89`, `ec74555`, `7a7b805`,
-  `14bb9de`). Whether their content is fully in the new history was not checked.
-- 10 files have uncommitted edits (23 lines added, 23 removed). These exist only on this computer.
+Checked 2026-12-28; nothing is left to do. The checkout is clean and on the pinned commit `035ef98c`, which exists on
+GitHub. The owner's edits are in the submodule's stash, and the old commits up to `0af3762a` are on its local `main`
+branch. Both exist only on this computer. This thread does not touch the submodule.
 
 ## Not included
 - Changes to stages, sessions, gates, agents' roles, the Iron Rule or registry categories.

@@ -1,6 +1,8 @@
 # Plan: Upstream sync, small fixes from the December audit
 
-Spec: `spec.md` in this folder. Status: draft, not approved.
+Spec: `spec.md` in this folder. Status: ready for `/kamma:2-do`.
+
+**Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/51 (stays open)
 
 **Tier:** Pro for all phases. The work is small, so there is no model split.
 
@@ -105,8 +107,15 @@ Spec: `spec.md` in this folder. Status: draft, not approved.
   `test_db_read_only_role`, `test_execute_sync`, `test_sync_deletion_propagation`, `test_stage1`,
   `test_sync_status`, `test_init_sync_thread`, `test_upstream_sync_docs_policy`.
   → verify: all pass. `kamma/` is in `no_sync_files`, so the new script should need no registry entry.
-- [ ] **5.4** Run `git status --short` and confirm that only files of this plan changed.
-- [ ] **5.5** Prepare the commit message and stop. The title must not start with `#sync: upstream `, because the
+- [ ] **5.4 Registry descriptions.** Compare `local_changes` and `watch_for` in
+  `kamma/upstream_sync/registry.json` with the new code and correct them, for each changed file that has a
+  description there. On 2026-12-28 no file of this plan has one, so this
+  applies only if the work touches another file.
+  Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the
+  validator does not notice an outdated description. Repeat this step after every later change to these files, also
+  one the owner asks for while testing.
+- [ ] **5.5** Run `git status --short` and confirm that only files of this plan changed.
+- [ ] **5.6** Prepare the commit message and stop. The title must not start with `#sync: upstream `, because the
   shadow check would take it for a sync commit. Suggested:
 
   ```
@@ -117,7 +126,8 @@ Spec: `spec.md` in this folder. Status: draft, not approved.
 
 ## Optional: items that can wait
 
-Do these only if the owner asks. None depends on another.
+O.3 is part of this thread (2026-12-28): do it before Phase 5. The others wait for the five-sync review; do them only if
+the owner asks. None depends on another.
 
 - [ ] **O.1 Command file in git:** move the file to `kamma/upstream_sync/update-upstream.md` and put a symlink in
   `~/.claude/commands/`, as `git-make-branch.md` already does. Add it to the README table.
@@ -133,13 +143,6 @@ Do these only if the owner asks. None depends on another.
   guide § Stage 2 step 1.
   → verify: new test in `tests/test_prep_analyzer.py` for a renamed shadow.
 
-## Separate: `resources/other-dictionaries` (owner decides)
+## Resolved: `resources/other-dictionaries`
 
-Not part of any phase. Until it is settled, do not run `git add .` in this repo.
-
-1. The owner looks at the 10 edited files: `git -C resources/other-dictionaries diff`.
-2. If they matter, save them outside the submodule as a patch, and check that the patch file is not empty.
-3. Keep the old commits reachable with a local branch at `0af3762a`.
-4. Only then move the checkout to the pinned commit `035ef98c` and reapply the patch if wanted.
-
-Step 4 changes files the owner has edited, so it needs an explicit yes at that moment.
+Nothing to do; see the spec.
