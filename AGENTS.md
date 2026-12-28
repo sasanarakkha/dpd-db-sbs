@@ -119,7 +119,7 @@ Existing tables have extra `*_ru` columns (e.g., `root_ru_meaning`, `html_ru`).
 
 ## Shadow Files & Sync Templates
 - "Shadow" (`*_ru.py`, `*_sbs.py`, `*_dps.py`, `*_ta.py`) or "unique" files MUST have corresponding sync documentation in `kamma/upstream_sync/`.
-- **Shadow Documentation Gate:** Any new, renamed, moved, or reclassified shadow/local copy MUST update registry.json with its metadata (sync_rule, local_changes, watch_for) in the same change. Do not report the work complete until `uv run python3 kamma/upstream_sync/scripts/validate_registry.py` passes.
+- **Shadow Documentation Gate:** Any new, renamed, moved, or reclassified shadow/local copy MUST update registry.json with its metadata (sync_rule, local_changes, watch_for) in the same change. Do not report the work complete until `uv run python3 kamma/upstream_sync/scripts/validate_registry.py` passes. The same applies when you change the behaviour of a file that has a description there: compare its `local_changes` and `watch_for` with the new code and correct them in the same change.
 - **Single Category Rule:** one local path may appear in exactly one registry category. Use `russian_copies` only for Russian-only shadows, `sbs_copies` only for SBS-only shadows, `tamil_copies` only for Tamil-only shadows, and `dps_copies` for mixed/shared RU/SBS/Tamil/DPS fork shadows or local upstream shadows that do not belong cleanly to one locale.
 - The `Category` of a shadow file in `registry.json` must match its logical folder/locale. Do not rely on memory or chat context; update the registry while making the code change.
 
