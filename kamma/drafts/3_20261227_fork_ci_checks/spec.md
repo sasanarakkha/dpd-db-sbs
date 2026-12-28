@@ -3,7 +3,7 @@
 - **Status:** draft, not approved. Nothing below is implemented.
 - **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/63
 - **Origin:** audit of the fork-local code (parent issue #66), 2026-12-25 at commit `0068412a3`.
-- **Needs:** nothing; do it with `20261225_sync_audit_fixes/`. **Tier:** Fast.
+- **Needs:** nothing; do it with `2_20261225_sync_audit_fixes/`. **Tier:** Fast.
 - **Plan:** `plan.md` in this folder.
 - **To start:** move this folder to `kamma/threads/` after approval.
 
@@ -15,7 +15,7 @@ No finding was reproduced against Anki or the live database. The failure cases c
 
 ## Relation to other open work
 
-- `kamma/drafts/20261225_sync_audit_fixes/` is a separate audit of the sync workflow, made the same day. It
+- `kamma/drafts/2_20261225_sync_audit_fixes/` is a separate audit of the sync workflow, made the same day. It
   owns the submodule check, the fetch flag, the dead "new templates" check, the database protection for
   `sync-pro` and the sync figures. They are not repeated here. Section C lists only what it does not cover.
 - **The two audits disagree on one point.** That one says "do not redesign" the sync until five syncs are
@@ -42,5 +42,5 @@ No finding was reproduced against Anki or the live database. The failure cases c
 
 **Answered 2026-12-27:** the owner accepted the recommendation.
 
-3. **`anki_release.yml` (C5):** Done 2026-12-27: removed; see `kamma/drafts/20261227_release_and_rebuild_fixes/`. Was: repair or remove? You already build the decks on your computer with
+3. **`anki_release.yml` (C5):** Done 2026-12-27: removed; see `kamma/drafts/5_20261227_release_and_rebuild_fixes/`. Was: repair or remove? You already build the decks on your computer with
    `update_decks.sh`. Recommended: remove. A repair needs a checkout of study-tools.

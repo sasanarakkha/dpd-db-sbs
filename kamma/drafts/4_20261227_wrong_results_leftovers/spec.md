@@ -1,6 +1,7 @@
 # Spec: Three leftovers from the wrong-results thread (#62)
 
 - **Status:** draft, not approved. Nothing below is implemented.
+- **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/67
 - **Origin:** `review.md` of `20261227_wrong_results`, 2026-12-27. All faults are older than that thread.
 - **To start:** move this folder to `kamma/threads/` after approval and write `plan.md`.
 

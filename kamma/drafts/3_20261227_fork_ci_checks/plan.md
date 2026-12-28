@@ -16,7 +16,7 @@ Spec: `spec.md` in this folder. Codes such as C1 refer to it. Status: draft, not
 
 ## Tasks
 
-Do the five fixes in `20261225_sync_audit_fixes` first or together. They touch the same files.
+Do the five fixes in `2_20261225_sync_audit_fixes` first or together. They touch the same files.
 
 - [ ] **4.1 (C3)** New `.github/workflows/fork_checks.yml` on pushes to `sbs-ru`: ruff, the registry validator and a named
   list of fork tests that need no database. Register it in `unique_paths`.
@@ -27,7 +27,7 @@ Do the five fixes in `20261225_sync_audit_fixes` first or together. They touch t
 - [ ] **4.3 (C2)** `validate_registry.py` fails on a missing path, an unknown category and a missing `sync_rule`. Allow
   runtime paths such as `temp/anki_decks/` by name. Remove the dead entries.
   → verify: one bad-input test for each case, and the real registry passes.
-- [x] **4.4 (C5, decision 3)** Done 2026-12-27: removed; see `kamma/drafts/20261227_release_and_rebuild_fixes/`. Was: Remove `anki_release.yml` and its registry entry. If you keep it: remove the two XLSX steps
+- [x] **4.4 (C5, decision 3)** Done 2026-12-27: removed; see `kamma/drafts/5_20261227_release_and_rebuild_fixes/`. Was: Remove `anki_release.yml` and its registry entry. If you keep it: remove the two XLSX steps
   and check out study-tools so that `pat_for_anki.py` finds its file.
 - [ ] **4.5 (C6)** Pin `free-disk-space` to a commit in the fork's workflows.
 

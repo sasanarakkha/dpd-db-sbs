@@ -1,6 +1,6 @@
 # Plan: DPS tab: lost and wrong data
 
-Spec: `spec.md` in this folder. Codes such as B1 refer to it. Status: draft, not approved.
+Spec: `spec.md` in this folder. Codes such as B1 refer to it. Status: ready for `/kamma:2-do`.
 
 ## Working rules
 
@@ -26,10 +26,12 @@ All tests go in `tests/gui2/test_dps_view.py` unless named.
   tests also counts as a failure. `add_exception()` returns the real result of saving.
 - [ ] **2.4 Class translations (B4, decision 4).** Use the same sentence as the condition, and show the number of rows in
   the preview.
-- [ ] **2.5 Empty rows (B5, B6).** Create an SBS or Russian row only when a field has a value. Write `None` or a number to
-  number columns, never `""`. First search for code that compares these columns with `""`.
-- [ ] **2.6 Old data (B5, B6).** A one-time script with `--dry-run`, run by the owner after a backup: remove the 2,121 empty
-  SBS rows and clean the three number columns. The TSV files change, so commit them separately.
+- [ ] **2.5 Empty rows and the "Next Note" filter (B5, B6, decision 5).** Create an SBS or Russian row only when a field has a
+  value. The filter accepts `sbs_index` only when it is neither `None`, `""` nor 0, in the query and in the Python check.
+  Leave the stored values of the three number columns as they are. Test: a word whose `sbs_index` is `""`, with no other
+  match, is neither returned nor counted.
+- [ ] **2.6 Old data (B5).** A one-time script with `--dry-run`, run by the owner after a backup: remove the 2,121 empty SBS
+  rows. The TSV files change, so commit them separately.
 - [ ] **2.7 [R] items (B7, B8, B9).** Confirm first. Then: remember the ID with the comment, make `dps_id` read-only, reset
   `tests_passed` on every edit, bring over the three upstream fixes.
   → verify: the named tests, then the DPS tab at full and half width.

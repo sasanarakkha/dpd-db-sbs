@@ -1,11 +1,11 @@
 # Spec: DPS tab: lost and wrong data
 
-- **Status:** draft, not approved. Nothing below is implemented.
+- **Status:** moved to `kamma/threads/` on 2026-12-28 at the owner's request, for `/kamma:2-do`. Nothing below is
+  implemented. All owner decisions are answered.
 - **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/61
 - **Origin:** audit of the fork-local code (parent issue #66), 2026-12-25 at commit `0068412a3`.
 - **Needs:** #60 (done). **Tier:** Pro.
 - **Plan:** `plan.md` in this folder.
-- **To start:** move this folder to `kamma/threads/` after approval.
 
 **How sure each finding is**
 - **[V]** read in the source or measured in the live database (read-only) by the main session.
@@ -48,3 +48,12 @@ No finding was reproduced against Anki or the live database. The failure cases c
 1. **Extra fields (B1):** save them from the DPS tab, or make them read-only? Recommended: save them.
 4. **Class translations (B4):** when the text is shared, update all rows, only rows with the same sentence, or ask?
    Recommended: only rows with the same sentence, and show the number in the preview.
+
+**Answered 2026-12-28:** the owner chose option a.
+
+5. **Number columns (B6):** cleaning them once does not last. The empty text comes back from four places:
+   `scripts/build/db_rebuild_from_tsv_dps.py` (an empty TSV cell is loaded as `""`), `default=""` on `sbs_class` and
+   `class_anki` in `db/models.py`, `SBS.calculate_index()` (returns `""`), and `scripts/change_in_db/class_relation.py`.
+   - a. Leave the columns as they are and correct only the "Next Note" filter, in the query and in the Python check
+     (`sbs_index` must be neither `None`, `""` nor 0). **Recommended:** the filter is the only fault found.
+   - b. Change all four places as well, then clean the old data.

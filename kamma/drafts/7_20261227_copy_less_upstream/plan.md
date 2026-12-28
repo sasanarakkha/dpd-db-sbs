@@ -32,7 +32,7 @@ changes named in the thread.
   differ.
 - [ ] **6.6** Update `registry.json` and `tests/test_shadow_parity.py` for each converted file.
 
-**Parked:** real git merges for the sync (C4, in `20261227_fork_ci_checks/spec.md`). Take the figures to the five-sync review. The steps would be: check the
+**Parked:** real git merges for the sync (C4, in `3_20261227_fork_ci_checks/spec.md`). Take the figures to the five-sync review. The steps would be: check the
 registered upstream files against `8dd95f5c0`, record that commit with `git merge -s ours` on a trial branch, then
 compare one normal merge with one normal sync.
 

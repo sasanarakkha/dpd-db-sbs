@@ -1,6 +1,7 @@
 # Spec: Small fixes found in the data-loss review
 
 - **Status:** draft, not approved. Only the removal of the workflow (item 1) is done.
+- **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/68
 - **Origin:** review of `20261226_fork_data_loss` on 2026-12-27 (`review.md` there). All three faults are older than that thread.
 - **To start:** move this folder to `kamma/threads/` after approval and write `plan.md`.
 
@@ -8,7 +9,7 @@
 
 - **Decided (user, 2026-12-27):** `.github/workflows/anki_release.yml` is removed for now. It was part of an idea to build
   everything on GitHub, was never tested, and may not be worth it. This closes item C5 / task 4.4 of
-  `kamma/drafts/20261227_fork_ci_checks/` (GitHub issue https://github.com/sasanarakkha/dpd-db-sbs/issues/63).
+  `kamma/drafts/3_20261227_fork_ci_checks/` (GitHub issue https://github.com/sasanarakkha/dpd-db-sbs/issues/63).
 - **To get it back:** it is in git; its last version is in commit `f369878aa`:
   `git show f369878aa:.github/workflows/anki_release.yml`
 
@@ -47,10 +48,10 @@ each one for other uses, then remove it.
 
 - `get_sc_file_list()` in `db/variants/extract_variants_from_sc.py` takes every file under
   `resources/sc-data/sc_bilara_data/variant/pli/ms` and reads it as JSON. macOS Finder creates `.DS_Store` files there; two
-  exist now (in `ms/` and `ms/sutta/`).
+  existed on 2026-12-27 (in `ms/` and `ms/sutta/`), none on 2026-12-28.
 - `rebuild_db.sh` then stops after the database was dropped. The TSV files are not harmed.
 
-**Now, by hand:** delete the two files before the next rebuild. Finder can create them again.
+**By hand, before a rebuild:** look for these files again and delete them. Finder can create them at any time.
 
 **Lasting fix:** `rglob("*.json")` instead of `rglob("*")`. The file is upstream's and the same there, so propose it upstream
 instead of changing it only in the fork.
