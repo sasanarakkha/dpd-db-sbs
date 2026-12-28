@@ -1,7 +1,7 @@
 # spec.md — Populate `russian.ru_cognate` with Russian cognates
 
 **Issue:** local issue #10 — https://github.com/sasanarakkha/dpd-db-sbs/issues/10 ("add ru_cognate to db")
-**Background:** `kamma/drafts/20261113_ru-cognate/handoff.md` (planning notes; this spec supersedes its
+**Background:** `kamma/archive/20261113_ru-cognate/handoff.md` (planning notes; this spec supersedes its
 thread split — the whole job is this one thread).
 
 ## Overview
