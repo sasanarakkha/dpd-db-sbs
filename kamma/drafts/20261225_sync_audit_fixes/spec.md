@@ -25,8 +25,9 @@ What already works:
   release failed on 2026-12-23 and 2026-12-24 with `not our ref 0af3762a…`. Commit `02c8254c4` fixed the pin.
 - **Missed warning:** `findings/infra.md` line 176 of the December thread names this submodule and says
   "Whether the remotes hold them was not checked."
-- **Related gap:** the guide says to stage with `git add .` and to exclude submodule pointers, but gives
-  no command for the second part. `git add .` does stage a moved pointer.
+- **Related gap:** the guide says to exclude submodule pointers from the Sync commit, but gives no command to
+  check it. Since 2026-12-28 it says to stage files by name instead of `git add .`, which did stage a moved
+  pointer; one named by mistake would still get in.
 - **Fix:** a small script run in Stage 3, and an exact staging command. The script also replaces the manual
   `git ls-tree` comparison in § Stage 3 gotchas (archive §30).
 - **Evidence it works:** GitHub answers 422 for the dead commit and 200 for the current one. On 2026-12-25

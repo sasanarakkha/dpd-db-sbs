@@ -37,7 +37,8 @@ Spec: `spec.md` in this folder. Status: draft, not approved.
   commit to use; do not copy upstream's pin without checking it too.
 - [ ] **1.5 Guide, § Stage 3 gotchas:** shorten "Every `.gitmodules` path needs a gitlink in `HEAD`" to one
   sentence pointing to the script. Keep the `git update-index --add --cacheinfo` repair command.
-- [ ] **1.6 Guide, § Stage 3 step 4:** after `git add .`, add the command that takes moved pointers out again:
+- [ ] **1.6 Guide, § Stage 3 step 4:** the guide now says to stage the sync's files by name (since 2026-12-28), never
+  `git add .`. After that sentence, add this command as a last check; it takes out a moved pointer staged by mistake:
 
   ```
   git diff --cached --raw --diff-filter=M | awk '$1==":160000"{print $NF}' | xargs -r git restore --staged --
