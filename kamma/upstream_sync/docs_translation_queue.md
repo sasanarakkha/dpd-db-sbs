@@ -12,6 +12,10 @@ no-translate redirect). Items are checked off as translations land.
 
 ## Pending
 
+- [ ] Copy the 197 non-page files of `docs/` which `docs_rus/` lacks (195 pictures, `missing_words.pdf`,
+  `robots.txt`). Then allow the local page `technical/generate_pli2ru_json.md` in
+  `tests/test_dps_docs_parity.py`, as `check_docs_parity.py` already does. Once that test passes, add it to
+  `.github/workflows/fork_checks.yml`.
 - [x] docs/abbreviations.md
 - [x] docs/changelog.md
 - [x] docs/features/deconstructor.md

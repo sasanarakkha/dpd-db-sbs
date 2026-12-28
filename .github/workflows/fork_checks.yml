@@ -1,0 +1,177 @@
+name: "Test: Fork Checks"
+
+# Checks the fork-local code on every push to sbs-ru: syntax and undefined or
+# unused names, the sync registry, and the fork tests which need no database,
+# config.ini, submodules or secrets.
+# The test files are listed by name. Add a new one here when it can run that way.
+
+on:
+  push:
+    branches: [sbs-ru]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fork_checks:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v5
+      with:
+        submodules: false
+        fetch-depth: 1
+
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: "3.13"
+
+    - name: Install uv
+      run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+    - name: Install dependencies
+      run: uv sync --all-groups
+
+    - name: Ruff
+      run: >
+        uv run ruff check . --select E9,F
+        --extend-exclude archive,scripts/archive,scripts/dps_archive,scripts/bash,tools/writemdict
+
+    - name: Sync registry
+      run: uv run python3 kamma/upstream_sync/scripts/validate_registry.py
+
+    - name: Fork tests
+      run: |
+        uv run pytest \
+          tests/db/backup_tsv/test_backup_dps.py \
+          tests/db/families/test_family_ru_enabled.py \
+          tests/db/families/test_family_set_ru_update.py \
+          tests/db/test_sbs_needs_example.py \
+          tests/exporter/goldendict/test_export_help_dps.py \
+          tests/exporter/webapp/test_convert_newlines.py \
+          tests/exporter/webapp/test_grammar_data_ru.py \
+          tests/exporter/webapp/test_preloads_ru.py \
+          tests/exporter/webapp/test_search_url_sbs.py \
+          tests/gui2/test_dps_ai_service.py \
+          tests/gui2/test_dps_db_helpers.py \
+          tests/gui2/test_dps_field_mapping.py \
+          tests/gui2/test_dps_preview.py \
+          tests/gui2/test_dps_process_additions.py \
+          tests/gui2/test_dps_process_corrections.py \
+          tests/gui2/test_dps_view.py \
+          tests/kamma_tests/improve/test_archive_check.py \
+          tests/kamma_tests/improve/test_precommit_gate.py \
+          tests/kamma_tests/translate/test_ai_check_russian_meanings.py \
+          tests/kamma_tests/translate/test_ai_meaning_checker_limit.py \
+          tests/kamma_tests/translate/test_ai_meaning_checker_list_chunks.py \
+          tests/kamma_tests/translate/test_ai_meaning_checker_rejects.py \
+          tests/kamma_tests/translate/test_ai_translation_check.py \
+          tests/kamma_tests/translate/test_batch_runner.py \
+          tests/kamma_tests/translate/test_ids_file.py \
+          tests/kamma_tests/translate/test_offpeak.py \
+          tests/kamma_tests/translate/test_rejects.py \
+          tests/kamma_tests/translate/test_synonym_audit.py \
+          tests/scripts/bash/test_copy_dpd_to_server.py \
+          tests/scripts/bash/test_copy_tpr_db.py \
+          tests/scripts/bash/test_download_dpd.py \
+          tests/scripts/bash/test_move_class.py \
+          tests/scripts/bash/test_pali_vocab_push.py \
+          tests/scripts/bash/test_rebuild_db.py \
+          tests/scripts/bash/test_stage_study_tools.py \
+          tests/scripts/bash/test_upload_study_tools.py \
+          tests/scripts/build/test_db_rebuild_from_tsv_dps.py \
+          tests/scripts/change_in_db/test_apply_all_additions.py \
+          tests/scripts/change_in_db/test_apply_all_corrections.py \
+          tests/scripts/change_in_db/test_change_in_db.py \
+          tests/scripts/change_in_db/test_dhp_examples_copy.py \
+          tests/scripts/change_in_db/test_example_cleanup.py \
+          tests/scripts/change_in_db/test_replace_in_db.py \
+          tests/scripts/change_in_db/test_sbs_example_shift.py \
+          tests/scripts/change_in_db/test_update_ru_db_from_csv.py \
+          tests/scripts/change_in_db/test_update_yojana_km.py \
+          tests/scripts/cl_dps/test_decks.py \
+          tests/scripts/cl_dps/test_dpd_anki.py \
+          tests/scripts/cl_dps/test_dpd_kamma_sync.py \
+          tests/scripts/cl_dps/test_dpd_makedict.py \
+          tests/scripts/cl_dps/test_dpd_push.py \
+          tests/scripts/cl_dps/test_dpd_review_comments.py \
+          tests/scripts/cl_dps/test_dpd_upstream_push_corrections.py \
+          tests/scripts/cl_dps/test_dpd_upstream_push_latest.py \
+          tests/scripts/export/test_anki_csv.py \
+          tests/scripts/export/test_dps_anki_updater.py \
+          tests/scripts/export/test_extract_translations.py \
+          tests/scripts/export/test_for_release.py \
+          tests/scripts/export/test_sbs_anki_collection_verifier.py \
+          tests/scripts/export/test_sbs_anki_updater.py \
+          tests/scripts/moving/test_distribute.py \
+          tests/scripts/other/test_add_combined_view.py \
+          tests/scripts/ru_cognate/test_ru_cognate_ai.py \
+          tests/scripts/ru_cognate/test_ru_cognate_etyma.py \
+          tests/scripts/ru_cognate/test_ru_cognate_ledger.py \
+          tests/scripts/ru_cognate/test_ru_cognate_sound.py \
+          tests/scripts/rus_exporter/test_docs_check_ru.py \
+          tests/scripts/work_with_csv/test_additions_processor.py \
+          tests/scripts/work_with_csv/test_anki_class_grammar.py \
+          tests/scripts/work_with_csv/test_pat_for_anki.py \
+          tests/test_anki_class_grammar_feedback.py \
+          tests/test_anki_class_grammar.py \
+          tests/test_anki_fields_check.py \
+          tests/test_check_docs_parity.py \
+          tests/test_check_shadow_modifications.py \
+          tests/test_check_submodule_pins.py \
+          tests/test_check_token_in_db.py \
+          tests/test_db_read_only_role.py \
+          tests/test_dead_templates.py \
+          tests/test_deck_update_scripts.py \
+          tests/test_deep_dive_sati.py \
+          tests/test_delete_empty_sbs_rows.py \
+          tests/test_docs_check_ru.py \
+          tests/test_dps_kindle_rpd.py \
+          tests/test_execute_sync.py \
+          tests/test_finalize_accepted_sync.py \
+          tests/test_finalize_retrospective_gate.py \
+          tests/test_init_sync_thread.py \
+          tests/test_kindle_jinja.py \
+          tests/test_list_of_words_from_txt.py \
+          tests/test_namespace_isolation.py \
+          tests/test_prep_analyzer.py \
+          tests/test_printer_method_coverage.py \
+          tests/test_registry_category_naming.py \
+          tests/test_registry_helper.py \
+          tests/test_root_example_checker.py \
+          tests/test_sbs_anki_backup.py \
+          tests/test_sbs_anki_move_grammar.py \
+          tests/test_sbs_anki_updater_values.py \
+          tests/test_sbs_chants_fix.py \
+          tests/test_sbs_consistency.py \
+          tests/test_sbs_summary_link.py \
+          tests/test_shadow_cleanup_orphans.py \
+          tests/test_shadow_cleanup.py \
+          tests/test_shadow_parity.py \
+          tests/test_stage1.py \
+          tests/test_sutta_central_exporter_ru.py \
+          tests/test_sync_deletion_propagation.py \
+          tests/test_sync_schema.py \
+          tests/test_sync_state.py \
+          tests/test_sync_status.py \
+          tests/test_sync_triage.py \
+          tests/test_template_structure.py \
+          tests/test_template_syntax.py \
+          tests/test_thread_rename_references.py \
+          tests/test_update_yojana_km.py \
+          tests/test_upstream_sync_docs_policy.py \
+          tests/test_validate_registry.py \
+          tests/test_vocab_abbrev_pali_course_commit.py \
+          tests/test_vocab_abbrev_pali_course.py \
+          tests/test_whitelist_liveness.py \
+          tests/tools/test_ai_batch_processor.py \
+          tests/tools/test_ai_json_parser.py \
+          tests/tools/test_ai_related.py \
+          tests/tools/test_duplicates.py \
+          tests/tools/test_fork_tsv.py \
+          tests/tools/test_meaning_snapshot_ru.py \
+          tests/tools/test_sbs_table_functions.py \
+          tests/tools/test_tools_for_ru_exporter.py

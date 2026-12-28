@@ -165,6 +165,9 @@ if a step fails or if `blocker_paths`/`discuss_paths` need Stage 2. It never pul
    - Archive policy: `archive/` and `scripts/archive/` are pulled verbatim but never linted or
      analysed; `scripts/dps_archive/` is fork-local and excluded from every sync activity.
    - Registry validation, `git fetch upstream`, and the start point in `accepted_sync.json`.
+   - **Overwrite warning**: lists upstream files with local changes which are neither registered nor
+     skipped, each with its last local commit. It never stops the chain. Before the pull, register
+     them or let them be overwritten.
 3. **Factual diff** (`prep_analyzer.py`): writes `prep_report.md` and `prep_manifest.json`.
    - If `prep_manifest.json.discuss_paths` is non-empty, STOP before `execute_sync.py`. Stage 2 resolves
      them (see § Pull).
@@ -419,6 +422,8 @@ written report for handoff.
    off the finished queue items. `STALE` only means the English page changed in range, so the command
    exits 1 even after an update: pass means nothing is `MISSING` or `UNEXPECTED`, and every `STALE`
    file was updated per the plan.
+   Also run `uv run pytest tests/test_dps_docs_parity.py -v`, because `check_docs_parity.py` sees only
+   `.md` pages. Once it passes, add it to `.github/workflows/fork_checks.yml`.
 6. Prepare the Docs commit (⛔ USER GATE).
 
 ---

@@ -20,7 +20,7 @@ from pathlib import Path
 from tools.paths_dps import DPSPaths
 
 
-def expected_columns(dpspth: DPSPaths) -> list[tuple[Path, str, set[str]]]:
+def expected_columns_dps(dpspth: DPSPaths) -> list[tuple[Path, str, set[str]]]:
     """List each TSV file with its ID column and the columns it must have."""
     tables = [
         (dpspth.russian_path, Russian),
@@ -37,7 +37,7 @@ def expected_columns(dpspth: DPSPaths) -> list[tuple[Path, str, set[str]]]:
 
 def check_tsv_files(dpspth: DPSPaths) -> None:
     """Exit with 1 if a file is missing, has wrong columns or duplicate IDs."""
-    for tsv_path, id_col, columns in expected_columns(dpspth):
+    for tsv_path, id_col, columns in expected_columns_dps(dpspth):
         pr.green_tmr(f"checking {tsv_path.name}")
         if not tsv_path.exists():
             pr.no("missing")
@@ -70,7 +70,7 @@ def check_tsv_files(dpspth: DPSPaths) -> None:
         pr.yes("ok")
 
 
-def remove_unmatched_rows(tsv_paths: list[Path], headword_ids: set[str]) -> None:
+def remove_unmatched_rows_dps(tsv_paths: list[Path], headword_ids: set[str]) -> None:
     """Ask once, then remove the rows whose ID is not a headword. CI answers yes."""
     cleaned: dict[Path, list[list[str]]] = {}
     for path in tsv_paths:
@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> None:
     pali_word_ids_query = db_session.query(DpdHeadword.id).all()
     pali_word_ids = {str(id_tuple[0]) for id_tuple in pali_word_ids_query}
 
-    remove_unmatched_rows(
+    remove_unmatched_rows_dps(
         [dpspth.sbs_path, dpspth.russian_path, dpspth.tamil_path], pali_word_ids
     )
 

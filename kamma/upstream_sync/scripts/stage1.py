@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Chain the six known Stage 1 prep commands, stopping at the first failure."""
+"""Chain the Stage 1 prep commands, stopping at the first failure."""
 
 import argparse
 import json
@@ -58,6 +58,24 @@ def run_prep_analyzer(thread_dir: Path) -> StepResult:
     return True, f"wrote {thread_dir / 'prep_report.md'} and prep_manifest.json"
 
 
+def run_overwrite_warning(thread_dir: Path) -> StepResult:
+    """Warn about local changes in unregistered upstream files. Never fails."""
+    try:
+        changes = PrepAnalyzer(thread_dir).compute_unregistered_modifications()
+    except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError) as exc:
+        pr.amber(f"WARNING: overwrite check did not run: {exc}")
+        return True, ""
+    if not changes:
+        return True, "no unregistered local changes in upstream files"
+    pr.amber(
+        f"WARNING: {len(changes)} unregistered upstream file(s) with local changes;"
+        " register them or let them be overwritten"
+    )
+    for path, commit in changes:
+        pr.amber(f"  {path}  ({commit})")
+    return True, ""
+
+
 def run_triage_and_status(thread_dir: Path) -> StepResult:
     """Derive the stage verdict and fail if unresolved blocker/discuss paths remain.
 
@@ -87,7 +105,7 @@ def run_triage_and_status(thread_dir: Path) -> StepResult:
 
 
 def build_default_steps(thread_dir: Path) -> list[Stage1Step]:
-    """Return the six-step Stage 1 chain in spec order."""
+    """Return the Stage 1 chain in spec order."""
     return [
         Stage1Step(
             name="shadow health check",
@@ -128,6 +146,11 @@ def build_default_steps(thread_dir: Path) -> list[Stage1Step]:
             run=lambda: run_subprocess_step(
                 ["git", "fetch", "--no-recurse-submodules", "upstream"]
             ),
+        ),
+        Stage1Step(
+            name="overwrite warning",
+            remediation="none, this step only warns",
+            run=lambda: run_overwrite_warning(thread_dir),
         ),
         Stage1Step(
             name="prep analyzer",

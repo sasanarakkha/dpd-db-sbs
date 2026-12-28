@@ -328,6 +328,9 @@ def _git_repo_with_upstream_only_paths(repo: Path) -> None:
     )
     (repo / "a.py").unlink()
     shutil.rmtree(repo / "d")
+    # base_data lists db/models.py, which must exist in the repo.
+    (repo / "db").mkdir()
+    (repo / "db" / "models.py").touch()
 
 
 def test_upstream_path_found_in_upstream_ref_only(base_data, tmp_path):
@@ -436,3 +439,48 @@ def test_malformed_accepted_sync_json_falls_back_to_default_ref(base_data, tmp_p
     }
     errors = validate_registry_core(base_data, tmp_path)
     assert not [e for e in errors if "does not exist" in e], errors
+
+
+def test_missing_unique_path_errors(base_data, tmp_path):
+    base_data["modified_upstream_files"] = []
+    base_data["unique_paths"] = ["gone/file.py"]
+    errors = validate_registry_core(base_data, tmp_path)
+    assert errors == ["unique_paths: path 'gone/file.py' does not exist"]
+
+
+def test_missing_modified_upstream_path_errors(base_data, tmp_path):
+    errors = validate_registry_core(base_data, tmp_path)
+    assert errors == ["modified_upstream_files: path 'db/models.py' does not exist"]
+
+
+def test_unique_path_glob_without_match_errors(base_data, tmp_path):
+    base_data["modified_upstream_files"] = []
+    base_data["unique_paths"] = ["scripts/*_ru.py"]
+    errors = validate_registry_core(base_data, tmp_path)
+    assert errors == ["unique_paths: path 'scripts/*_ru.py' does not exist"]
+
+
+def test_unique_path_glob_with_match_is_valid(base_data, tmp_path):
+    base_data["modified_upstream_files"] = []
+    base_data["unique_paths"] = ["scripts/*_ru.py"]
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "a_ru.py").touch()
+    assert validate_registry_core(base_data, tmp_path) == []
+
+
+def test_run_time_directory_is_allowed_when_absent(base_data, tmp_path):
+    base_data["modified_upstream_files"] = []
+    base_data["unique_paths"] = ["temp/anki_decks/"]
+    assert validate_registry_core(base_data, tmp_path) == []
+
+
+def test_unknown_top_level_section_errors(base_data):
+    base_data["unique_path"] = []
+    errors = validate_registry_core(base_data)
+    assert errors == ["registry: unknown top-level section 'unique_path'"]
+
+
+def test_entry_without_sync_rule_errors(base_data):
+    del base_data["modified_upstream_files"][0]["sync_rule"]
+    errors = validate_registry_core(base_data)
+    assert errors == ["modified_upstream_files[0] (db/models.py): missing 'sync_rule'"]

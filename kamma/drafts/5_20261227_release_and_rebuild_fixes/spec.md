@@ -9,7 +9,7 @@
 
 - **Decided (user, 2026-12-27):** `.github/workflows/anki_release.yml` is removed for now. It was part of an idea to build
   everything on GitHub, was never tested, and may not be worth it. This closes item C5 / task 4.4 of
-  `kamma/drafts/3_20261227_fork_ci_checks/` (GitHub issue https://github.com/sasanarakkha/dpd-db-sbs/issues/63).
+  `kamma/archive/20261228_fork_ci_checks/` (GitHub issue https://github.com/sasanarakkha/dpd-db-sbs/issues/63).
 - **To get it back:** it is in git; its last version is in commit `f369878aa`:
   `git show f369878aa:.github/workflows/anki_release.yml`
 

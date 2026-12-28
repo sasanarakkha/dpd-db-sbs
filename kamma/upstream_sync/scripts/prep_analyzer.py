@@ -246,7 +246,7 @@ class PrepAnalyzer:
             if local_path.endswith("/"):
                 if path.startswith(local_path):
                     return True, f"collides with registered local path '{local_path}'"
-            elif path == local_path:
+            elif path == local_path or fnmatch.fnmatch(path, local_path):
                 return True, f"collides with registered local path '{local_path}'"
         return False, ""
 
@@ -256,7 +256,7 @@ class PrepAnalyzer:
             if local_path.endswith("/"):
                 if path.startswith(local_path):
                     return True
-            elif path == local_path:
+            elif path == local_path or fnmatch.fnmatch(path, local_path):
                 return True
         return False
 
@@ -290,6 +290,51 @@ class PrepAnalyzer:
                 unregistered.append(path)
 
         return sorted(unregistered), sorted(orphans)
+
+    def compute_unregistered_modifications(self) -> list[tuple[str, str]]:
+        """List upstream files changed locally which the next sync would overwrite.
+
+        Returns (path, last local commit) for each file which exists in the last
+        accepted upstream commit, differs from it in HEAD, and is neither
+        registered nor skipped.
+        """
+        from_sha = self.accepted_sync.last_accepted_upstream_sha
+        if from_sha == "BOOTSTRAP_REQUIRED":
+            raise ValueError("accepted sync state is not bootstrapped")
+
+        result = subprocess.run(
+            [
+                "git",
+                "diff",
+                "--name-status",
+                "-z",
+                "--no-renames",
+                "--diff-filter=M",
+                "--ignore-submodules",
+                from_sha,
+                "HEAD",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        changes: list[tuple[str, str]] = []
+        for _, path in parse_name_status_z(result.stdout):
+            if (
+                self.is_skipped(path)
+                or path in self.modified_upstream
+                or self._is_registered_local(path)
+            ):
+                continue
+            last_commit = subprocess.run(
+                ["git", "log", "-1", "--format=%h %s", f"{from_sha}..HEAD", "--", path],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            changes.append((path, last_commit.stdout.strip()))
+        return changes
 
     def is_skipped(self, path: str) -> bool:
         """Return True when the path is outside sync scanning scope."""

@@ -64,7 +64,8 @@ def test_none_to_empty() -> None:
         assert anki_csv.none_to_empty(inputs[key]) == cases[key]
 
 
-def test_get_feedback() -> None:
+def test_get_feedback(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(anki_csv, "current_date_year", "26-07-01")
     cases = FIXTURES["get_feedback"]
     for deck in ("dps", "sbs", "dhp"):
         hw = MagicMock()

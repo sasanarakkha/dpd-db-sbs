@@ -26,6 +26,12 @@ REQUIRED_TOP_LEVEL_SECTIONS = [
 ]
 
 
+LEGACY_SECTIONS = {"ignored_files", "folders_to_check"}
+
+# Registered paths which are created at run time, so a clean checkout lacks them.
+RUN_TIME_PATHS = {"temp/anki_decks/"}
+
+
 def load_registry(registry_path: Path) -> dict[str, object]:
     with registry_path.open("r", encoding="utf-8") as f:
         return json.load(f)  # type: ignore[no-any-return]
@@ -40,6 +46,53 @@ def validate_required_top_level_sections(data: dict[str, object]) -> list[str]:
     ]
 
 
+def validate_unknown_top_level_sections(data: dict[str, object]) -> list[str]:
+    """Reject sections no script reads, such as a misspelled category name."""
+    known = set(REQUIRED_TOP_LEVEL_SECTIONS) | LEGACY_SECTIONS
+    return [
+        f"registry: unknown top-level section '{section}'"
+        for section in data
+        if section not in known
+    ]
+
+
+def validate_listed_paths_exist(data: dict[str, object], repo_root: Path) -> list[str]:
+    """Check that paths in `unique_paths` and `modified_upstream_files` exist.
+
+    `no_sync_files` and `skip_sync_patterns` are not checked: they may name upstream
+    files which are absent here on purpose.
+    """
+    unique_paths = data.get("unique_paths", [])
+    modified = data.get("modified_upstream_files", [])
+    sections = {
+        "unique_paths": unique_paths if isinstance(unique_paths, list) else [],
+        "modified_upstream_files": [
+            entry.get("path") for entry in modified if isinstance(entry, dict)
+        ]
+        if isinstance(modified, list)
+        else [],
+    }
+
+    errors: list[str] = []
+    for section, paths in sections.items():
+        for path in paths:
+            if not isinstance(path, str) or not path.strip() or path in RUN_TIME_PATHS:
+                continue
+            try:
+                validate_repo_relative_paths([path], section, allow_globs=True)
+            except ValueError:
+                continue  # reported by validate_registry_path_safety
+            if "*" in path:
+                found = any(repo_root.glob(path))
+            elif path.endswith("/"):
+                found = (repo_root / path).is_dir()
+            else:
+                found = (repo_root / path).exists()
+            if not found:
+                errors.append(f"{section}: path '{path}' does not exist")
+    return errors
+
+
 VALID_SYNC_RULES = {"PORT", "MIRROR_EXACTLY", "PRESERVE", "DISCUSS", "inspired_only"}
 
 
@@ -52,7 +105,9 @@ def validate_entry_rubric(label: str, entry: dict[str, object]) -> list[str]:
     else:
         sync_rule = sync_rule.strip()
 
-    if sync_rule and sync_rule not in VALID_SYNC_RULES:
+    if not sync_rule:
+        errors.append(f"{label}: missing 'sync_rule'")
+    elif sync_rule not in VALID_SYNC_RULES:
         errors.append(f"{label}: unknown Sync Rule '{sync_rule}'")
 
     local_changes = entry.get("local_changes", [])
@@ -459,6 +514,7 @@ def validate_registry_core(
         errors.append("'folders_to_check' is no longer valid")
 
     errors.extend(validate_required_top_level_sections(data))
+    errors.extend(validate_unknown_top_level_sections(data))
     errors.extend(validate_registry_schema(data))
     errors.extend(validate_modified_upstream_files(data))
 
@@ -475,6 +531,8 @@ def validate_registry_core(
     errors.extend(validate_skip_sync_patterns(data))
     errors.extend(validate_registry_path_safety(data))
     errors.extend(validate_cross_section_overlaps(data))
+    if repo_root:
+        errors.extend(validate_listed_paths_exist(data, repo_root))
 
     return errors
 

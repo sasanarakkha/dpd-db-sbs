@@ -12,6 +12,7 @@
 - **Ruff** — linter and formatter
 - **pyright** and **pyrefly** — type checkers
 - **Pytest** — testing framework
+- **GitHub Actions** (`.github/workflows/fork_checks.yml`) — on each push to `sbs-ru`: ruff `E9,F`, the sync registry check, and the fork tests that need no database, `config.ini` or submodules. The test files are listed there by name; add a new one by hand.
 - **Typst** — PDF generation
 - **kindling** (`exporter/kindle/kindling-cli`, pinned v0.45.6) — compiles the Kindle MOBI for both the upstream and the Russian exporters, replacing the old Amazon converter binary and the macOS Calibre fallback (both removed). The binary is gitignored: CI downloads it with a sha256 check; locally download the `kindling-cli-mac-apple-silicon` (or `-mac-intel`) release asset to that path and `chmod +x` it.
 - **antigravity-cli (agy)** — AI model transport provider for the analysis pipeline (uses stdin transport).

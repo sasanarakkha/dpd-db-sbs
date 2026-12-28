@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 from kamma.upstream_sync.scripts.stage1 import (
     Stage1Step,
     build_default_steps,
+    run_overwrite_warning,
     run_prep_analyzer,
     run_registry_validation,
     run_stage1,
@@ -65,7 +66,7 @@ def test_run_stage1_prints_step_output_and_remediation_on_failure(
     assert "fix shadow health check" in captured.out
 
 
-def test_build_default_steps_returns_six_steps_in_spec_order(tmp_path: Path) -> None:
+def test_build_default_steps_returns_steps_in_spec_order(tmp_path: Path) -> None:
     steps = build_default_steps(tmp_path)
 
     assert [step.name for step in steps] == [
@@ -73,9 +74,44 @@ def test_build_default_steps_returns_six_steps_in_spec_order(tmp_path: Path) -> 
         "lint gate (F821)",
         "registry validation",
         "git fetch upstream",
+        "overwrite warning",
         "prep analyzer",
         "triage + stage verdict",
     ]
+
+
+@patch("kamma.upstream_sync.scripts.stage1.PrepAnalyzer")
+def test_run_stage1_continues_after_overwrite_warning(
+    mock_analyzer: MagicMock, tmp_path: Path, capsys
+) -> None:
+    mock_analyzer.return_value.compute_unregistered_modifications.return_value = [
+        ("gui2/view.py", "abc1234 local edit")
+    ]
+    calls: list[str] = []
+    warning = Stage1Step(
+        name="overwrite warning",
+        remediation="none",
+        run=lambda: run_overwrite_warning(tmp_path),
+    )
+
+    result = run_stage1(tmp_path, steps=[warning, make_step("next", True, calls)])
+
+    assert result == 0
+    assert calls == ["next"]
+    output = " ".join(capsys.readouterr().out.split())  # the printer wraps lines
+    assert "gui2/view.py" in output
+    assert "register them or let them be overwritten" in output
+
+
+@patch("kamma.upstream_sync.scripts.stage1.PrepAnalyzer")
+def test_run_overwrite_warning_never_fails(
+    mock_analyzer: MagicMock, tmp_path: Path
+) -> None:
+    mock_analyzer.side_effect = ValueError("accepted sync state is not bootstrapped")
+
+    success, _ = run_overwrite_warning(tmp_path)
+
+    assert success is True
 
 
 @patch("kamma.upstream_sync.scripts.stage1.subprocess.run")

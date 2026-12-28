@@ -674,3 +674,90 @@ def test_deletion_of_inspired_by_upstream_source_is_blocker(
 
     assert manifest["deleted_upstream_paths"] == ["scripts/bash/makedict.py"]
     assert manifest["blocker_paths"] == ["scripts/bash/makedict.py"]
+
+
+def test_unregistered_modifications_lists_only_unprotected_upstream_files(
+    mock_registry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.email=t@t.com", "-c", "user.name=T", *args],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    (tmp_path / "db").mkdir()
+    (tmp_path / "skipped").mkdir()
+    paths = [
+        "plain.py",
+        "db/models.py",
+        "skipped/notes.py",
+        "fork_helper.py",
+        "untouched.py",
+    ]
+    for path in paths:
+        (tmp_path / path).write_text("upstream\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "upstream base")
+    base_sha = git("rev-parse", "HEAD")
+
+    for path in [*paths[:-1], "local_only.py"]:
+        (tmp_path / path).write_text("local\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "local edit")
+    local_sha = git("rev-parse", "--short", "HEAD")
+
+    monkeypatch.chdir(tmp_path)
+    mock_registry.skip_sync_patterns.append("skipped/")
+    mock_registry.unique_paths.append("fork_*.py")
+    state = AcceptedSyncState(
+        last_accepted_upstream_sha=base_sha,
+        last_accepted_upstream_date="2026-01-01",
+        last_accepted_upstream_ref="upstream/main",
+    )
+    with (
+        patch(
+            "kamma.upstream_sync.scripts.prep_analyzer.load_registry",
+            return_value=mock_registry,
+        ),
+        patch(
+            "kamma.upstream_sync.scripts.prep_analyzer.load_accepted_sync_state",
+            return_value=state,
+        ),
+    ):
+        analyzer = PrepAnalyzer(tmp_path)
+
+    assert analyzer.compute_unregistered_modifications() == [
+        ("plain.py", f"{local_sha} local edit")
+    ]
+
+
+def test_added_upstream_path_matching_registered_pattern_is_collision(
+    mock_registry, tmp_path: Path
+) -> None:
+    mock_registry.unique_paths.append("tools/fork_*.py")
+    state = AcceptedSyncState(
+        last_accepted_upstream_sha="a" * 40,
+        last_accepted_upstream_date="2026-01-01",
+        last_accepted_upstream_ref="upstream/main",
+    )
+    with (
+        patch(
+            "kamma.upstream_sync.scripts.prep_analyzer.load_registry",
+            return_value=mock_registry,
+        ),
+        patch(
+            "kamma.upstream_sync.scripts.prep_analyzer.load_accepted_sync_state",
+            return_value=state,
+        ),
+    ):
+        analyzer = PrepAnalyzer(tmp_path)
+
+    assert analyzer._is_collision("tools/fork_absent.py") == (
+        True,
+        "collides with registered local path 'tools/fork_*.py'",
+    )
+    assert analyzer._is_collision("tools/other_absent.py") == (False, "")

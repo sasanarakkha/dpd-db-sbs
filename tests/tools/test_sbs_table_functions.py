@@ -1,7 +1,8 @@
-"""Golden-master tests for tools/sbs_table_functions.py, captured from real shared_data/sbs_csvs files."""
+"""Tests for tools/sbs_table_functions.py, on sample files and golden masters from shared_data/sbs_csvs."""
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -17,22 +18,48 @@ def tools() -> SBS_table_tools:
     return SBS_table_tools()
 
 
+SAMPLE_SBS_INDEX = (
+    "index\tpali_chant\tenglish_chant\tchapter\tlink\n"
+    "1\tSample chant one\tFirst sample\tOpening\thttps://example.org/one/\n"
+    "2\tSample chant two\tSecond sample\tClosing\thttps://example.org/two/\n"
+)
+
+
+@pytest.fixture
+def sample_index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    index_file = tmp_path / "sbs_index.csv"
+    index_file.write_text(SAMPLE_SBS_INDEX, encoding="utf-8")
+    paths = SimpleNamespace(sbs_index_path=index_file)
+    monkeypatch.setattr(sbs_table_functions, "_paths", lambda: paths)
+
+
+@pytest.mark.usefixtures("sample_index")
 def test_load_chant_index_map(tools: SBS_table_tools) -> None:
-    assert tools.load_chant_index_map() == FIXTURES["chant_index_map"]
+    assert tools.load_chant_index_map() == {
+        "Sample chant one": 1,
+        "Sample chant two": 2,
+    }
 
 
+@pytest.mark.usefixtures("sample_index")
 def test_load_chant_link_map(tools: SBS_table_tools) -> None:
-    assert tools.load_chant_link_map() == FIXTURES["chant_link_map"]
+    assert tools.load_chant_link_map() == {
+        "Sample chant one": "https://example.org/one/",
+        "Sample chant two": "https://example.org/two/",
+    }
 
 
+@pytest.mark.usefixtures("sample_index")
 def test_load_valid_chants(tools: SBS_table_tools) -> None:
-    assert tools.load_valid_chants() == FIXTURES["valid_chants"]
+    assert tools.load_valid_chants() == ["Sample chant one", "Sample chant two"]
 
 
+@pytest.mark.usefixtures("sample_index")
 def test_load_valid_mappings(tools: SBS_table_tools) -> None:
-    mappings = sorted(tuple(m) for m in tools.load_valid_mappings())
-    expected = sorted(tuple(m) for m in FIXTURES["valid_mappings"])
-    assert mappings == expected
+    assert tools.load_valid_mappings() == {
+        ("Sample chant one", "First sample", "Opening"),
+        ("Sample chant two", "Second sample", "Closing"),
+    }
 
 
 def test_load_class_link_map(tools: SBS_table_tools) -> None:

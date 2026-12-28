@@ -170,12 +170,14 @@
         "Adapted from `draft_release.yml` to build and release Russian dictionary artifacts.",
         "Release targets RU goldendict/mdict outputs; upload destinations are RU-specific GitHub release.",
         "\"Add TPD to Lookup Table\" step added after the RPD step (`uv run python db/tpd/tpd_to_lookup.py`).",
-        "\"Install kindling\" step (pinned v0.45.6, sha256-checked, linux asset) runs before the Kindle export step, copied from `draft_release.yml`; kindling replaces the retired kindlegen."
+        "\"Install kindling\" step (pinned v0.45.6, sha256-checked, linux asset) runs before the Kindle export step, copied from `draft_release.yml`; kindling replaces the retired kindlegen.",
+        "`jlumbroso/free-disk-space` is pinned to commit cf1e78c50ca91e757bab3edc229027eebfc07871 (`main` of 2026-11-04)."
       ],
       "watch_for": [
         "Upstream changes to release workflow steps (artifact names, upload actions) need mirroring here.",
         "The TPD step must remain after RPD and before dealbreakers.",
-        "Keep the kindling version/sha256 in step with `draft_release.yml`."
+        "Keep the kindling version/sha256 in step with `draft_release.yml`.",
+        "Keep `free-disk-space` pinned to a commit, not `@main`; `draft_release.yml` has no such step."
       ]
     },
     ".github/workflows/ru_release_kindle.yml": {
@@ -185,12 +187,14 @@
       "local_changes": [
         "Adapted from `draft_release.yml` to build and release the Russian Kindle & ePub artifacts via `uv run python exporter/kindle/kindle_exporter_ru.py`.",
         "Lookup-table build steps (Suttas, EPD, RPD) run before the Kindle export step.",
-        "\"Install kindling\" step (pinned v0.45.6, sha256-checked, linux asset) runs before the Kindle export step, copied from `draft_release.yml`; kindling replaces the retired kindlegen."
+        "\"Install kindling\" step (pinned v0.45.6, sha256-checked, linux asset) runs before the Kindle export step, copied from `draft_release.yml`; kindling replaces the retired kindlegen.",
+        "`jlumbroso/free-disk-space` is pinned to commit cf1e78c50ca91e757bab3edc229027eebfc07871 (`main` of 2026-11-04)."
       ],
       "watch_for": [
         "Upstream changes to release workflow steps (artifact names, upload actions, lookup-build order) need mirroring here.",
         "Keep the Kindle export step consuming the RU exporter output; do not adopt the draft_release goldendict/mdict upload targets.",
-        "Keep the kindling version/sha256 in step with `draft_release.yml`."
+        "Keep the kindling version/sha256 in step with `draft_release.yml`.",
+        "Keep `free-disk-space` pinned to a commit, not `@main`; `draft_release.yml` has no such step."
       ]
     },
     ".github/workflows/ru_static.yml": {
@@ -580,6 +584,7 @@
     "scripts/dbreader.py"
   ],
   "unique_paths": [
+    ".github/workflows/fork_checks.yml",
     ".github/workflows/sync_upstream.yml",
     "db/tpd/__init__.py",
     "gui2/data/addition_processed.json",
@@ -606,7 +611,6 @@
     "db/suttas/suttas.html",
     "db/suttas/suttas.tsv",
     "db/families/family_set_ru_update.py",
-    "exporter/goldendict/templates/sbs_example.html",
     "exporter/goldendict/ru_components/README.md",
     "exporter/kindle/ru_components/README.md",
     "exporter/webapp/static/tabs.js",
@@ -618,7 +622,6 @@
     "misc/pat/",
     "scripts/change_in_db/",
     "scripts/moving/",
-    "scripts/other/",
     "scripts/work_with_csv/",
     "shared_data/pali_class/grammar/",
     "shared_data/rus/",

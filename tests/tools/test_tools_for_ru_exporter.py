@@ -4,9 +4,14 @@ Frozen current output — prove refactored code reproduces it.
 """
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
+import pytest
+
+from tools import tools_for_ru_exporter
 from tools.tools_for_ru_exporter import (
     get_first_synonym,
     make_ru_meaning,
@@ -27,7 +32,7 @@ FIXTURE_PATH = (
 FIXTURES = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 
 
-class FakeRussian:
+class _FakeRussian:
     """Minimal stand-in for db.models.Russian — only exposes the attrs the code reads."""
 
     def __init__(self, ru_meaning="", ru_meaning_raw="", ru_meaning_lit=""):
@@ -36,7 +41,7 @@ class FakeRussian:
         self.ru_meaning_lit = ru_meaning_lit
 
 
-class FakeHeadword:
+class _FakeHeadword:
     """Minimal stand-in for db.models.DpdHeadword — only exposes the attrs the code reads."""
 
     def __init__(
@@ -68,6 +73,11 @@ class FakeHeadword:
     @property
     def lemma_link(self):
         return self.lemma_1.replace(" ", "%20")
+
+
+# Declared as returning Any: the fakes stand in for the SQLAlchemy models.
+FakeRussian: Callable[..., Any] = _FakeRussian
+FakeHeadword: Callable[..., Any] = _FakeHeadword
 
 
 # ── Pure function tests ──
@@ -174,7 +184,10 @@ def test_make_ru_meaning_raw_only():
         ru_meaning_raw=f["ru_meaning_raw"],
     )
     i = FakeHeadword(lemma_1=f["lemma_1"], ru=ru)
-    assert make_ru_meaning(i) == f["make_ru_meaning"]
+    with patch(
+        "tools.tools_for_ru_exporter.year_month_day_dash", return_value="2026-06-26"
+    ):
+        assert make_ru_meaning(i) == f["make_ru_meaning"]
 
 
 def test_make_ru_meaning_simpl_raw_only():
@@ -238,13 +251,13 @@ def test_make_ru_meaning_simpl_no_ru():
 def test_make_ru_meaning_html_no_ru():
     f = FIXTURES["hq_no_ru"]
     i = FakeHeadword(lemma_1=f["lemma_1"], meaning_1=f["meaning_1"], ru=None)
-    assert make_ru_meaning_html(i, None) == f["make_ru_meaning_html"]
+    assert make_ru_meaning_html(i, i.ru) == f["make_ru_meaning_html"]
 
 
 def test_make_ru_meaning_for_ebook_no_ru():
     f = FIXTURES["hq_no_ru"]
     i = FakeHeadword(lemma_1=f["lemma_1"], meaning_1=f["meaning_1"], ru=None)
-    assert make_ru_meaning_for_ebook(i, None) == f["make_ru_meaning_for_ebook"]
+    assert make_ru_meaning_for_ebook(i, i.ru) == f["make_ru_meaning_for_ebook"]
 
 
 # ── make_short_ru_meaning ──
@@ -264,7 +277,7 @@ def test_make_short_ru_meaning_with_meaning_and_lit():
 def test_make_short_ru_meaning_no_ru():
     f = FIXTURES["hq_no_ru"]
     i = FakeHeadword(lemma_1=f["lemma_1"], meaning_1=f["meaning_1"], ru=None)
-    assert make_short_ru_meaning(i, None) == f["make_short_ru_meaning"]
+    assert make_short_ru_meaning(i, i.ru) == f["make_short_ru_meaning"]
 
 
 # ── make_short_meaning ──
@@ -317,12 +330,18 @@ def test_ru_make_grammar_line_with_meaning_and_lit():
 # ── read_set_ru_from_tsv ──
 
 
-def test_read_set_ru_from_tsv():
-    result = read_set_ru_from_tsv()
-    f = FIXTURES["read_set_ru_from_tsv_sample"]
-    for k, v in f.items():
-        assert result[k] == v
-    assert len(result) == FIXTURES["read_set_ru_from_tsv_count"]
+def test_read_set_ru_from_tsv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    sets_file = tmp_path / "sets_ru.tsv"
+    sets_file.write_text(
+        "bases of power\tосновы силы\nfactors of awakening\tфакторы пробуждения\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(tools_for_ru_exporter.rupth, "sets_ru_path", sets_file)
+
+    assert read_set_ru_from_tsv() == {
+        "bases of power": "основы силы",
+        "factors of awakening": "факторы пробуждения",
+    }
 
 
 # ── populate_set_ru_and_check_errors ──
