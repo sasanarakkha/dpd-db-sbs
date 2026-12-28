@@ -97,8 +97,37 @@ def test_number_and_text_ids_are_saved_together(tmp_path, monkeypatch) -> None:
 
     process_additions.main()
 
-    assert json.loads(processed_path.read_text(encoding="utf-8")) == [2, 7, 90442]
+    assert json.loads(processed_path.read_text(encoding="utf-8")) == [
+        {"id": 2, "comment": "done before"},
+        {"id": 7, "comment": "number id"},
+        {"id": 90442, "comment": "text id"},
+    ]
     assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_a_second_comment_on_a_processed_word_is_shown(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    first = {"id": 2, "comment": "first"}
+    # bare ids are from before comments were remembered; 5 has no comment now
+    processed_path = _setup(tmp_path, monkeypatch, [first], [2, 5])
+    process_additions.main()
+    assert "Comment: first" not in capsys.readouterr().out
+    assert json.loads(processed_path.read_text(encoding="utf-8")) == [
+        {"id": 2, "comment": "first"},
+        {"id": 5, "comment": ""},
+    ]
+
+    additions_path = tmp_path / "additions_added.json"
+    second = {"id": 2, "comment": "second"}
+    additions_path.write_text(json.dumps([first, second]), encoding="utf-8")
+    process_additions.main()
+    output = capsys.readouterr().out
+    assert "Comment: second" in output
+    assert "Comment: first" not in output
+
+    process_additions.main()
+    assert "No new additions" in capsys.readouterr().out
 
 
 def test_a_failed_write_keeps_the_old_processed_file(tmp_path, monkeypatch) -> None:

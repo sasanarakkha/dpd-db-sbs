@@ -31,8 +31,11 @@ class DpsFields:
             | DpsMeaningField,
         ] = {}
         self.field_rows: dict[str, ft.Row] = {}
-        # Create shared stash manager for all DPS example fields
-        self.shared_stash_manager = DpsExampleStashManager(self.toolkit)
+        # Create shared stash manager for all DPS example fields. It has its own
+        # file for the DPS-only fields; the "Stash" slot is shared with Pass2Add.
+        self.shared_stash_manager = DpsExampleStashManager(
+            self.toolkit, self.view.dpspth.example_stash_json_path
+        )
         # Initialize spell checker for Russian fields
         self.russian_spellchecker = RuSpellChecker()
         self._sbs_index_data = []
@@ -177,7 +180,7 @@ class DpsFields:
             )
 
             # Add AI buttons for specific fields
-            controls = [label, field_control]
+            controls: list[ft.Control] = [label, field_control]
 
             # Add AI button for Russian meaning suggestion
             if field_name == "dps_suggestion":
@@ -314,7 +317,9 @@ class DpsFields:
 
         self.view.page.update()
 
-    def _handle_ai_click(self, e: ft.ControlEvent, mode: str, synonyms: bool = False):
+    def _handle_ai_click(
+        self, e: ft.Event[ft.Button], mode: str, synonyms: bool = False
+    ):
         """Handle AI button click - run AI translation directly (no threading)"""
         # Show loading message
         self.view.update_message(f"AI generating {mode} translation...")
@@ -339,7 +344,7 @@ class DpsFields:
 
         self.view.page.update()
 
-    def _handle_copy_split_click(self, e: ft.ControlEvent):
+    def _handle_copy_split_click(self, e: ft.Event[ft.Button]):
         """Handle Copy & Split button click - split Russian suggestion into meaning and literal meaning"""
         # Get the content to be split and copied
         suggestion_field = self.fields["dps_suggestion"]
@@ -376,7 +381,7 @@ class DpsFields:
         self.view.update_message("Content copied (no delimiter found)")
         return
 
-    def _handle_copy_notes_click(self, e: ft.ControlEvent):
+    def _handle_copy_notes_click(self, e: ft.Event[ft.Button]):
         """Handle Copy button click for notes - copy suggestion to ru_notes field."""
         # Get the content to be copied
         suggestion_field = self.fields["dps_notes_suggestion"]
@@ -393,7 +398,7 @@ class DpsFields:
         self._set_field_value(ru_notes_field, content)
         self.view.update_message("Content copied to Russian Notes")
 
-    def _handle_sbs_chant_change(self, e: ft.ControlEvent):
+    def _handle_sbs_chant_change(self, e: ft.Event[ft.Dropdown]):
         """Update chant_eng and chapter when a pali_chant is selected."""
         selected_chant = e.control.value
         field_name = next(

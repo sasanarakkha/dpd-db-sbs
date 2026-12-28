@@ -56,7 +56,7 @@ def standalone_triplet(prefix: str) -> dict[str, FieldDef]:
 
 
 dps_field_mapping: dict[str, FieldDef] = {
-    "dps_id": text_field(),
+    "dps_id": text_field(read_only=True),
     "dps_lemma_1": text_field(),
     "dps_grammar": text_field(),
     "dps_meaning": multiline_field(2),

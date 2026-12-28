@@ -175,3 +175,19 @@ CLASS_FIELDS = [
     "dps_class_extra",
     "dps_class_anki",
 ]
+
+# A form field is saved when its name without "dps_" starts with one of these.
+# Used by the save (DpsView) and by the preview, so that both show the same.
+RU_PREFIXES: tuple[str, ...] = ("ru_",)
+SBS_PREFIXES: tuple[str, ...] = (
+    "sbs_",
+    "dhp_",
+    "pat_",
+    "vib_",
+    "class_",
+    "discourses_",
+    "extra_",
+)
+
+# Fields that are also a column of the Russian or SBS table, but are never saved
+READ_ONLY_DPS: tuple[str, ...] = ("dps_id",)

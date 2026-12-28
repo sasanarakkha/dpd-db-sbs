@@ -22,7 +22,12 @@ from db.models import (
     _load_sutta_alias_map,
 )
 from exporter.webapp.data_classes import HeadwordData
-from gui2.dps_db_helpers import fetch_ru, fetch_sbs
+from gui2.dps_db_helpers import (
+    fetch_ru,
+    fetch_sbs,
+    other_class_translation_rows,
+)
+from gui2.dps_fields_lists import RU_PREFIXES, SBS_PREFIXES
 from gui2.preview import (
     _audio_script,
     _copy_of,
@@ -38,9 +43,6 @@ from tools.paths_ru import RuPaths
 
 # The file name of the page, apart from the one Pass2Add writes for the user
 PREVIEW_NAME = "dps"
-
-RU_PREFIXES = ("ru_",)
-SBS_PREFIXES = ("sbs_", "dhp_", "pat_", "vib_", "class_", "discourses_")
 
 
 def _with_form_values[T: (Russian, SBS)](
@@ -148,4 +150,12 @@ async def dps_preview_and_confirm(
     except Exception as ex:  # noqa: BLE001
         # as upstream: a broken preview must never block saving the word
         note = f"Preview failed: {ex!s}"
+
+    others = len(other_class_translation_rows(db_session, word_id, form_values))
+    if others:
+        note = (
+            f"{note or 'The preview opened in your browser.'}\n\n"
+            "Save also changes the class translation of other words. "
+            f"Other words with the same sentence: {others}"
+        )
     await show_preview_dialog(page, url, on_save, on_cancel, note)

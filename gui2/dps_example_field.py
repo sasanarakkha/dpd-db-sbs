@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, cast
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any, cast
 
 import flet as ft
 
@@ -18,6 +19,10 @@ from difflib import SequenceMatcher
 if TYPE_CHECKING:
     from gui2.dps_view import DpsView
     from gui2.example_stash_manager import ExampleStashManager
+
+# The base class types its handlers with the general ControlEvent, which no control
+# accepts as its own event type
+Handler = Callable[..., Any]
 
 
 class DpsExampleField(DpdExampleField):
@@ -49,7 +54,10 @@ class DpsExampleField(DpdExampleField):
         # override type-checks, and read it back through `_stash` for DPS-typed access.
         self.stash_manager = cast(
             "ExampleStashManager",
-            stash_manager or DpsExampleStashManager(self.ui.toolkit),
+            stash_manager
+            or DpsExampleStashManager(
+                self.ui.toolkit, self._view.dpspth.example_stash_json_path
+            ),
         )
         # Initialize archive index as instance variable
         self.archived_example_index = 0
@@ -75,8 +83,11 @@ class DpsExampleField(DpdExampleField):
                 expand=True,
                 dense=True,
                 text_size=15,
-                on_submit=self.click_bold_example,
-                on_blur=self._handle_last_control_blur,
+                # keeps the focus here on Enter, see gui2/dpd_fields_examples.py
+                shift_enter=True,
+                max_lines=1,
+                on_submit=cast(Handler, self.click_bold_example),
+                on_blur=cast(Handler, self._handle_last_control_blur),
             )
             self.counter_field = ft.Text(
                 "",
@@ -98,7 +109,7 @@ class DpsExampleField(DpdExampleField):
                 editable=True,
                 enable_filter=True,
                 border=field_border(color=ft.Colors.GREY_800),
-                on_blur=self._handle_book_blur,
+                on_blur=cast(Handler, self._handle_book_blur),
             )
 
             self.word_to_find_field = ft.TextField(
@@ -106,7 +117,7 @@ class DpsExampleField(DpdExampleField):
                 width=300,
                 label="word to find",
                 label_style=ft.TextStyle(color=ft.Colors.GREY_700, size=15),
-                on_submit=self._click_search_dialog_ok,
+                on_submit=cast(Handler, self._click_search_dialog_ok),
                 border=field_border(),
             )
 
@@ -114,7 +125,7 @@ class DpsExampleField(DpdExampleField):
             self._toggle_tools_button = ft.IconButton(
                 icon=ft.Icons.VISIBILITY_OFF_OUTLINED,
                 tooltip="Show Tools",
-                on_click=self._toggle_tools_visibility,
+                on_click=cast(Handler, self._toggle_tools_visibility),
                 icon_color=ft.Colors.BLUE_GREY_300,
             )
 
@@ -126,6 +137,7 @@ class DpsExampleField(DpdExampleField):
                 ],
                 spacing=0,
                 visible=False,
+                wrap=True,
             )
 
             # Action buttons row (initially hidden)
@@ -133,37 +145,37 @@ class DpsExampleField(DpdExampleField):
                 [
                     ft.Button(
                         "Clean",
-                        on_click=self.click_clean_example,
+                        on_click=cast(Handler, self.click_clean_example),
                         style=compact_button_style(),
                     ),
                     ft.Button(
                         "Delete",
-                        on_click=self.click_delete_example,
+                        on_click=cast(Handler, self.click_delete_example),
                         style=compact_button_style(),
                     ),
                     ft.Button(
                         "Swap",
-                        on_click=self.click_swap_example,
+                        on_click=cast(Handler, self.click_swap_example),
                         style=compact_button_style(),
                     ),
                     ft.Button(
                         "Stash",
-                        on_click=self._click_stash_example,
+                        on_click=cast(Handler, self._click_stash_example),
                         style=compact_button_style(),
                     ),
                     ft.Button(
                         "Reload",
-                        on_click=self._click_reload_example,
+                        on_click=cast(Handler, self._click_reload_example),
                         style=compact_button_style(),
                     ),
                     ft.Button(
                         "Last",
-                        on_click=self._click_last_example,
+                        on_click=cast(Handler, self._click_last_example),
                         style=compact_button_style(),
                     ),
                     ft.Button(
                         "Arch",
-                        on_click=self._click_arch_example,
+                        on_click=cast(Handler, self._click_arch_example),
                         style=compact_button_style(),
                     ),
                 ],
@@ -171,6 +183,7 @@ class DpsExampleField(DpdExampleField):
                 alignment=ft.MainAxisAlignment.START,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 visible=False,
+                wrap=True,
             )
 
         self.controls = []
@@ -205,7 +218,7 @@ class DpsExampleField(DpdExampleField):
     @property
     def _active_page(self) -> ft.Page:
         """Non-optional page handle (base exposes `page` as `Page | None`)."""
-        return cast(ft.Page, self.page)
+        return self.page
 
     def _handle_last_control_blur(self, e: ft.ControlEvent):
         """Hides the tools if they are visible when the last control loses focus.
@@ -315,6 +328,9 @@ class DpsExampleField(DpdExampleField):
         return fields_dict
 
     def click_choose_example_ok(self, e: ft.ControlEvent):
+        if not self.example_index:
+            return
+
         self.choose_example_dialog.open = False
         self._active_page.update()
 
@@ -577,7 +593,8 @@ class DpsExampleField(DpdExampleField):
 
     def clean_text(self, e: ft.ControlEvent):
         self.text_field.value = (
-            e.control.value.replace(" ...", "…")
+            cast(ft.TextField, e.control)
+            .value.replace(" ...", "…")
             .replace("...", "…")
             .replace("'nti", "n'ti")
         )

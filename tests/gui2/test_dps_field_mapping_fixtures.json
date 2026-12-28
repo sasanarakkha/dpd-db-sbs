@@ -253,6 +253,7 @@
         "color": "Colors.BLUE_200"
       },
       "expand": true,
+      "read_only": true,
       "text_size": 14
     }
   },

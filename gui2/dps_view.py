@@ -6,11 +6,16 @@ from typing import cast
 import flet as ft
 
 from db.models import DpdHeadword, Russian, SBS
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from gui2.dpd_fields_functions import clean_lemma_1
 from gui2.dps_fields import DpsFields
-from gui2.dps_db_helpers import fetch_ru, fetch_sbs
-from gui2.dps_fields_lists import VIB_FIELDS, CLASS_FIELDS
+from gui2.dps_db_helpers import fetch_ru, fetch_sbs, other_class_translation_rows
+from gui2.dps_fields_lists import (
+    CLASS_FIELDS,
+    RU_PREFIXES,
+    SBS_PREFIXES,
+    VIB_FIELDS,
+)
 from gui2.dps_preview import dps_preview_and_confirm
 from gui2.dps_example_field import DpsExampleField
 from gui2.history import HistoryManager
@@ -66,6 +71,8 @@ class DpsView(ft.Column, PopUpMixin):
         self.ru_word: Russian | None = None
         self.sbs_word: SBS | None = None
         self.tests_passed: bool = False
+        # the form as it was when the tests ran: any later edit needs new tests
+        self._tested_values: dict[str, str | None] = {}
         self._preview_open: bool = False
 
         # Load translation examples from CSV file
@@ -364,23 +371,23 @@ class DpsView(ft.Column, PopUpMixin):
             .filter(
                 Russian.ru_notes.like("%ИИ%"),
                 or_(
-                    SBS.sbs_index.isnot(None),
+                    # a number column that also holds empty text
+                    and_(
+                        SBS.sbs_index.isnot(None),
+                        SBS.sbs_index != "",
+                        SBS.sbs_index != 0,
+                    ),
                     SBS.discourses_example != "",
-                    SBS.sbs_index.isnot(None),
                     SBS.vib_example != "",
                 ),
             )
         )
 
-        # Count before filtering on sbs_index
         count = query.count()
+        word = query.first()
 
-        # Further filter in Python for integer field
-        for word in query.all():
-            if word.sbs and word.sbs.sbs_index is not None and word.sbs.sbs_index != 0:
-                return word.id, count
-
-        # Fallback if no word with a non-zero sbs_index is found
+        if word:
+            return word.id, count
         return None, 0
 
     def _update_history_dropdown(self) -> None:
@@ -462,6 +469,7 @@ class DpsView(ft.Column, PopUpMixin):
 
         # Get current field values
         values = self._get_current_field_values()
+        self._tested_values = values
 
         # Convert None values to empty strings for test compatibility
         test_values = {k: (v if v is not None else "") for k, v in values.items()}
@@ -475,8 +483,9 @@ class DpsView(ft.Column, PopUpMixin):
         if self._preview_open:
             return
 
-        # Check if tests have been run and passed
-        if not self.tests_passed:
+        # Check if tests have been run and passed on the values now in the form
+        form_values = self._get_current_field_values()
+        if not self.tests_passed or form_values != self._tested_values:
             self.update_message("tests first")
             return
 
@@ -497,6 +506,10 @@ class DpsView(ft.Column, PopUpMixin):
 
         async def save() -> None:
             try:
+                # the form can still be used until the browser has opened
+                if self._get_current_field_values() != form_values:
+                    self.update_message("Not saved: the form changed after the preview")
+                    return
                 self._save_previewed_word(headword_id, e)
             finally:
                 release()
@@ -507,7 +520,7 @@ class DpsView(ft.Column, PopUpMixin):
                 self._page,
                 self._db.db_session,
                 headword_id,
-                self._get_current_field_values(),
+                form_values,
                 save,
                 release,
             )
@@ -550,110 +563,60 @@ class DpsView(ft.Column, PopUpMixin):
         # Flet 1.0 removed Page.set_clipboard; the Clipboard service is async.
         await ft.Clipboard().set(text)
 
+    def _form_values_for(self, prefixes: tuple[str, ...]) -> dict[str, str]:
+        """The form's values for one table, by column name. None becomes ""."""
+        values = self._get_current_field_values()
+        return {
+            name: values.get(field_name) or ""
+            for field_name in self.dps_fields.fields
+            if (name := field_name.removeprefix("dps_")).startswith(prefixes)
+        }
+
     def _update_russian_table(self, headword_id: int) -> None:
         """Update Russian table with fields starting with dps_ru_*"""
+        new_values = self._form_values_for(RU_PREFIXES)
+
         # Get or create Russian record
         ru_word = fetch_ru(self._db.db_session, headword_id)
         if not ru_word:
+            # a word without any value needs no row
+            if not any(new_values.values()):
+                return
             ru_word = Russian(id=headword_id)
             self._db.db_session.add(ru_word)
 
-        values = self._get_current_field_values()
-
-        # Update Russian fields
-        for field_name in self.dps_fields.fields:
-            if field_name.startswith("dps_ru_"):
-                ru_field_name = field_name.replace("dps_", "")
-                if hasattr(ru_word, ru_field_name):
-                    field_value = values.get(field_name)
-                    # Convert None to empty string for database fields
-                    setattr(
-                        ru_word,
-                        ru_field_name,
-                        field_value if field_value is not None else "",
-                    )
-                else:
-                    print(f"ERROR: Russian field {ru_field_name} not found in model")
-                    self.update_message(
-                        f"ERROR: Russian field {ru_field_name} not found in model"
-                    )
+        self._set_columns(ru_word, new_values)
 
     def _update_sbs_table(self, headword_id: int) -> None:
         """Update SBS table with fields starting with specified prefixes"""
+        new_values = self._form_values_for(SBS_PREFIXES)
+
+        # The same sentence in other words gets the new translation too. Find these
+        # rows by the old translation, so before this word's own row changes.
+        for row in other_class_translation_rows(
+            self._db.db_session, headword_id, self._get_current_field_values()
+        ):
+            row.class_example_translation = new_values["class_example_translation"]
+
         # Get or create SBS record
         sbs_word = fetch_sbs(self._db.db_session, headword_id)
         if not sbs_word:
+            # a word without any value needs no row
+            if not any(new_values.values()):
+                return
             sbs_word = SBS(id=headword_id)
             self._db.db_session.add(sbs_word)
 
-        values = self._get_current_field_values()
+        self._set_columns(sbs_word, new_values)
 
-        # Get current values from database before updating
-        current_sbs = fetch_sbs(self._db.db_session, headword_id)
-
-        # Special handling for class_example_translation - bulk update all matching records
-        class_example_translation_field = self.dps_fields.fields.get(
-            "dps_class_example_translation"
-        )
-        if class_example_translation_field:
-            new_value = values.get("dps_class_example_translation")
-            # Convert None to empty string for database fields
-            new_value = new_value if new_value is not None else ""
-
-            # Get current value from database
-            current_value = current_sbs.class_example_translation if current_sbs else ""
-
-            # If values are different
-            if current_value != new_value:
-                # Case 1: Current value exists and new value exists - bulk update all matching records
-                if current_value and new_value:
-                    matching_records = (
-                        self._db.db_session.query(SBS)
-                        .filter(SBS.class_example_translation == current_value)
-                        .all()
-                    )
-
-                    # Update all matching records
-                    for record in matching_records:
-                        record.class_example_translation = new_value
-                # Case 2: Current value is empty but new value exists - update only current record
-                elif not current_value and new_value and current_sbs:
-                    current_sbs.class_example_translation = new_value
-                # Case 3: Current value exists but new value is empty - update only current record
-                elif current_value and not new_value and current_sbs:
-                    current_sbs.class_example_translation = new_value
-
-        # SBS field prefixes to process
-        sbs_prefixes = ["sbs_", "dhp_", "pat_", "vib_", "class_", "discourses_"]
-
-        # Update SBS fields (excluding class_example_translation which was handled above)
-        for field_name in self.dps_fields.fields:
-            if field_name.startswith("dps_"):
-                # Skip class_example_translation as it's already handled
-                if field_name == "dps_class_example_translation":
-                    continue
-
-                # Check if this is an SBS-related field
-                for prefix in sbs_prefixes:
-                    if field_name.startswith(f"dps_{prefix}"):
-                        sbs_field_name = field_name.replace("dps_", "")
-                        if hasattr(sbs_word, sbs_field_name):
-                            field_value = values.get(field_name)
-                            # Convert None to empty string for database fields
-                            setattr(
-                                sbs_word,
-                                sbs_field_name,
-                                field_value if field_value is not None else "",
-                            )
-
-                        else:
-                            print(
-                                f"ERROR: SBS field {sbs_field_name} not found in model"
-                            )
-                            self.update_message(
-                                f"ERROR: SBS field {sbs_field_name} not found in model"
-                            )
-                        break
+    def _set_columns(self, row: Russian | SBS, new_values: dict[str, str]) -> None:
+        for name, value in new_values.items():
+            if hasattr(row, name):
+                setattr(row, name, value)
+            else:
+                message = f"ERROR: field {name} not found in {type(row).__name__}"
+                print(message)
+                self.update_message(message)
 
     def _get_current_field_values(self) -> dict[str, str | None]:
         """Get current values from all DPS fields"""

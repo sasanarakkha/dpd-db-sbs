@@ -39,6 +39,7 @@ class DpsTestManager(PopUpMixin):
         self.tests_path = self.dpspth.internal_tests_path
         self.fieldnames: list[str] = []
         self.current_tests: list[InternalTestRow] = []
+        self.load_error: str = ""
         self.integrity_ok, self.integrity_failures = self.integrity_check()
 
         # UI state
@@ -50,7 +51,9 @@ class DpsTestManager(PopUpMixin):
         self.current_failure_index: int = 0
 
     def load_tests(self) -> list[InternalTestRow]:
-        """Load tests from DPS-specific test file"""
+        """Load tests from DPS-specific test file. When there are none, `load_error`
+        says why."""
+        self.load_error = ""
         try:
             with open(self.tests_path, newline="", encoding="utf-8") as csvfile:
                 reader = csv.DictReader(csvfile, delimiter="\t")
@@ -88,13 +91,13 @@ class DpsTestManager(PopUpMixin):
                         "notes": row.get("notes", ""),  # Optional field
                     }
                     self.current_tests.append(InternalTestRow(**reordered_row))
-            return self.current_tests
-        except FileNotFoundError:
+        except (OSError, ValueError, TypeError, KeyError, csv.Error) as ex:
             self.current_tests = []
-            return []
-        except Exception:
-            self.current_tests = []
-            return []
+            self.load_error = f"cannot read {self.tests_path.name}: {ex!r}"
+        else:
+            if not self.current_tests:
+                self.load_error = f"{self.tests_path.name} has no tests"
+        return self.current_tests
 
     def integrity_check(self) -> tuple[bool, list[IntegrityFailure]]:
         """
@@ -246,6 +249,8 @@ class DpsTestManager(PopUpMixin):
         """
         # Load and check integrity
         self.current_tests = self.load_tests()
+        if self.load_error:
+            return False, []
         integrity_ok, integrity_failures = self.integrity_check()
         if not integrity_ok:
             return False, integrity_failures
@@ -289,7 +294,10 @@ class DpsTestManager(PopUpMixin):
         self.ui = ui
         self.page = ui.page
 
-        if passed:
+        if self.load_error:
+            ui.tests_passed = False
+            ui.update_message(f"Tests not run: {self.load_error}")
+        elif passed:
             ui.tests_passed = True
             ui.update_message("All tests passed!")
         else:
@@ -384,7 +392,7 @@ class DpsTestManager(PopUpMixin):
         ]
         self._dialog.update()
 
-    def _handle_add_exception(self, e: ft.ControlEvent) -> None:
+    def _handle_add_exception(self, e: ft.Event[ft.TextButton]) -> None:
         """Add current failure's headword ID to exceptions list"""
         if self.current_failure_index >= len(self.failure_list):
             return  # Safety check
@@ -426,7 +434,7 @@ class DpsTestManager(PopUpMixin):
                 )
             self._handle_next_failure(e)  # Always behave like 'Next'
 
-    def _handle_open_test_file(self, e: ft.ControlEvent) -> None:
+    def _handle_open_test_file(self, e: ft.Event[ft.TextButton]) -> None:
         """Opens the DPS test file in VSCode."""
         if self.ui:
             if self.tests_path.exists():
@@ -443,7 +451,7 @@ class DpsTestManager(PopUpMixin):
                     f"Error: Test file not found at expected path: {self.tests_path}"
                 )
 
-    def _handle_edit(self, e: ft.ControlEvent) -> None:
+    def _handle_edit(self, e: ft.Event[ft.TextButton]) -> None:
         """Close dialog and focus error field"""
         failure = self.failure_list[self.current_failure_index]
         self._handle_popup_close(e)
@@ -455,7 +463,7 @@ class DpsTestManager(PopUpMixin):
                     request_focus(field)
             self.ui.update_message(f"Edit field: {failure.test_name}")
 
-    def _handle_next_failure(self, e: ft.ControlEvent) -> None:
+    def _handle_next_failure(self, e: ft.Event[ft.TextButton]) -> None:
         """Show next failure or close if last"""
         self.current_failure_index += 1
         if self.current_failure_index < len(self.failure_list):
@@ -463,11 +471,13 @@ class DpsTestManager(PopUpMixin):
         else:
             self._handle_popup_close(e)
 
-    def save_tests(self) -> None:
-        """Saves the current state of current_tests back to the TSV file."""
+    def save_tests(self) -> bool:
+        """Saves the current state of current_tests back to the TSV file.
+
+        Returns `True` only when the file was written."""
         if not self.current_tests:
             print("No tests loaded, nothing to save.")
-            return
+            return False
 
         fieldnames = self.fieldnames
 
@@ -498,8 +508,11 @@ class DpsTestManager(PopUpMixin):
                     writer.writerow(row_dict)
         except IOError as e:
             print(f"Error saving tests to {self.tests_path}: {e}")
+            return False
         except Exception as e:
             print(f"An unexpected error occurred during saving tests: {e}")
+            return False
+        return True
 
     def add_exception(self, test_name: str, exception_id: int) -> bool:
         """Adds an exception ID to a specific test and saves the changes.
@@ -520,8 +533,10 @@ class DpsTestManager(PopUpMixin):
                 if exception_id not in test.exceptions:
                     test.exceptions.append(exception_id)
                     test.exceptions.sort()
+                    if not self.save_tests():
+                        test.exceptions.remove(exception_id)
+                        return False
                     print(f"Added exception {exception_id} to test '{test_name}'.")
-                    self.save_tests()
                     return True
                 else:
                     # Even if it exists, consider it a success

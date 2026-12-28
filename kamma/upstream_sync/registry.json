@@ -464,10 +464,10 @@
       "sync_rule": "inspired_only",
       "local_changes": [
         "Half-width layout: the toolbar row wraps; the ID/lemma box is a fixed 350 px and History 250 px, neither expands.",
-        "Imports the `Russian` and `SBS` models plus `fetch_ru`/`fetch_sbs` from `dps_db_helpers` to load and write the DPS-only `Russian` and `SBS` tables (`_click_edit_headword`, `_update_russian_table`, `_update_sbs_table`), with a bulk update for `class_example_translation`.",
-        "DPS navigation buttons \"Next Ru\" / \"Next Note\": `_click_next_ru` → `_get_next_word_ru` (DpdHeadword JOIN Russian JOIN SBS) and `_click_next_note` → `_get_next_note_ru` (`Russian.ru_notes.like(\"%ИИ%\")`).",
+        "Imports the `Russian` and `SBS` models plus `fetch_ru`/`fetch_sbs` from `dps_db_helpers` to load and write the DPS-only `Russian` and `SBS` tables (`_click_edit_headword`, `_update_russian_table`, `_update_sbs_table`), and changes `class_example_translation` also in the other words with the same sentence (`other_class_translation_rows`). A new `Russian` or `SBS` row is added only when a field has a value.",
+        "DPS navigation buttons \"Next Ru\" / \"Next Note\": `_click_next_ru` → `_get_next_word_ru` (DpdHeadword JOIN Russian JOIN SBS) and `_click_next_note` → `_get_next_note_ru` (`Russian.ru_notes.like(\"%ИИ%\")`; `sbs_index` counts only when it is not None, empty text or 0).",
         "`_handle_filter_change` drives all/vib/class radio filters through `DpsFields.filter_fields()` (upstream uses all/root/compound/sutta/word/pass1).",
-        "`_click_update_db` gated on `tests_passed` from `DpsTestManager`; builds the middle section with `DpsFields` + `DpsExampleField` and reads a DPS CSV/TSV in `_load_translation_examples` for the translation-hint tooltip; constructs `DPSPaths` and a DPS `HistoryManager`.",
+        "`_click_update_db` gated on `tests_passed` from `DpsTestManager` and on the form being unchanged since the tests ran (`_tested_values`), checked again on Save; builds the middle section with `DpsFields` + `DpsExampleField` and reads a DPS CSV/TSV in `_load_translation_examples` for the translation-hint tooltip; constructs `DPSPaths` and a DPS `HistoryManager`.",
         "Font-scale normalization: explicit `text_size=17 → 14` (3 occurrences) and hint `size=15 → 14` (2 occurrences) so the global `_DPS_FONT_SCALE` renders DPS fields at a consistent size with other tabs.",
         "`_click_clear_all` re-applies the Vib/Class filter by calling `dps_fields.filter_fields()` directly, like upstream's `clear_all_fields()`; no hand-built `ControlEvent` and no `control.uid` (absent in Flet 1.0). Covered by `tests/gui2/test_dps_view.py`.",
         "Type-only edits keep the file at 0 errors under `pyright --project /dev/null` and pyrefly: `ft.Event[<control>]` on the event handlers, `cast(list[ft.Control], ...)` on the top and bottom section controls, `cast` in `_get_current_field_values`."
@@ -485,7 +485,7 @@
       "local_changes": [
         "`render_dps_preview` renders `sbs_templates/dpd_headword.html` with transient `Russian` and `SBS` rows built from the form (`_with_form_values`).",
         "Loads every headword column before `_copy_of`, because a row expired by a commit would be copied blank.",
-        "`dps_preview_and_confirm` takes the word id and form values. The double-click guard is `DpsView._preview_open`, not upstream's `_owner`/`retire_page`."
+        "`dps_preview_and_confirm` takes the word id and form values. The double-click guard is `DpsView._preview_open`, not upstream's `_owner`/`retire_page`. The dialog also says how many other words get the new class translation."
       ],
       "watch_for": [
         "Imports from `gui2/preview.py`, private helpers included: `_audio_script`, `_copy_of`, `_family_lists`, `_inflection_table`, `_WordWithRelations`, `open_preview`, `show_preview_dialog`, `write_preview`. A rename upstream breaks the DPS tab.",
@@ -502,7 +502,7 @@
         "Field construction is mapping-driven via `dps_field_mapping` (dict) rather than upstream's `field_configs: list[FieldConfig]`; `_build_fields` special-cases `DpsExampleField`, `DpsMeaningField`, and SBS chant `ft.Dropdown`s.",
         "Loads the SBS chant index (`_load_sbs_index` from `sbs_index_path` TSV) and auto-fills `chant_eng`/`chapter` via `_handle_sbs_chant_change`.",
         "AI integration: `_handle_ai_click` → `translate_with_ai_from_gui` (from `dps_ai_service`) for `dps_suggestion`/`dps_notes_suggestion`, plus `_handle_copy_split_click` splitting Russian suggestions on \"досл.\"/\"букв.\" delimiters and `_handle_copy_notes_click`.",
-        "`populate_dps_tab(headword, ru_word, sbs_word)` reads `DpdHeadword` + `Russian` + `SBS` (root_ru_meaning, grammar assembly) over the entirely DPS `dps_*` field set; uses `RuSpellChecker` and `DpsExampleStashManager`.",
+        "`populate_dps_tab(headword, ru_word, sbs_word)` reads `DpdHeadword` + `Russian` + `SBS` (root_ru_meaning, grammar assembly) over the entirely DPS `dps_*` field set; uses `RuSpellChecker` and `DpsExampleStashManager`, which gets `DPSPaths.example_stash_json_path` for \"Last\" and the DPS-only fields. The \"Stash\" slot is shared with Pass2Add in both directions through `toolkit.example_stash_manager` (owner's wish, 2026-12-28).",
         "Font-scale normalization: label `size=15 → 12` in field rows; `text_size` skipped in the `setattr` loops for `DpsExampleField` and `DpsMeaningField` (scaling is handled by the `DpdTextField` post-init patch in `main.py`, not via `setattr`). `dps_field_mapping.py` `common_params[\"text_size\"]` normalized `17 → 14` for the same reason."
       ],
       "watch_for": [
@@ -516,7 +516,7 @@
       "sync_rule": "inspired_only",
       "local_changes": [
         "Defines `ALL_DPS` (55 `dps_`-prefixed field names) in place of upstream's `ALL` (59 DPD field names).",
-        "Provides DPS-only view groupings `VIB_FIELDS` (26) and `CLASS_FIELDS` (27); upstream's `ROOT_FIELDS`/`COMPOUND_FIELDS`/`SUTTA_FIELDS`/`WORD_FIELDS`/`PASS1_FIELDS` filter lists and `NO_CLONE_LIST`/`NO_SPLIT_LIST` operational lists are absent."
+        "Provides DPS-only view groupings `VIB_FIELDS` (25) and `CLASS_FIELDS` (28), the saved prefixes `RU_PREFIXES` / `SBS_PREFIXES` shared by the save and the preview, and `READ_ONLY_DPS`; upstream's `ROOT_FIELDS`/`COMPOUND_FIELDS`/`SUTTA_FIELDS`/`WORD_FIELDS`/`PASS1_FIELDS` filter lists and `NO_CLONE_LIST`/`NO_SPLIT_LIST` operational lists are absent."
       ],
       "watch_for": [
         "Any new `dps_*` field added to `dps_field_mapping` must also be appended to `ALL_DPS` and the relevant `VIB_FIELDS`/`CLASS_FIELDS` group, or filtering in `DpsView`/`DpsFields` silently breaks.",
@@ -528,9 +528,9 @@
       "divergence_reason": "Runs the same PopUpMixin test-runner pattern against DpsView and a string-values dict with DPS-only test loading/saving, diverging from upstream's toolkit-delegated DpdHeadword-based manager.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`DpsTestManager.__init__(self, db)` loads tests directly from `DPSPaths().internal_tests_path` via `load_tests`, instead of delegating to a toolkit `DbTestManager`.",
+        "`DpsTestManager.__init__(self, db)` loads tests directly from `DPSPaths().internal_tests_path` via `load_tests`, instead of delegating to a toolkit `DbTestManager`. An unreadable or empty file sets `load_error` and the run fails.",
         "`run_all_tests(self, ui: DpsView, values: dict[str, str])` operates on a string-values dict and `DpsView`, not a `DpdHeadword` object / `Pass2AddView`; `integrity_check` validates tests against `dps_field_mapping` keys.",
-        "Adds methods absent upstream: `save_tests`, `add_exception`, `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
+        "Adds methods absent upstream: `save_tests` (returns whether the file was written), `add_exception`, `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
         "Defines `IntegrityFailure` / `TestFailure` as local `NamedTuple`s (upstream imports them from `db_tests.db_tests_manager`); `_handle_open_test_file` opens with VSCode `code` rather than LibreOffice."
       ],
       "watch_for": [
@@ -1269,7 +1269,8 @@
         "`DpsExampleField(DpdExampleField)` subclass: `__init__` takes a shared `stash_manager` (`DpsExampleStashManager`), adds `archived_example_index`, and bypasses `super().__init__()` by calling `ft.Column.__init__` directly.",
         "`get_fields()` is fully replaced (and renamed `get_fields_dps()` — the DPS override's `dict[str, ft.TextField | None]` return is LSP-incompatible with the base tuple signature) to return a dict parsing DPS multi-type field names (`dps_sbs_example_1`, `dps_dhp_example`, …) into source/sutta/example/chant/chapter; stash/reload/last all operate in dict format (`_handle_last_control_blur`, `_click_stash_example`, `_click_reload_example`, `_click_last_example`).",
         "New SBS archive flow: `_click_arch_example` + `_handle_archive_example` (reads the `sbs_archive` TSV) + `paragraphs_are_similar_sbs` (SequenceMatcher), plus the `_swap_examples` helper.",
-        "Action buttons differ (adds \"Clean\" and \"Arch\"); `clean_text` / `click_clean_example` strip `<b>`/`</b>` tags and drop upstream's THA/THI expansions and \"Add '-\" logic."
+        "Action buttons differ (adds \"Clean\" and \"Arch\"); `clean_text` / `click_clean_example` strip `<b>`/`</b>` tags and drop upstream's THA/THI expansions and \"Add '-\" logic.",
+        "Handlers are passed as `cast(Handler, ...)`: type-only, because the inherited ones take the general `ControlEvent`."
       ],
       "watch_for": [
         "This subclasses `DpdExampleField`, so any upstream change to `DpdExampleField.__init__` signature or to inherited methods (value/field/error_text, base parts of `click_choose_example_ok`) can break it — re-check on every upstream `dpd_fields_examples.py` change.",
@@ -1282,12 +1283,14 @@
       "upstream": "gui2/example_stash_manager.py",
       "sync_rule": "PORT",
       "local_changes": [
-        "`__init__` drops the required `toolkit: ToolKit` dependency (optional `toolkit=None`) and sources the path directly from `Gui2Paths().example_stash_json_path` instead of `toolkit.paths.example_stash_json_path`.",
+        "`__init__` drops the required `toolkit: ToolKit` dependency (optional `toolkit=None`). `DpsFields` passes `DPSPaths.example_stash_json_path`; only without a path does it use `Gui2Paths().example_stash_json_path`.",
+        "The \"Stash\" slot is shared with Pass2Add: `stash_shared_example` also writes source, sutta and example to `toolkit.example_stash_manager`, and `reload_shared_example` reads them from there. The own file keeps \"Last\" and the DPS-only fields (chant, translation).",
         "`stash(key, fields_dict: dict[str, str])` stores a many-field dict, and `reload` / `last_example` return `Optional[dict[str, str]]` instead of upstream's `(source, sutta, example)` tuple."
       ],
       "watch_for": [
         "Upstream changes to `_load` / `_save` / `stash_shared_example` / `reload_shared_example` logic should be ported, adapting the tuple↔dict payload difference.",
-        "If upstream relocates `example_stash_json_path` on `Gui2Paths` / `toolkit.paths`, update the direct `Gui2Paths()` access here.",
+        "If upstream relocates `example_stash_json_path` on `Gui2Paths` / `toolkit.paths`, update the `Gui2Paths()` fallback here.",
+        "The sharing uses upstream's `toolkit.example_stash_manager` and its tuple order (source, sutta, example), see `SHARED_FIELDS`. If upstream changes them, copying between the tabs breaks. Covered by `tests/gui2/test_dps_view.py`.",
         "Upstream added a `last_commentary` property (getter/setter over a `commentary_stash` payload) in the 2026-07-09 sync — intentionally NOT ported: the DPS view has no commentary-stash flow. Re-evaluate only if DPS gains a commentary stash."
       ]
     },

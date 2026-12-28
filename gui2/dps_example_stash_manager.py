@@ -5,11 +5,15 @@ from pathlib import Path
 from gui2.paths import Gui2Paths
 from tools.printer import printer as pr
 
+# The fields that Pass2Add's stash has too
+SHARED_FIELDS = ("source", "sutta", "example")
+
 
 class DpsExampleStashManager:
     """Manages stashing and reloading example data (source, sutta, example) for DPS fields."""
 
     def __init__(self, toolkit=None, stash_path: Path | None = None):
+        self._toolkit = toolkit
         self._stash_path: Path = stash_path or Gui2Paths().example_stash_json_path
         self.stash_data: dict[str, dict[str, str]] = {}
         self._load()
@@ -62,9 +66,23 @@ class DpsExampleStashManager:
         self.stash("last", value)
 
     def stash_shared_example(self, fields_dict: dict[str, str]) -> None:
-        """Stashes the shared example data for DPS fields."""
+        """Stashes the shared example data for DPS fields, and its source, sutta and
+        example for Pass2Add too."""
         self.stash("stash", fields_dict)
+        if self._toolkit:
+            self._toolkit.example_stash_manager.stash_shared_example(
+                *(fields_dict.get(name, "") for name in SHARED_FIELDS)
+            )
 
     def reload_shared_example(self) -> dict[str, str] | None:
-        """Reloads the shared example data for DPS fields."""
-        return self.reload("stash")
+        """Reloads the example stashed last, here or in Pass2Add. One stashed here
+        also has its DPS-only fields (chant, translation)."""
+        own = self.reload("stash")
+        if not self._toolkit:
+            return own
+        shared = self._toolkit.example_stash_manager.reload_shared_example()
+        if not shared:
+            return own
+        if own and shared == tuple(own.get(name, "") for name in SHARED_FIELDS):
+            return own
+        return dict(zip(SHARED_FIELDS, shared, strict=True))

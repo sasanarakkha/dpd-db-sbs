@@ -19,6 +19,7 @@
 - `uv run python scripts/change_in_db/apply_all_corrections.py`
 - `uv run python scripts/change_in_db/class_relation.py`
 - `uv run python scripts/change_in_db/copy_examples.py`
+- `uv run python scripts/change_in_db/delete_empty_sbs_rows.py` (`--dry-run` only counts)
 - `uv run python scripts/change_in_db/dhp_examples_copy.py`
 - `uv run python scripts/change_in_db/example_cleanup.py`
 - `uv run python scripts/change_in_db/fill_dhp_examples.py`
