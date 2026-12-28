@@ -35,12 +35,11 @@ running `finalize_accepted_sync.py`. A missing `retrospective.md` is a hard gate
 
 | Figure | This sync |
 |---|---|
-| Upstream commits / files changed | |
-| Sessions (main / close / docs), and why any were extra | |
-| Commits | |
-| `sync-pro` / `sync-fast` dispatches; any that could not be resumed | |
-| Decisions: `DECIDED` / `RESOLVED` | |
+| Upstream commits / files changed (`git`) | |
+| Sessions (main / close / docs), and why any were extra (`handoff.md`) | |
+| Commits (`git log`) | |
+| `sync-pro` / `sync-fast` dispatches; any that could not be resumed (`handoff.md`) | |
+| Questions asked (`handoff.md`) | |
 | `DECIDED` items the user objected to | |
-| Questions the user found unnecessary | |
 | Problems found in manual testing | |
-| Token use or cost, if shown | |
+| Problems found since the previous sync closed: fixes in `git log`, failed release runs | |

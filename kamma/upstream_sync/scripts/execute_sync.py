@@ -264,23 +264,6 @@ def run_sync_assertions(previous_sha: str) -> int:
     else:
         pr.yes("no db/models.py change")
 
-    new_files = [
-        path
-        for path in run_git(
-            ["git", "diff", "--name-only", "--diff-filter=A", previous_sha]
-        ).stdout.splitlines()
-        if path.strip()
-    ]
-    new_templates = [path for path in new_files if "templates/" in path]
-
-    pr.green("checking new upstream templates")
-    if new_templates:
-        pr.amber("new template files detected:")
-        for path in new_templates:
-            pr.amber(f"  {path}")
-    else:
-        pr.yes("no new templates")
-
     return 0
 
 
@@ -311,7 +294,7 @@ def execute_sync(
         pr.green("discovering upstream tip")
         state = load_accepted_sync_state()
         target_ref = state.last_accepted_upstream_ref
-        run_git(["git", "fetch", "upstream"])
+        run_git(["git", "fetch", "--no-recurse-submodules", "upstream"])
         tip_sha = run_git(["git", "rev-parse", target_ref]).stdout.strip()
         pr.yes(f"{target_ref} -> {tip_sha}")
 

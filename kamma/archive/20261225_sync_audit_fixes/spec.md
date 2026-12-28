@@ -1,7 +1,7 @@
 # Spec: Upstream sync, small fixes from the December audit
 
-- **Status:** moved to `kamma/threads/` on 2026-12-28 at the owner's request, for `/kamma:2-do`. Nothing below is
-  implemented. All owner decisions are answered.
+- **Status:** moved to `kamma/threads/` on 2026-12-28 at the owner's request. The five fixes and item 8 are
+  implemented and reviewed (2026-12-28), not committed. All owner decisions are answered.
 - **Origin:** audit of `/update-upstream` on 2026-12-25, after the first real sync with the sync-pro flow.
 - **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/51
 - **Plan:** `plan.md` in this folder.

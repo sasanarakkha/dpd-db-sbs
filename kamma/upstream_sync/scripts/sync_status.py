@@ -174,7 +174,7 @@ def derive_stage(
             gate_after="Sync commit",
             reads=["dynamic_plan.md", "area_plans/", "prep_manifest.json"],
             produces=["merged worktree", "handoff.md (updated)"],
-            stop_condition="All items in dynamic_plan.md marked [x]",
+            stop_condition="All items in area_plans/ marked [x]",
             guide_anchor="### Stage 3: Execution & Verification",
         )
 

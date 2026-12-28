@@ -36,8 +36,9 @@
   - [ ] `uv run pytest tests/test_shadow_parity.py tests/test_shadow_cleanup.py tests/test_namespace_isolation.py tests/test_template_syntax.py -v`
   - [ ] `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`
   - [ ] `uv run python tests/smoke_test_sync.py`
+  - [ ] `uv run python3 kamma/upstream_sync/scripts/check_submodule_pins.py <thread_dir>`; if a pin is missing, stop and ask the user which commit to use.
 - [ ] **3.3** Orphan cleanup, template audit, and registry update.
-- [ ] **3.4** ⛔ Prepare the Sync commit, give the user the manual test checklist, and write the handoff.
+- [ ] **3.4** ⛔ Prepare the Sync commit, run `check_submodule_pins.py <thread_dir>` again on the staged files, give the user the manual test checklist, and write the handoff.
 
 ---
 

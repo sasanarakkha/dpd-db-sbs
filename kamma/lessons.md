@@ -52,3 +52,4 @@
 - 2026-12-27 [BEHAVIOR] The owner was asked to test with general descriptions ("a word with several links") and had to ask for real entries; the rule is now in AGENTS.md "Asking The Owner To Test".
 - 2026-12-27 [WORKFLOW] Items noticed during implementation reached only the chat or plan notes; the three leftovers needed a separate draft (20261227_wrong_results_leftovers) so they were not lost at finalize.
 - 2026-12-28 [CONFUSION] An audit finding called a shared stash file a bug and the thread split it; the owner used the sharing, so it was restored after testing. Ask before a fix removes a behaviour that may be in use.
+- 2026-12-28 [WORKFLOW] A new git command in the sync guide was tested alone, but in the step order it unstaged a pin the user had just approved; test a new command after the steps that come before it.

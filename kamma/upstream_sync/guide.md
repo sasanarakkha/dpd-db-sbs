@@ -117,7 +117,8 @@ Update `<thread_dir>/handoff.md` at every user gate and before every restart, so
 continue from files alone. Keep it short and current, replacing old status:
 - Status: stage, what is done, which commit landed.
 - Open decisions, failures, and repeated mistakes.
-- Running counts for the retrospective: sessions, commits, dispatches, and questions asked.
+- Running counts for the retrospective: sessions, commits, dispatches, and questions asked. Update
+  them at every gate; a new Close session adds one to the session count.
 - `## Friction notes`: append-only; Stage 4 harvests them.
 - `## Next session`: model, user action required first, and the start prompt, which is always
   `/update-upstream`. Anything else the next session must know goes in this file, not the prompt.
@@ -317,6 +318,10 @@ candidate — never open a discuss item for an unregistered path.
    - `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`
    - `uv run python tests/smoke_test_sync.py`: mini DB, all exporters, webapp and GUI. Run it again
      if cleanup removes anything.
+   - `uv run python3 kamma/upstream_sync/scripts/check_submodule_pins.py <thread_dir>`: every pinned
+     submodule commit exists on GitHub, and no upstream or `.gitmodules` path lacks a pointer. It
+     needs network and only reports. If a pin is missing, stop and ask the user which commit to use; do not copy
+     upstream's pin without checking that it exists too.
    - The checks in § Stage 3 gotchas.
 3. **Clean up:**
    - `uv run python3 tests/test_shadow_cleanup.py --folder <folder>` lists orphans; ask the user
@@ -329,8 +334,18 @@ candidate — never open a discuss item for an unregistered path.
 4. **Prepare the Sync commit** (⛔ USER GATE). The user reviews `git diff`. First check
    `git status --short` for files that are not from this sync, then stage the sync's files by name;
    never `git add .` or `git add -A`, because other sessions share the tree. Exclude `resources/`
-   submodule pointers unless the user asks. Give the user the Stage 4 test checklist, write the handoff, and end
-   the Main session.
+   submodule pointers unless the user asks. As a last check, take out any moved pointer staged by
+   mistake (added and removed submodules stay staged):
+
+   ```
+   git diff --cached --raw --diff-filter=M | awk '$1==":160000"{print $NF}' | xargs -r git restore --staged --
+   ```
+
+   It also takes out a new pin the user approved, so stage that one after this command. Then run
+   `check_submodule_pins.py <thread_dir>` again: it reads the index, so only now does it see exactly
+   the pins that will be committed.
+
+   Give the user the Stage 4 test checklist, write the handoff, and end the Main session.
 
 ### Stage 4: Verification & After-sync
 **Goal**: Human verification, then close the sync record.
@@ -429,13 +444,9 @@ Recurring pitfalls captured from past sync runs. Check these before declaring a 
   sync. Run `uv run pytest tests/test_whitelist_liveness.py` afterward to confirm the entry is
   in the correct FQ form.
 
-- **Every `.gitmodules` path needs a gitlink in `HEAD` (archive §30).** A sync can merge
-  `.gitmodules` but drop the submodule pointer, so CI's `submodules: recursive` checkout
-  silently skips it. Before closing Stage 3, run
-  `git ls-tree -r upstream/main | grep ^160000` and `git ls-tree -r HEAD | grep ^160000`
-  and confirm every upstream path exists in ours (commit lag is fine, absence is not). Fix a
-  missing one with `git update-index --add --cacheinfo 160000,<sha>,<path>` and commit the
-  pointer alone.
+- **A sync can merge `.gitmodules` but drop the submodule pointer (archive §30);
+  `check_submodule_pins.py` (§ Stage 3 step 2) reports it.** Fix a missing one with
+  `git update-index --add --cacheinfo 160000,<sha>,<path>` and commit the pointer alone.
 
 - **`unique_paths` only blocks deletion (December 2026).** The pull still overwrites such a file if
   upstream has the same path. To keep local content, list the file in `modified_upstream_files` or

@@ -23,8 +23,6 @@ only permitted fix is to copy the exact upstream solution and re-apply the liste
 - Read your area's paths in `prep_manifest.json`, their `registry.json` entries, and the real
   upstream diffs (`git diff <from>..<to> -- <path>`).
 - Classify every path: port / mirror / preserve / discuss / inspired / skip.
-- Probe on a copy of `dpd.db`, never the live one. Functions can commit despite their names
-  (`generate_root_matrix()`), and importing `exporter/webapp/main_ru.py` opens the live db writable.
 - Check each claim against the files before writing it down, including "absent" and "unused".
 - Write `<thread_dir>/findings/<area>.md`.
 
@@ -40,6 +38,11 @@ only permitted fix is to copy the exact upstream solution and re-apply the liste
 ## Limits
 
 - Never write `handoff.md`, `registry.json` or `dynamic_plan.md`; propose changes in your files.
+- Never write to the live `dpd.db` unless an approved plan item says so. Start every probe with
+  `DPD_GUI2_ROLE=contributor-server`, which makes `get_db_session` read-only. If the code opens the
+  database itself (`sqlite3.connect`, `create_engine`) or must write, use a copy
+  (`sqlite3 -readonly dpd.db ".backup temp/<area>_probe.db"`; plain `cp` misses rows still in
+  `dpd.db-wal`) and delete it afterwards. Names mislead: `generate_root_matrix()` commits.
 - Never commit, stage, push, or run `execute_sync.py` / `finalize_accepted_sync.py`.
 - Lint and format commands take literal file paths, never shell variables or a bare repo-wide run.
 

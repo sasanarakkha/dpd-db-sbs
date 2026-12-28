@@ -276,7 +276,9 @@ class TestExecuteSync(unittest.TestCase):
             allow_discuss=False,
             allow_blockers=False,
         )
-        mock_run_git.assert_any_call(["git", "fetch", "upstream"])
+        mock_run_git.assert_any_call(
+            ["git", "fetch", "--no-recurse-submodules", "upstream"]
+        )
 
     @patch("kamma.upstream_sync.scripts.execute_sync.GitContext")
     def test_execute_sync_rejects_wrong_starting_branch(self, mock_context_class):
@@ -648,7 +650,6 @@ class TestExecuteSync(unittest.TestCase):
         mock_run_git.side_effect = [
             MagicMock(stdout="db/models.py | 2 +-\n"),
             MagicMock(stdout="db/models.py\nexporter/goldendict/templates/new.jinja\n"),
-            MagicMock(stdout="exporter/goldendict/templates/new.jinja\n"),
         ]
 
         result = run_sync_assertions("oldsha123")
@@ -659,7 +660,6 @@ class TestExecuteSync(unittest.TestCase):
             [
                 ["git", "diff", "--stat", "oldsha123"],
                 ["git", "diff", "--name-only", "oldsha123"],
-                ["git", "diff", "--name-only", "--diff-filter=A", "oldsha123"],
             ],
         )
 
