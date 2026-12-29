@@ -689,7 +689,8 @@
     "gui2/data/history_deva.json",
     "misc/pat-bi/",
     "scripts/ru_cognate/",
-    "shared_data/ru_cognate/"
+    "shared_data/ru_cognate/",
+    "shared_data/db_audit_trial/"
   ],
   "russian_copies": {
     "db/families/family_compound_ru.py": {
