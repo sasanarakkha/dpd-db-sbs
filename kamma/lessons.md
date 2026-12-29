@@ -54,3 +54,4 @@
 - 2026-12-28 [CONFUSION] An audit finding called a shared stash file a bug and the thread split it; the owner used the sharing, so it was restored after testing. Ask before a fix removes a behaviour that may be in use.
 - 2026-12-28 [WORKFLOW] A new git command in the sync guide was tested alone, but in the step order it unstaged a pin the user had just approved; test a new command after the steps that come before it.
 - 2026-12-28 [WORKFLOW] Running the fork's tests in a fresh clone with an empty HOME and a bare PATH showed which tests need local files before any GitHub run.
+- 2026-12-28 [WORKFLOW] The handoff of a loop thread still said "all uncommitted" seven weeks after its cycles were committed, and later work changed the same files outside the loop; check a handoff against git before trusting it, and close a loop when another procedure takes over its job.
