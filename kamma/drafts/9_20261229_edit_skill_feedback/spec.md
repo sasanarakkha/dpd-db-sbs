@@ -197,6 +197,20 @@ new code for each changed file that is described there (here `.gitignore`), and 
 `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. A pass is not enough: the validator does not notice an
 outdated description.
 
+### 5.6 Kamma threads follow the skill's rules and decisions
+
+Asked for by the owner on 2026-12-30; already done in the other two repos. Once the skill exists, add the same lines to
+`kamma/workflow.md` → Project Rules, for threads that change data the skill covers. Model: "Threads that change course
+material" in `../dpd-pali-courses/kamma/workflow.md`.
+
+- **Plan:** read the skill's guide and the owner's decisions; if the spec goes against one, ask the owner.
+- **Do:** a decisions file inside the thread is only a worksheet.
+- **Review:** check the changes against these rules and decisions.
+- **Finalize, before archiving:** move new general rules to the guide and the owner's decisions to the skill's decisions file.
+
+Also say in `AGENTS.md`, where it names the skill, that it holds inside a kamma thread too. Which file holds the decisions of
+dpd-db is not settled yet; it goes with question 2 in section 6.
+
 ## 6. Open questions for the owner
 
 1. **Which file is "suggestions.tsv"?** The owner named it as the way for headword changes; no such file exists in dpd-db.
