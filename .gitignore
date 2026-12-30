@@ -210,6 +210,12 @@ memory
 !.claude/agents/
 !.claude/agents/sync-fast.md
 !.claude/agents/sync-pro.md
+# Skill edit-db: links into dpd-pali-courses (no slash at the end, a link is not a folder), session files, backups
+kamma/edits/feedback.tsv
+kamma/edits/scripts
+kamma/edits/handoff.md
+kamma/edits/history/
+kamma/edits/backups/
 NOTES.md
 dpd.db-shm
 dpd.db-wal

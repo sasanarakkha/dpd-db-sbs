@@ -91,11 +91,13 @@
       "sync_rule": "DISCUSS",
       "local_changes": [
         "DPS/SBS/RU-specific block: excludes RU goldendict JS artifacts, kindle epub XHTML outputs, SBS-specific generated files (lines ~114-130).",
+        "The same block excludes the local files of the skill edit-db in `kamma/edits/`: `feedback.tsv` and `scripts` (links into dpd-pali-courses), `handoff.md`, `history/`, `backups/`.",
         "Any upstream `.gitignore` additions must be merged, not replaced."
       ],
       "watch_for": [
         "New upstream ignore patterns may conflict with DPS-specific entries — review the diff carefully.",
-        "The DPS block at the bottom must be preserved after every upstream merge."
+        "The DPS block at the bottom must be preserved after every upstream merge.",
+        "`kamma/edits/feedback.tsv` and `kamma/edits/scripts` must stay without a slash at the end: they are links, and a pattern with a slash does not match a link. The feedback file holds senders' names and must never be tracked."
       ],
       "why_discuss": "Contains a `# --- DPS / SBS / RU UNIQUE patterns ---` block (line ~114) listing DPS-specific build artifacts and generated JS/XHTML files. Blind porting would re-track these files in git."
     },
@@ -108,7 +110,8 @@
         "\"Localized Rules\" section added with fork identity, local model additions, DPS GitHub issue mapping, shadow sync policy, and engineering standards.",
         "`kamma/upstream_sync/registry.json` references replace any upstream paths.",
         "Clean Root Folder Protocol and Shadow Files & Sync Templates sections are fork-specific.",
-        "\"Connection With study-tools\" section is fork-specific: files that update_decks.sh and its scripts share with the study-tools repo."
+        "\"Connection With study-tools\" section is fork-specific: files that update_decks.sh and its scripts share with the study-tools repo.",
+        "\"Corrections Of Database Content\" section is fork-specific: points to the skill edit-db (`kamma/edits/guide.md`)."
       ],
       "watch_for": [
         "After any upstream AGENTS.md update, review the diff, identify genuinely new rules/tools/workflows, and add a concise summary to the \"Project Rules (from original upstream)\" section of CLAUDE.md.",
@@ -535,7 +538,7 @@
       "local_changes": [
         "`DpsTestManager.__init__(self, db)` loads tests directly from `DPSPaths().internal_tests_path` via `load_tests`, instead of delegating to a toolkit `DbTestManager`. An unreadable or empty file sets `load_error` and the run fails.",
         "`run_all_tests(self, ui: DpsView, values: dict[str, str])` operates on a string-values dict and `DpsView`, not a `DpdHeadword` object / `Pass2AddView`; `integrity_check` validates tests against `dps_field_mapping` keys.",
-        "Adds methods absent upstream: `save_tests` (returns whether the file was written), `add_exception`, `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
+        "Adds methods absent upstream: `save_tests` (returns whether the file was written), `add_exception` (reaches every test of the given name), `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
         "Defines `IntegrityFailure` / `TestFailure` as local `NamedTuple`s (upstream imports them from `db_tests.db_tests_manager`); `_handle_open_test_file` opens with VSCode `code` rather than LibreOffice."
       ],
       "watch_for": [

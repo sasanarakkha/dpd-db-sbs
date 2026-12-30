@@ -515,7 +515,7 @@ class DpsTestManager(PopUpMixin):
         return True
 
     def add_exception(self, test_name: str, exception_id: int) -> bool:
-        """Adds an exception ID to a specific test and saves the changes.
+        """Adds an exception ID to every test of this name and saves the changes.
 
         Args:
             test_name: The name of the test to modify.
@@ -525,29 +525,26 @@ class DpsTestManager(PopUpMixin):
             True if the exception was added and saved successfully, False otherwise.
         """
 
-        test_found = False
-        for test in self.current_tests:
-            if test.test_name == test_name:
-                test_found = True
-
-                if exception_id not in test.exceptions:
-                    test.exceptions.append(exception_id)
-                    test.exceptions.sort()
-                    if not self.save_tests():
-                        test.exceptions.remove(exception_id)
-                        return False
-                    print(f"Added exception {exception_id} to test '{test_name}'.")
-                    return True
-                else:
-                    # Even if it exists, consider it a success
-                    return True
-
-        if not test_found:
+        # Several tests can share one name; the exception goes into each of them.
+        tests = [test for test in self.current_tests if test.test_name == test_name]
+        if not tests:
             print(f"Test '{test_name}' not found.")
             return False
 
-        # Fallback, should ideally not be reached
-        return False
+        # Even if it exists already, consider it a success
+        missing = [test for test in tests if exception_id not in test.exceptions]
+        if not missing:
+            return True
+
+        for test in missing:
+            test.exceptions.append(exception_id)
+            test.exceptions.sort()
+        if not self.save_tests():
+            for test in missing:
+                test.exceptions.remove(exception_id)
+            return False
+        print(f"Added exception {exception_id} to test '{test_name}'.")
+        return True
 
     def sort_tests_by_name(self) -> None:
         """Sorts the tests alphabetically by test_name, preserving the header row."""

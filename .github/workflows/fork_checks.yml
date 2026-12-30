@@ -85,6 +85,7 @@ jobs:
           tests/scripts/build/test_db_rebuild_from_tsv_dps.py \
           tests/scripts/change_in_db/test_apply_all_additions.py \
           tests/scripts/change_in_db/test_apply_all_corrections.py \
+          tests/scripts/change_in_db/test_apply_approved_edit.py \
           tests/scripts/change_in_db/test_change_in_db.py \
           tests/scripts/change_in_db/test_dhp_examples_copy.py \
           tests/scripts/change_in_db/test_example_cleanup.py \

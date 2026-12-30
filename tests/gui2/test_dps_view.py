@@ -495,6 +495,17 @@ def test_an_exception_that_cannot_be_saved_is_reported(tmp_path: Path) -> None:
     assert 999_999 in manager.load_tests()[0].exceptions
 
 
+def test_an_exception_reaches_every_test_of_the_name(tmp_path: Path) -> None:
+    path = tmp_path / "tests.tsv"
+    path.write_bytes(TESTS_TSV.read_bytes())
+    manager = _test_manager(path)
+    manager.load_tests()
+
+    assert manager.add_exception("dhp_example space comma", 999_999)
+    named = [t for t in manager.load_tests() if 999_999 in t.exceptions]
+    assert [t.test_name for t in named] == ["dhp_example space comma"] * 2
+
+
 def test_an_edit_after_the_tests_needs_new_tests(view: Any) -> None:
     view.dps_test_manager = SimpleNamespace(run_all_tests=lambda *_: None)
     view._get_current_field_values.return_value = {"dps_id": "1", "dps_ru_meaning": "a"}

@@ -55,3 +55,6 @@
 - 2026-12-28 [WORKFLOW] A new git command in the sync guide was tested alone, but in the step order it unstaged a pin the user had just approved; test a new command after the steps that come before it.
 - 2026-12-28 [WORKFLOW] Running the fork's tests in a fresh clone with an empty HOME and a bare PATH showed which tests need local files before any GitHub run.
 - 2026-12-28 [WORKFLOW] The handoff of a loop thread still said "all uncommitted" seven weeks after its cycles were committed, and later work changed the same files outside the loop; check a handoff against git before trusting it, and close a loop when another procedure takes over its job.
+- 2026-12-30 [CONFUSION] The edit-db guide told the agent to remind the owner of a backup that `rebuild_db.sh` already offers before every rebuild; read the script that would lose the data before writing a reminder about it.
+- 2026-12-30 [WORKFLOW] The hook against bare test runs also blocks a command that only mentions the test tool in its text; put such edits into a script file or use the edit tool.
+- 2026-12-30 [POSITIVE] Breaking the new script in eight ways and running its tests each time took half a minute and showed which behaviour the tests really guard.

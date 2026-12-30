@@ -17,6 +17,9 @@
 ## Interface
 - `uv run python scripts/change_in_db/apply_all_additions.py`
 - `uv run python scripts/change_in_db/apply_all_corrections.py`
+- `uv run python scripts/change_in_db/apply_approved_edit.py` (`check`, `write` or `except`): one approved edit of a headword or
+  Russian row, tested with the tests of `gui2` before it is written; without `--apply`, `write` is a dry run. Used by the skill
+  `/edit-db` (`kamma/edits/guide.md`).
 - `uv run python scripts/change_in_db/class_relation.py`
 - `uv run python scripts/change_in_db/copy_examples.py`
 - `uv run python scripts/change_in_db/delete_empty_sbs_rows.py` (`--dry-run` only counts)

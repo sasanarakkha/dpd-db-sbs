@@ -51,6 +51,11 @@ Known faults of the check:
 - **Figurative meanings:** many meanings are figurative in context. Check each case against its example. Flag it only when it is clearly wrong there; leave a matter of interpretation as it is.
 - **Transitivity follows the context.** One verb can take different objects in different contexts, and these become separate entries. A form that differs from its verb in `trans` is not an error by itself.
 
+## To add later (user, 2026-12-30)
+
+- The audit must also cover the `sbs` and `russian` tables. The Russian part may be partly connected with the checks of the `translate` skill (`kamma/translate/pipeline.md`). How is not worked out yet.
+- The edit skill comes first: `kamma/archive/20261230_edit_db_skill/` (done). Approved audit fixes can then be applied through it.
+
 ## Open, asked in the discussion
 
 1. Does the owner have something like this already, or plans for it?
