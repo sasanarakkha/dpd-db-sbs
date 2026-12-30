@@ -119,6 +119,16 @@ Existing tables have extra `*_ru` columns (e.g., `root_ru_meaning`, `html_ru`).
 ## GitHub Issue Reference Mapping
 - "local issue #" refers to https://github.com/sasanarakkha/dpd-db-sbs.
 
+## Connection With study-tools
+`scripts/bash/update_decks.sh` builds the Anki decks and CSVs and copies them for release into the sibling repo `../sasanarakkha/study-tools`. Before renaming an output file, or changing a path or a script named here, search both repos for the old name and change them together:
+- `scripts/bash/move_class.sh` and `move_decks.sh` copy and rename release files into study-tools `temp-push/`. The release names are also in study-tools `tools/for_release.py` and in the download links in study-tools `docs/`. No script copies `patimokkha-learning.apkg` and `sbs-daily-chanting.apkg`: replace them in `temp-push/` by hand. (`stage_study_tools.sh`, `upload_study_tools.sh` and `scripts/export/for_release.py` here are an older upload path that `update_decks.sh` does not use; some names there differ.)
+- `anki_csv.py`, `anki_class_grammar.py` and `pat_for_anki.py` write study-tools `docs/5-anki/field-lists/field-list-*.md`; `sbs_anki_fields_check.py` reads them.
+- `sbs_anki_templates.py` writes the pages in study-tools `docs/5-anki/templates/`.
+- `pat_for_anki.py` reads study-tools `data/patimokkha_word_by_word.tsv`, which is edited there.
+- `update_decks.sh` runs study-tools `scripts/upload.sh` and `scripts/upload_asset.sh`.
+
+The paths are in `tools/paths_dps.py` and at the top of the two move scripts. The matching section in study-tools `AGENTS.md` is "Files Used by dpd-db"; change both.
+
 ## Shadow Files & Sync Templates
 - "Shadow" (`*_ru.py`, `*_sbs.py`, `*_dps.py`, `*_ta.py`) or "unique" files MUST have corresponding sync documentation in `kamma/upstream_sync/`.
 - **Shadow Documentation Gate:** Any new, renamed, moved, or reclassified shadow/local copy MUST update registry.json with its metadata (sync_rule, local_changes, watch_for) in the same change. Do not report the work complete until `uv run python3 kamma/upstream_sync/scripts/validate_registry.py` passes. The same applies when you change the behaviour of a file that has a description there: compare its `local_changes` and `watch_for` with the new code and correct them in the same change.

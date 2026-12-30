@@ -107,7 +107,8 @@
       "local_changes": [
         "\"Localized Rules\" section added with fork identity, local model additions, DPS GitHub issue mapping, shadow sync policy, and engineering standards.",
         "`kamma/upstream_sync/registry.json` references replace any upstream paths.",
-        "Clean Root Folder Protocol and Shadow Files & Sync Templates sections are fork-specific."
+        "Clean Root Folder Protocol and Shadow Files & Sync Templates sections are fork-specific.",
+        "\"Connection With study-tools\" section is fork-specific: files that update_decks.sh and its scripts share with the study-tools repo."
       ],
       "watch_for": [
         "After any upstream AGENTS.md update, review the diff, identify genuinely new rules/tools/workflows, and add a concise summary to the \"Project Rules (from original upstream)\" section of CLAUDE.md.",
