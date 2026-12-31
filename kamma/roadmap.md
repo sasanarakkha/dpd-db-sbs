@@ -20,18 +20,18 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | Thread | What | Skill |
 | --- | --- | --- |
 | `20261229_db_audit`, separate part | Russian of the grammar TSVs | `/kamma:quick`, after you approve the suggestions |
-| `20261228_sync_audit_fixes_leftovers`, command file, wrong target path, outdated pages | Small sync repairs, best before the next sync | `/kamma:2-do` for these three tasks |
+| `20261228_sync_leftovers`, command file, wrong target path, outdated pages | Small sync repairs, best before the next sync | `/kamma:2-do` for these three tasks |
 | `20261116_ru-cognate` | Russian cognates (#10), already running | `/kamma:2-do`, start from its `handoff.md` |
 
-**Waiting for something outside:**
+**Waiting for something outside** (when to check: `kamma/workflow.md` → Project Rules → Waiting threads):
 
-| Thread | Waits for | Then |
-| --- | --- | --- |
-| `20261229_db_audit`, main part | Replies in upstream discussion 310 (none on 2026-12-31) | `/kamma:1-plan` to put the answers into the spec and plan the skill |
-| `20261228_sync_audit_fixes_leftovers`, checks | The next upstream sync | `/update-upstream`, and note the checks in its retrospective |
-| `20261228_sync_audit_fixes_leftovers`, shorter template | The five-sync review | decide there |
-| `20261223_auto_bold_examples` | A reply in upstream issue #249 (none on 2026-12-31) | `/kamma:2-do` |
-| `20261223_analyzer-examples` | A decision: it is a proposal (upstream #250) | `/kamma:1-plan` |
+| Thread | Waits for | Last checked | Then |
+| --- | --- | --- | --- |
+| `20261229_db_audit`, main part | Replies in upstream discussion 310 | 2026-12-31: none | `/kamma:1-plan` to put the answers into the spec and plan the skill |
+| `20261228_sync_leftovers`, checks | The next upstream sync | the sync guide, Stage 1, reads this table | `/update-upstream`, and note the checks in its retrospective |
+| `20261228_sync_leftovers`, shorter template | The five-sync review | the sync guide, Stage 4, suggests the review | decide there |
+| `20261223_auto_bold_examples` | A reply in upstream issue #249 | 2026-12-31: none | `/kamma:2-do` |
+| `20261223_analyzer-examples` | A decision: it is a proposal (upstream issue #250) | 2026-12-31: none | `/kamma:1-plan` |
 
 **Small steps outside a thread** (from `20261231_small_fixes`; delete a line when it is done):
 

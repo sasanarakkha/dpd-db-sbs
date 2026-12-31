@@ -129,6 +129,7 @@ These rules and the Kamma section of the global `AGENTS.md` win over the text ab
 
 - **Upstream syncs** follow `kamma/upstream_sync/guide.md`. Where it differs from this file, the guide wins.
 - **Registry step in every plan:** when a plan changes files that have a description in `kamma/upstream_sync/registry.json`, `/kamma:1-plan` adds a step for it to `plan.md`. The step names these files and says: compare `local_changes` and `watch_for` of each one with the new code, correct them, then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`. The validator does not notice an outdated description, so a pass is not enough. Repeat the step after every later change to these files, also one the owner asks for while testing.
+- **Waiting threads:** when the owner asks what is next, and at the end of every `/kamma:4-finalize`, read the table "Waiting for something outside" in `kamma/roadmap.md`. Check each GitHub link in it with `gh` for a new reply or a changed state, write the date in "Last checked", and tell the owner what has changed. Do not start a waiting thread without the owner's approval.
 - **Threads that change the content of the database** (headwords, the Russian or the SBS table) follow the rules and decisions of the skill `/edit-db`:
   - **Plan:** read `kamma/edits/guide.md` and the matching sections of `kamma/audit/decisions.md` (`## Many entries` always). If the spec goes against a rule or a decision, ask the owner.
   - **Do:** read both again before the first change. A decisions file inside the thread is only a worksheet.

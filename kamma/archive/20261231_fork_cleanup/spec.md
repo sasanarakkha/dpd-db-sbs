@@ -31,7 +31,7 @@ No finding was reproduced against Anki or the live database. The failure cases c
   **Outdated, 2026-12-31:** `kamma/workflow.md` was rewritten and no longer has either rule. No action.
 - **D8 [R]** 14 pages in `docs_rus` are older than a later change to the English page. The largest: features, Dhamma
   Gift, Kindle, build_db, abbreviations.
-  **Moved** to `20261228_sync_audit_fixes_leftovers`.
+  **Moved** to `20261228_sync_leftovers`.
 
 **Russian TPR exporter: no action.** The audit first suggested retiring it. The registry already says to archive it
 when upstream deletes `exporter/tpr/`, after the end of 2026. Follow that.
@@ -60,7 +60,7 @@ when upstream deletes `exporter/tpr/`, after the end of 2026. Follow that.
 
 ## T. Tests and workflow, left over from #63
 
-From `kamma/archive/20261228_fork_ci_checks/`. Item 5 of that list is in `20261228_sync_audit_fixes_leftovers`.
+From `kamma/archive/20261228_fork_ci_checks/`. Item 5 of that list is in `20261228_sync_leftovers`.
 
 - **T1.** **Workflow not run on GitHub.** `.github/workflows/fork_checks.yml` passed only in a clean local clone. High
    confidence that it is still unchecked. Check the run after the owner's push.

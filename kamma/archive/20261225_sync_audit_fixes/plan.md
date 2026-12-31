@@ -165,7 +165,7 @@ These replace the text of the tasks above; see `review.md`.
 
 ## Leftovers
 
-Placed at finalize, 2026-12-28. New thread: `kamma/threads/20261228_sync_audit_fixes_leftovers/`.
+Placed at finalize, 2026-12-28. New thread: `kamma/threads/20261228_sync_leftovers/`.
 
 - O.1, O.2, O.4: saved in the new thread.
 - `execute_sync.py` in a real pull, `sync-pro` following the database rule, and the new guide steps: saved in the new

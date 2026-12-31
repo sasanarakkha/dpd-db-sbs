@@ -147,6 +147,9 @@ the whole guide.
 **Goal**: Establish a baseline, validate the environment, and identify what changed upstream.
 **Runs**: the orchestrator, directly.
 
+**First**, read the table "Waiting for something outside" in `kamma/roadmap.md` and add every item that
+waits for the next sync to this thread's `plan.md`, with a link to its own thread.
+
 ```
 uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>
 ```
