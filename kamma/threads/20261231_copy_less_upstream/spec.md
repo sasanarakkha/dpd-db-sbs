@@ -19,7 +19,8 @@ No finding was reproduced against Anki or the live database. The failure cases c
 - `20261223_auto_bold_examples` changes the DPS example field. Do E4 after it.
 - `20261231_small_fixes` changes the same DPS files. Do E4 after it.
 - `20261231_fork_cleanup` deletes unused code. Do it before this thread.
-- `20261223_epitaka-ru` touches `make_ru_dpd.sh` and `tools_for_ru_exporter.py`. Do E3 and E5 after it.
+- `20261223_epitaka-ru` touches `make_ru_dpd.sh` and `tools_for_ru_exporter.py`. ~~Do E3 and E5 after it.~~
+  Owner, 2026-12-31: ePitaka comes last, perhaps never, so E3 and E5 do not wait for it.
 
 ## E. Structure
 

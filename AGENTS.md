@@ -105,7 +105,7 @@ These lines win over the upstream part of this file. They stand here so that a s
 - **Flet docs:** `resources/flet-docs` does not exist in this fork; use Context7.
 - **Tests:** never run the full test suite or a bare `uv run pytest -m slow`. Run the affected test files by name, e.g. `uv run pytest tests/test_<feature>.py -m slow`. Where a rule asks for the full suite (removing a dependency), ask the owner to run it.
 - **Fork CI:** `.github/workflows/fork_checks.yml` runs a named list of test files. Add a new fork test file to it if the
-  test needs no database, `config.ini` or submodules.
+  test needs no database, `config.ini` or submodules. It always runs on Linux (`ubuntu-latest`), never on macOS runners.
 - **Lint scope:** lint, format and type errors in a file you edit are in scope, old ones too. This is the one exception to the Request Scope Boundary below.
 
 ## Local additions to DPD Database Model

@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   fork_checks:
-    runs-on: macos-latest
+    # Always Linux: GitHub twice gave no macOS runner within 15 minutes.
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
@@ -31,6 +32,9 @@ jobs:
 
     - name: Install uv
       run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+    - name: Install ICU for pyicu
+      run: sudo apt-get update && sudo apt-get install -y build-essential libicu-dev icu-devtools pkg-config
 
     - name: Install dependencies
       run: uv sync --all-groups

@@ -8,10 +8,9 @@ finished.
 
 | Order | Thread | What | Skill | Waits for |
 | --- | --- | --- | --- | --- |
-| 1 | `20261231_fork_cleanup` | Old archives, unused code, 11 broken test files, GitHub test run (#64, #63) | `/kamma:2-do` | approval |
-| 2 | `20261223_auto_bold_examples` | Bold the headword in examples (upstream #249) | `/kamma:2-do` | nothing; `20261231_small_fixes` is finished |
-| 3 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | nothing; must come before 4 |
-| 4 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one group at a time, first 6.1 as a trial, then `/kamma:2-do` | 1 to 3 |
+| 1 | `20261231_fork_cleanup` | Old archives, unused code, broken tests, GitHub test run (#64, #63) | `/kamma:3-review` | a green test run; the owner's disk cleanup (5.6) |
+| 2 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one group at a time, first 6.1 as a trial, then `/kamma:2-do` | 1; its part 6.4 also waits for `20261223_auto_bold_examples` |
+| 3 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | 2, and a decision: the owner doubts that it is needed (2026-12-31) |
 
 Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` there is a text the owner can post upstream.
 
@@ -30,6 +29,7 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | `20261229_db_audit`, main part | Replies in upstream discussion 310 (none on 2026-12-31) | `/kamma:1-plan` to put the answers into the spec and plan the skill |
 | `20261228_sync_audit_fixes_leftovers`, checks | The next upstream sync | `/update-upstream`, and note the checks in its retrospective |
 | `20261228_sync_audit_fixes_leftovers`, shorter template | The five-sync review | decide there |
+| `20261223_auto_bold_examples` | A reply in upstream issue #249 (none on 2026-12-31) | `/kamma:2-do` |
 | `20261223_analyzer-examples` | A decision: it is a proposal (upstream #250) | `/kamma:1-plan` |
 
 **Small steps outside a thread** (from `20261231_small_fixes`; delete a line when it is done):

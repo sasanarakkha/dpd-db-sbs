@@ -41,6 +41,8 @@ Spec: `spec.md` in this folder. Codes such as D1 refer to it.
   are deleted.
 - [ ] **5.9 (T1)** Owner: push, or start the workflow again. → verify: the run on `sbs-ru` is green. If GitHub again gives no
   macOS runner, ask the owner whether to use another runner.
+  Run 52917592842 of 2026-12-31 got no macOS runner either. Owner: "do gittests on linux always". Switched to
+  `ubuntu-latest`.
 - [x] **5.10 (T4)** At the next release: → verify: the disk cleanup step is green.
   Moved to the small steps in `kamma/roadmap.md`, 2026-12-31 (owner).
 - [x] **5.11 (G)** Owner decides: give up the Anki build on GitHub, or keep it for later? If it is given up, check each file
