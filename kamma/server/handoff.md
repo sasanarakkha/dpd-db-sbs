@@ -2,7 +2,7 @@
 
 **Purpose:** single place to resume work on the remote dictionary server. Read this
 first; it carries the state, the procedure, and the traps.
-**Last updated:** 2026-11-06
+**Last updated:** 2026-12-31
 **Scope:** the SBS deployment only (`~/dpd-db-sbs`). The plain `~/dpd-db` deployment
 on the same server is out of scope — never touch it.
 
@@ -130,6 +130,12 @@ bit. Delete the `.bak` once one full run succeeds.
 - **Legacy process:** one old SBS webapp was found started directly from
   `env/bin/uvicorn` (no `uv run` wrapper, ~15 days uptime). It holds no cache
   lock; the script kills it by pattern and replaces it with a `uv run` one.
+- **Next update only (#65, commit `a7cbd6488`): SBS searches fail during the update.** The commit deleted 26 SBS
+  templates. From the `git pull` (step 2) until the restart (step 7), the old process still looks for them, so SBS
+  searches with a result give error 500. The Russian pages keep working. If the script stops in between, also with
+  `Ctrl+C` at step 3 (§3), the old process stays broken: run the script again until it prints "DONE". Then search
+  `dhamma` on the SBS page. After that, delete this note and its line in `kamma/roadmap.md`.
+- **The same happens whenever a pull deletes a template that the running webapp loads.**
 
 ---
 
@@ -138,3 +144,4 @@ bit. Delete the `.bak` once one full run succeeds.
 | Date | Change |
 |---|---|
 | 2026-11-06 | Removed `uv cache prune` (deadlock against `~/dpd-db`'s `uv run`); deployed copy patched by hand on the server, repo copy edited locally. |
+| 2026-12-31 | Added the note about SBS searches during the next update (#65). No change on the server. |
