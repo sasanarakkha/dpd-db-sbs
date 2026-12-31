@@ -25,6 +25,7 @@ from sqlalchemy.orm import joinedload
 
 from db.db_helpers import get_db_session
 from db.models import DpdHeadword
+from scripts.export.anki_rows_sbs import PARITTA_CHANTS
 from scripts.export.sbs_anki_collection_verifier import verify_sbs_collection
 from scripts.export.sbs_anki_deck_config import (
     DECKS,
@@ -233,9 +234,8 @@ def deck_selector(i: DpdHeadword) -> list[str]:
         target_decks.append("SBS Pali-English Vocab")
     if i.sbs.dhp_source:
         target_decks.append("Pali DHP vocab")
-    chant_names = ["Karaṇīya-metta-sutta", "Ratana-sutta", "Maṅgala-sutta"]
     sources = [i.sbs.sbs_chant_pali_1 or "", i.sbs.sbs_chant_pali_2 or ""]
-    if any(chant_name in source for source in sources for chant_name in chant_names):
+    if any(chant_name in source for source in sources for chant_name in PARITTA_CHANTS):
         target_decks.append("Pali Parittas")
     if i.sbs.vib_source:
         target_decks.append("Pali Bhikkhu Vibhanga")

@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -9,7 +10,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from db.models import SBS, DpdHeadword
-from scripts.export import anki_csv
+from scripts.export import anki_csv, anki_rows_sbs
+from scripts.export.sbs_anki_deck_config import DECKS, DeckSpec
 from tools.paths_dps import DPSPaths
 
 FIXTURE_PATH = Path(__file__).parent / "test_anki_csv_fixtures.json"
@@ -65,12 +67,12 @@ def test_none_to_empty() -> None:
 
 
 def test_get_feedback(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(anki_csv, "current_date_year", "26-07-01")
+    monkeypatch.setattr(anki_rows_sbs, "current_date_year", "26-07-01")
     cases = FIXTURES["get_feedback"]
     for deck in ("dps", "sbs", "dhp"):
         hw = MagicMock()
         hw.lemma_1 = "kamma"
-        assert anki_csv.get_feedback(hw, deck) == cases[f"{deck}_deck"]
+        assert anki_rows_sbs.get_feedback(hw, deck) == cases[f"{deck}_deck"]
 
 
 def test_get_root_info_with_rt() -> None:
@@ -216,10 +218,9 @@ def test_get_sbs_info() -> None:
 
 def test_get_paritta_source() -> None:
     cases = FIXTURES["get_paritta_source"]
-    chant_names = ["Karaṇīya-metta-sutta", "Ratana-sutta", "Maṅgala-sutta"]
 
     def _check(key, hw):
-        result = anki_csv.get_paritta_source(hw, chant_names)
+        result = anki_rows_sbs.get_paritta_source(hw)
         assert list(result) == cases[key], f"get_paritta_source failed for {key}"
 
     hw1 = MagicMock()
@@ -265,8 +266,8 @@ def test_get_paritta_source() -> None:
 def test_get_example_for_class() -> None:
     cases = FIXTURES["get_example_for_class"]
 
-    def _check(key, sbs, hw):
-        result = anki_csv.get_example_for_class(sbs, hw)
+    def _check(key, hw):
+        result = anki_rows_sbs.get_example_for_class(hw)
         assert list(result) == cases[key], f"get_example_for_class failed for {key}"
 
     hw = MagicMock()
@@ -283,7 +284,7 @@ def test_get_example_for_class() -> None:
     hw.source_1 = None
     hw.sutta_1 = None
     hw.example_1 = None
-    _check("class_example_priority", hw.sbs, hw)
+    _check("class_example_priority", hw)
 
     hw2 = MagicMock()
     hw2.sbs = MagicMock()
@@ -301,7 +302,7 @@ def test_get_example_for_class() -> None:
     hw2.source_1 = None
     hw2.sutta_1 = None
     hw2.example_1 = None
-    _check("sbs1_example", hw2.sbs, hw2)
+    _check("sbs1_example", hw2)
 
     hw3 = MagicMock()
     hw3.sbs = MagicMock()
@@ -317,7 +318,7 @@ def test_get_example_for_class() -> None:
     hw3.source_1 = "Src1"
     hw3.sutta_1 = "Sutta1"
     hw3.example_1 = "Ex1"
-    _check("fallback_source_1", hw3.sbs, hw3)
+    _check("fallback_source_1", hw3)
 
     hw4 = MagicMock()
     hw4.sbs = MagicMock()
@@ -336,7 +337,7 @@ def test_get_example_for_class() -> None:
     hw4.source_2 = "Src2"
     hw4.sutta_2 = "Sutta2"
     hw4.example_2 = "Ex2"
-    _check("fallback_source_2", hw4.sbs, hw4)
+    _check("fallback_source_2", hw4)
 
     hw5 = MagicMock()
     hw5.sbs = MagicMock()
@@ -355,7 +356,7 @@ def test_get_example_for_class() -> None:
     hw5.source_2 = None
     hw5.sutta_2 = None
     hw5.example_2 = None
-    _check("no_fallback", hw5.sbs, hw5)
+    _check("no_fallback", hw5)
 
     hw6 = MagicMock()
     hw6.sbs = MagicMock()
@@ -374,7 +375,27 @@ def test_get_example_for_class() -> None:
     hw6.source_2 = None
     hw6.sutta_2 = None
     hw6.example_2 = None
-    _check("sbs_is_none", hw6.sbs, hw6)
+    _check("sbs_is_none", hw6)
+
+
+def test_fallback_example_has_no_raw_line_breaks() -> None:
+    hw = DpdHeadword(source_1="SNP50", sutta_1="a\nb", example_1="c,\nd")
+    hw.sbs = SBS()
+    assert anki_rows_sbs.get_example_for_class(hw) == ("SNP50", "a<br>b", "c,<br>d")
+
+
+def test_feedback_date_has_the_year() -> None:
+    assert re.fullmatch(r"\d\d-\d\d-\d\d", anki_rows_sbs.current_date_year)
+
+
+def test_russian_deck_has_the_russian_feedback_link() -> None:
+    hw = DpdHeadword(lemma_1="kamma")
+    russian = [deck.slug for deck in DECKS if "Пожалуйста" in _feedback(deck, hw)]
+    assert russian == ["pali_slovar"]
+
+
+def _feedback(deck: DeckSpec, hw: DpdHeadword) -> str:
+    return deck.field_map["feedback"](hw) if deck.source == "db" else ""
 
 
 def test_get_unique_example_2() -> None:

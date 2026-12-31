@@ -169,14 +169,14 @@
       "Ratana-sutta example"
     ],
     "no_chant_match": [
-      null,
-      null,
-      null
+      "",
+      "",
+      ""
     ],
     "sbs_is_none": [
-      null,
-      null,
-      null
+      "",
+      "",
+      ""
     ]
   },
   "get_example_for_class": {
@@ -201,14 +201,14 @@
       "Ex2"
     ],
     "no_fallback": [
-      null,
-      null,
-      null
+      "",
+      "",
+      ""
     ],
     "sbs_is_none": [
-      null,
-      null,
-      null
+      "",
+      "",
+      ""
     ]
   },
   "get_unique_example_2": {

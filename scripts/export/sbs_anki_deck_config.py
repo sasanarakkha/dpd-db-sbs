@@ -7,6 +7,12 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from db.models import DpdHeadword
+from scripts.export.anki_rows_sbs import (
+    get_example_for_class,
+    get_feedback,
+    get_paritta_source,
+    to_br,
+)
 from tools.sbs_table_functions import SBS_table_tools
 
 current_date: str = datetime.datetime.now(datetime.UTC).date().strftime("%m-%d")
@@ -25,17 +31,7 @@ class DeckSpec:
     creates_new_notes: bool = True
 
 
-def _to_br(text: str | None) -> str:
-    return text.replace("\n", "<br>") if text else ""
-
-
 # --- Producers for field_map ---
-
-sbs_ped_link: str = 'Spot a mistake? <a class="link" href="https://docs.google.com/forms/d/e/1FAIpQLScNC5v2gQbBCM3giXfYIib9zrp-WMzwJuf_iVXEMX2re4BFFw/viewform?usp=pp_url&entry.438735500'
-
-
-def get_feedback(i: DpdHeadword, deck_name: str) -> str:
-    return f"""{sbs_ped_link}={i.lemma_1}&entry.1433863141={deck_name.upper()}-{current_date}">Fix it here.</a>"""
 
 
 def get_root_key(i: DpdHeadword) -> str:
@@ -45,52 +41,11 @@ def get_root_key(i: DpdHeadword) -> str:
 
 
 def get_construction(i: DpdHeadword) -> str:
-    return _to_br(i.construction)
+    return to_br(i.construction)
 
 
 def get_phonetic(i: DpdHeadword) -> str:
-    return _to_br(i.phonetic)
-
-
-def get_paritta_source(i: DpdHeadword) -> tuple[str, str, str]:
-    chant_names = ["Karaṇīya-metta-sutta", "Ratana-sutta", "Maṅgala-sutta"]
-    if not i.sbs:
-        return "", "", ""
-    sbs_sources = [i.sbs.sbs_source_1, i.sbs.sbs_source_2]
-    sbs_suttas = [i.sbs.sbs_sutta_1, i.sbs.sbs_sutta_2]
-    sbs_examples = [i.sbs.sbs_example_1, i.sbs.sbs_example_2]
-    sbs_palichants = [i.sbs.sbs_chant_pali_1, i.sbs.sbs_chant_pali_2]
-
-    for source, sutta, example, palichant in zip(
-        sbs_sources, sbs_suttas, sbs_examples, sbs_palichants
-    ):
-        if any(chant_name in palichant for chant_name in chant_names):
-            return (_to_br(source), _to_br(sutta), _to_br(example))
-    return "", "", ""
-
-
-def get_example_for_class(i: DpdHeadword) -> tuple[str, str, str]:
-    if not i.sbs:
-        return "", "", ""
-    sbs = i.sbs
-    sources_priority = [
-        ("class_source", "class_sutta", "class_example"),
-        ("sbs_source_1", "sbs_sutta_1", "sbs_example_1"),
-        ("sbs_source_2", "sbs_sutta_2", "sbs_example_2"),
-        ("dhp_source", "dhp_sutta", "dhp_example"),
-        ("pat_source", "pat_sutta", "pat_example"),
-        ("vib_source", "vib_sutta", "vib_example"),
-        ("discourses_source", "discourses_sutta", "discourses_example"),
-    ]
-    for src_attr, sut_attr, ex_attr in sources_priority:
-        example_val = getattr(sbs, ex_attr, None)
-        if example_val:
-            source_val = getattr(sbs, src_attr, None)
-            sutta_val = getattr(sbs, sut_attr, None)
-            return (_to_br(source_val), _to_br(sutta_val), _to_br(example_val))
-    if i.source_1:
-        return (_to_br(i.source_1), _to_br(i.sutta_1), _to_br(i.example_1))
-    return "", "", ""
+    return to_br(i.phonetic)
 
 
 def _base_db_fields() -> dict[str, Callable[[DpdHeadword], str]]:
@@ -129,9 +84,9 @@ def _base_db_fields() -> dict[str, Callable[[DpdHeadword], str]]:
         "antonym": lambda i: i.antonym,
         "synonym": lambda i: i.synonym,
         "variant": lambda i: i.variant,
-        "commentary": lambda i: _to_br(i.commentary),
-        "notes": lambda i: _to_br(i.notes),
-        "link": lambda i: _to_br(i.link),
+        "commentary": lambda i: to_br(i.commentary),
+        "notes": lambda i: to_br(i.notes),
+        "link": lambda i: to_br(i.link),
         "audio": lambda i: _SBS_TOOLS.generate_sbs_audio(i.lemma_clean),
         "test": lambda i: current_date,
     }
@@ -220,9 +175,9 @@ DECKS: list[DeckSpec] = [
         source="db",
         field_map={
             **_base_db_fields(),
-            "source": lambda i: _to_br(i.sbs.vib_source) if i.sbs else "",
-            "sutta": lambda i: _to_br(i.sbs.vib_sutta) if i.sbs else "",
-            "example": lambda i: _to_br(i.sbs.vib_example) if i.sbs else "",
+            "source": lambda i: to_br(i.sbs.vib_source) if i.sbs else "",
+            "sutta": lambda i: to_br(i.sbs.vib_sutta) if i.sbs else "",
+            "example": lambda i: to_br(i.sbs.vib_example) if i.sbs else "",
             "feedback": lambda i: get_feedback(i, "vibhanga"),
         },
     ),
@@ -234,9 +189,9 @@ DECKS: list[DeckSpec] = [
         source="db",
         field_map={
             **_base_db_fields(),
-            "source": lambda i: _to_br(i.sbs.dhp_source) if i.sbs else "",
-            "sutta": lambda i: _to_br(i.sbs.dhp_sutta) if i.sbs else "",
-            "example": lambda i: _to_br(i.sbs.dhp_example) if i.sbs else "",
+            "source": lambda i: to_br(i.sbs.dhp_source) if i.sbs else "",
+            "sutta": lambda i: to_br(i.sbs.dhp_sutta) if i.sbs else "",
+            "example": lambda i: to_br(i.sbs.dhp_example) if i.sbs else "",
             "translation": lambda i: (
                 _SBS_TOOLS.get_dhp_translation(i.sbs.dhp_source) if i.sbs else ""
             ),
@@ -317,7 +272,7 @@ DECKS: list[DeckSpec] = [
             "source_2": lambda i: "",
             "sutta_2": lambda i: "",
             "example_2": lambda i: "",
-            "sbs_notes": lambda i: _to_br(i.sbs.sbs_notes) if i.sbs else "",
+            "sbs_notes": lambda i: to_br(i.sbs.sbs_notes) if i.sbs else "",
             "feedback": lambda i: get_feedback(i, "root-phonetic"),
         },
     ),
@@ -336,7 +291,7 @@ DECKS: list[DeckSpec] = [
             "source_2": lambda i: "",
             "sutta_2": lambda i: "",
             "example_2": lambda i: "",
-            "sbs_notes": lambda i: _to_br(i.sbs.sbs_notes) if i.sbs else "",
+            "sbs_notes": lambda i: to_br(i.sbs.sbs_notes) if i.sbs else "",
             "feedback": lambda i: get_feedback(i, "root-phonetic"),
         },
     ),
@@ -350,19 +305,19 @@ DECKS: list[DeckSpec] = [
         field_map={
             **_base_db_fields(),
             "sbs_meaning": lambda i: i.sbs.sbs_meaning if i.sbs else "",
-            "sbs_source_1": lambda i: _to_br(i.sbs.sbs_source_1) if i.sbs else "",
-            "sbs_sutta_1": lambda i: _to_br(i.sbs.sbs_sutta_1) if i.sbs else "",
-            "sbs_example_1": lambda i: _to_br(i.sbs.sbs_example_1) if i.sbs else "",
+            "sbs_source_1": lambda i: to_br(i.sbs.sbs_source_1) if i.sbs else "",
+            "sbs_sutta_1": lambda i: to_br(i.sbs.sbs_sutta_1) if i.sbs else "",
+            "sbs_example_1": lambda i: to_br(i.sbs.sbs_example_1) if i.sbs else "",
             "sbs_chant_pali_1": lambda i: i.sbs.sbs_chant_pali_1 if i.sbs else "",
             "sbs_chant_eng_1": lambda i: i.sbs.sbs_chant_eng_1 if i.sbs else "",
             "sbs_chapter_1": lambda i: str(i.sbs.sbs_chapter_1) if i.sbs else "",
-            "sbs_source_2": lambda i: _to_br(i.sbs.sbs_source_2) if i.sbs else "",
-            "sbs_sutta_2": lambda i: _to_br(i.sbs.sbs_sutta_2) if i.sbs else "",
-            "sbs_example_2": lambda i: _to_br(i.sbs.sbs_example_2) if i.sbs else "",
+            "sbs_source_2": lambda i: to_br(i.sbs.sbs_source_2) if i.sbs else "",
+            "sbs_sutta_2": lambda i: to_br(i.sbs.sbs_sutta_2) if i.sbs else "",
+            "sbs_example_2": lambda i: to_br(i.sbs.sbs_example_2) if i.sbs else "",
             "sbs_chant_pali_2": lambda i: i.sbs.sbs_chant_pali_2 if i.sbs else "",
             "sbs_chant_eng_2": lambda i: i.sbs.sbs_chant_eng_2 if i.sbs else "",
             "sbs_chapter_2": lambda i: str(i.sbs.sbs_chapter_2) if i.sbs else "",
-            "sbs_notes": lambda i: _to_br(i.sbs.sbs_notes) if i.sbs else "",
+            "sbs_notes": lambda i: to_br(i.sbs.sbs_notes) if i.sbs else "",
             "sbs_index": lambda i: str(i.sbs.sbs_index) if i.sbs else "",
             "feedback": lambda i: get_feedback(i, "sbs"),
         },
@@ -375,10 +330,10 @@ DECKS: list[DeckSpec] = [
         source="db",
         field_map={
             **_base_db_fields(),
-            "source": lambda i: _to_br(i.sbs.discourses_source) if i.sbs else "",
-            "sutta": lambda i: _to_br(i.sbs.discourses_sutta) if i.sbs else "",
-            "example": lambda i: _to_br(i.sbs.discourses_example) if i.sbs else "",
-            "sbs_notes": lambda i: _to_br(i.sbs.sbs_notes) if i.sbs else "",
+            "source": lambda i: to_br(i.sbs.discourses_source) if i.sbs else "",
+            "sutta": lambda i: to_br(i.sbs.discourses_sutta) if i.sbs else "",
+            "example": lambda i: to_br(i.sbs.discourses_example) if i.sbs else "",
+            "sbs_notes": lambda i: to_br(i.sbs.sbs_notes) if i.sbs else "",
             "feedback": lambda i: get_feedback(i, "suttas"),
         },
     ),
@@ -396,7 +351,7 @@ DECKS: list[DeckSpec] = [
             "example": lambda i: get_example_for_class(i)[2],
             "translation": lambda i: i.sbs.class_example_translation if i.sbs else "",
             "extra": lambda i: i.sbs.class_extra if i.sbs else "",
-            "sbs_notes": lambda i: _to_br(i.sbs.sbs_notes) if i.sbs else "",
+            "sbs_notes": lambda i: to_br(i.sbs.sbs_notes) if i.sbs else "",
             "feedback": lambda i: get_feedback(i, "class"),
         },
     ),
@@ -415,14 +370,14 @@ DECKS: list[DeckSpec] = [
                 i.rt.sanskrit_root_ru_meaning if i.rt else ""
             ),
             "root_ru_meaning": lambda i: i.rt.root_ru_meaning if i.rt else "",
-            "source_1": lambda i: _to_br(i.source_1),
-            "sutta_1": lambda i: _to_br(i.sutta_1),
-            "example_1": lambda i: _to_br(i.example_1),
-            "source_2": lambda i: _to_br(i.source_2),
-            "sutta_2": lambda i: _to_br(i.sutta_2),
-            "example_2": lambda i: _to_br(i.example_2),
-            "sbs_notes": lambda i: _to_br(i.sbs.sbs_notes) if i.sbs else "",
-            "ru_notes": lambda i: _to_br(i.ru.ru_notes) if i.ru else "",
+            "source_1": lambda i: to_br(i.source_1),
+            "sutta_1": lambda i: to_br(i.sutta_1),
+            "example_1": lambda i: to_br(i.example_1),
+            "source_2": lambda i: to_br(i.source_2),
+            "sutta_2": lambda i: to_br(i.sutta_2),
+            "example_2": lambda i: to_br(i.example_2),
+            "sbs_notes": lambda i: to_br(i.sbs.sbs_notes) if i.sbs else "",
+            "ru_notes": lambda i: to_br(i.ru.ru_notes) if i.ru else "",
             "feedback": lambda i: get_feedback(i, "dps"),
         },
     ),

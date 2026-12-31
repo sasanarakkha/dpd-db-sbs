@@ -118,7 +118,7 @@ Every upstream file that needed a Russian version was copied under a suffixed na
 | `tamil_copies` | 1 | Tamil-only |
 | `inspired_by_upstream` | 26 | local files modelled on upstream but not 1:1 |
 | `modified_upstream_files` | 9 | upstream files edited in place (`db/models.py`, `pyproject.toml`, …) |
-| `unique_paths` | 90 | fork-only files |
+| `unique_paths` | 91 | fork-only files |
 
 The Russian shadows, grouped:
 

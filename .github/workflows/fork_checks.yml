@@ -183,5 +183,6 @@ jobs:
           tests/tools/test_duplicates.py \
           tests/tools/test_fork_tsv.py \
           tests/tools/test_meaning_snapshot_ru.py \
+          tests/tools/test_paths_ru_dps.py \
           tests/tools/test_sbs_table_functions.py \
           tests/tools/test_tools_for_ru_exporter.py

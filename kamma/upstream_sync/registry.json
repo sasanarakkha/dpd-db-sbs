@@ -385,12 +385,13 @@
       "divergence_reason": "Fundamental path redirection logic for RU build outputs.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`RuPaths` class mapping all upstream `ProjectPaths` constants to Russian-prefixed equivalents.",
-        "Russian-specific paths: `abbreviations_tsv_path` (reference_ru), `sets_ru_path`, `ru_components/templates/`, `fdg_dpd_ebts_js_ru_path`, `sc_pli2ru_dpd_json`, etc.",
-        "`create_dirs` logic filtered to only needed output directories."
+        "`RuPaths` inherits upstream's `ProjectPaths` and sets only the names that are Russian or have another value. `super().__init__(base_dir, create_dirs=False)` comes first, so the local values win.",
+        "Russian-specific paths: `abbreviations_tsv_path` (reference_ru), `sets_ru_path`, `ru_components/javascript/`, `ru-dpd*` files in `exporter/share/`, `fdg_dpd_ebts_js_ru_path`, `sc_pli2ru_dpd_json`, etc. Six unused `docs_*` names stay, or they would point to the English `docs/`. The other `docs_*` names, for example `docs_newsletters_md_path`, are inherited and English.",
+        "`tests/tools/test_paths_ru_dps.py` lists the names whose value differs from upstream. Add a new Russian value there too.",
+        "`create_dirs` makes only the needed output directories, not upstream's."
       ],
       "watch_for": [
-        "New upstream path constants are *silently missing* in this shadow file until ported.",
+        "New upstream path constants arrive by themselves, with the *English* value and without an error. When ported RU code writes to a path from `RuPaths`, check that the name is set here, or it overwrites the English file.",
         "All localized exporters depend on this file for output locations."
       ],
       "triple_shadow": "Both `tools/paths_ru.py` (class `RuPaths`) and `tools/paths_dps.py` (class `DPSPaths`) shadow `tools/paths.py`."
@@ -473,12 +474,14 @@
       "divergence_reason": "Fundamental path redirection for DPS/SBS build outputs.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`DPSPaths` class mapping upstream constants to SBS/DPS output directories.",
+        "`DPSPaths` is a separate class with only the names that the fork uses. It does not inherit `ProjectPaths`: only `temp_dir` is the same.",
         "SBS-specific paths: `sbs_index_path`, `class_index_path`, `ru_user_dict_path`, `anki_csvs_dir`, etc.",
-        "Paths for AI suggestion history and batch reports."
+        "Paths for AI batch files and reports.",
+        "`create_dirs` also makes `pali_class_dir` and `pali_class_grammar_dir`, which no code reads by name: the Anki exports write into these folders."
       ],
       "watch_for": [
-        "Massive divergence from `ProjectPaths`; must be updated every time a new path is added upstream."
+        "A new upstream path is missing here and stops with an error when used. Add it only when fork code needs it.",
+        "The five help TSV paths look unused, but `export_help_dps.py` reads them through a cast to `ProjectPaths`."
       ],
       "triple_shadow": "Shadows `tools/paths.py`."
     },
@@ -658,6 +661,7 @@
     "scripts/export/sbs_anki_collection_verifier.py",
     "scripts/export/sbs_anki_revert.py",
     "scripts/export/anki_csv.py",
+    "scripts/export/anki_rows_sbs.py",
     "scripts/export/dps_anki_updater.py",
     "scripts/export/list_of_words_from_txt.py",
     "scripts/export/sbs_anki_fields_check.py",

@@ -24,6 +24,14 @@ from sqlalchemy.orm import joinedload
 
 from db.db_helpers import get_db_session
 from db.models import SBS, DpdHeadword, DpdRoot
+from scripts.export.anki_rows_sbs import (
+    PARITTA_CHANTS,
+    current_date_year,
+    get_example_for_class,
+    get_feedback,
+    get_paritta_source,
+    sbs_ped_link,
+)
 from tools.clean_machine import clean_machine
 from tools.pali_sort_key import pali_sort_key
 from tools.paths import ProjectPaths
@@ -32,11 +40,6 @@ from tools.printer import printer as pr
 from tools.sbs_table_functions import SBS_table_tools, paragraphs_are_similar_sbs
 
 current_date = datetime.datetime.now(datetime.UTC).date().strftime("%m-%d")
-current_date_year = datetime.datetime.now(datetime.UTC).date().strftime("%y-%m-%d")
-
-sbs_ped_link = 'Spot a mistake? <a class="link" href="https://docs.google.com/forms/d/e/1FAIpQLScNC5v2gQbBCM3giXfYIib9zrp-WMzwJuf_iVXEMX2re4BFFw/viewform?usp=pp_url&entry.438735500'
-
-dps_link = 'Нашли ошибку? <a class="link" href="https://docs.google.com/forms/d/1iMD9sCSWFfJAFCFYuG9HRIyrr9KFRy0nAOVApM998wM/viewform?usp=pp_url&entry.438735500'
 
 
 def get_common_root_examples(root_example: str, main_verb: str) -> str:
@@ -322,14 +325,6 @@ def none_to_empty(values: list) -> list:
     return ["" if x is None else x for x in values]
 
 
-def get_feedback(i: DpdHeadword, deck_name):
-    """Get the feedback link for a given deck."""
-    if deck_name == "dps":
-        return f"""{dps_link}={i.lemma_1}&entry.1433863141={deck_name.upper()}-{current_date_year}">Пожалуйста сообщите.</a>"""
-    else:
-        return f"""{sbs_ped_link}={i.lemma_1}&entry.1433863141={deck_name.upper()}-{current_date_year}">Fix it here.</a>"""
-
-
 def get_root_info(i: DpdHeadword):
     """Get all root data with keys from a DpdHeadword object."""
     root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
@@ -399,57 +394,6 @@ def get_sbs_info(i: DpdHeadword):
     ]
 
     return sbs_info
-
-
-def get_paritta_source(i: DpdHeadword, chant_names: list[str]):
-    """Get Paritta source info from SBS info in a DpdHeadword object."""
-    sbs_sources = [i.sbs.sbs_source_1, i.sbs.sbs_source_2]
-    sbs_suttas = [i.sbs.sbs_sutta_1, i.sbs.sbs_sutta_2]
-    sbs_examples = [i.sbs.sbs_example_1, i.sbs.sbs_example_2]
-    sbs_palichants = [i.sbs.sbs_chant_pali_1, i.sbs.sbs_chant_pali_2]
-
-    for source, sutta, example, palichant in zip(
-        sbs_sources, sbs_suttas, sbs_examples, sbs_palichants
-    ):
-        if any(chant_name in palichant for chant_name in chant_names):
-            return (
-                source.replace("\n", "<br>") if source else None,
-                sutta.replace("\n", "<br>") if sutta else None,
-                example.replace("\n", "<br>") if example else None,
-            )
-
-    return None, None, None
-
-
-def get_example_for_class(sbs: SBS, i: DpdHeadword):
-    """Gets the first available (source, sutta, example) set based on priority."""
-
-    sources_priority = [
-        ("class_source", "class_sutta", "class_example"),
-        ("sbs_source_1", "sbs_sutta_1", "sbs_example_1"),
-        ("sbs_source_2", "sbs_sutta_2", "sbs_example_2"),
-        ("dhp_source", "dhp_sutta", "dhp_example"),
-        ("pat_source", "pat_sutta", "pat_example"),
-        ("vib_source", "vib_sutta", "vib_example"),
-        ("discourses_source", "discourses_sutta", "discourses_example"),
-    ]
-
-    for src_attr, sut_attr, ex_attr in sources_priority:
-        example_val = getattr(sbs, ex_attr, None)
-        if example_val:  # Prioritize if example field is non-empty
-            source_val = getattr(sbs, src_attr, None)
-            sutta_val = getattr(sbs, sut_attr, None)
-            return (
-                source_val.replace("\n", "<br>") if source_val else None,
-                sutta_val.replace("\n", "<br>") if sutta_val else None,
-                example_val.replace("\n", "<br>") if example_val else None,
-            )
-    if i.source_1:
-        return i.source_1, i.sutta_1, i.example_1
-    elif i.source_2:
-        return i.source_2, i.sutta_2, i.example_2
-    else:
-        return None, None, None
 
 
 def get_unique_example_2(sbs: SBS | None):
@@ -704,8 +648,6 @@ def parittas(dpspth, dpd_db):
     """Returns a list of rows for parittas csv."""
     pr.yellow_title("making parittas csv")
 
-    chant_names = ["Karaṇīya-metta-sutta", "Ratana-sutta", "Maṅgala-sutta"]
-
     def _is_needed(i: DpdHeadword):
         if i.sbs:
             sources = [
@@ -713,7 +655,9 @@ def parittas(dpspth, dpd_db):
                 i.sbs.sbs_chant_pali_2,
             ]
             return any(
-                chant_name in source for source in sources for chant_name in chant_names
+                chant_name in source
+                for source in sources
+                for chant_name in PARITTA_CHANTS
             )
 
     columns_names = [
@@ -737,7 +681,7 @@ def parittas(dpspth, dpd_db):
         "marks",
     ]
 
-    def parittas_row(i: DpdHeadword, chant_names) -> list[str]:
+    def parittas_row(i: DpdHeadword) -> list[str]:
         root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
         fields = [
             i.id,
@@ -751,7 +695,7 @@ def parittas(dpspth, dpd_db):
             i.rt.root_meaning if i.rt is not None else None,
             i.root_base if i.rt is not None else None,
             i.construction.replace("\n", "<br>") if i.construction else None,
-            *get_paritta_source(i, chant_names),
+            *get_paritta_source(i),
             SBS_table_tools().generate_sbs_audio(i.lemma_clean),
             current_date,
             get_feedback(i, "paritta"),
@@ -759,7 +703,7 @@ def parittas(dpspth, dpd_db):
 
         return none_to_empty(fields)
 
-    rows = (parittas_row(i, chant_names) for i in dpd_db if _is_needed(i))
+    rows = (parittas_row(i) for i in dpd_db if _is_needed(i))
     rows_list = list(rows)
     # Sort rows based on source
     sorted_rows = sorted(rows_list, key=lambda x: x[11])
@@ -855,7 +799,7 @@ def dps(dpspth, dpd_db):
         if i.example_1:
             example_set = (i.source_1, i.sutta_1, i.example_1)
         else:
-            example_set = get_example_for_class(i.sbs, i)
+            example_set = get_example_for_class(i)
         source, sutta, example = (
             value.replace("\n", "<br>") if value else None for value in example_set
         )
@@ -983,7 +927,7 @@ def classes(dpspth, dpd_db, unique_sbs_class_values):
     ]
 
     def classes_row(i: DpdHeadword) -> list[str]:
-        source, sutta, example = get_example_for_class(i.sbs, i)
+        source, sutta, example = get_example_for_class(i)
 
         fields = [
             i.id,
@@ -1264,7 +1208,7 @@ def root_phonetic_class(dpspth, dpd_db, unique_sbs_class_values):
     ]
 
     def root_phonetic_row(i: DpdHeadword) -> list[str]:
-        source, sutta, example = get_example_for_class(i.sbs, i)
+        source, sutta, example = get_example_for_class(i)
         source_2, sutta_2, example_2 = get_unique_example_2(i.sbs)
         fields = [
             i.id,

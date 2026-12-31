@@ -32,7 +32,7 @@ to registered files, RU/SBS/Tamil features, and the owner's working tools.
 | `gui2/main.py` | Port upstream features; keep the DPS tab. The webapp launcher `fast_api_utils_dps` is gone since 2026-12-23 | April D3, July D5, November D4, December |
 | Personal `gui2/data/*_deva.json` files | Never overwrite; only these files, not the whole folder | 1 June A.2 |
 | English-only extras (RSS feed, English-branded docs header) | Skip on RU/SBS surfaces | 1 June |
-| New upstream path attributes unused locally | Do not copy into `paths_ru.py` / `paths_dps.py` | 1 June |
+| New upstream path attributes unused locally | Do not copy into `paths_dps.py`; `paths_ru.py` inherits them since 2026-12-31 (#65) | 1 June |
 | Upstream drops a dependency a local file uses | Port the file as upstream did, or retire it if unused | November D5 |
 | Upstream retires a build step or submodule | Mirror upstream's replacement in RU scripts and workflows | November D8 |
 | Optional cosmetic refactors not in the upstream diff | Skip | 12 June 2d |

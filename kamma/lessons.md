@@ -67,3 +67,6 @@
 - 2026-12-31 [POSITIVE] Saving 352 pages before the change and comparing them after it proved that 23 deletions changed nothing, and a reviewer who thought about the running server found the only real problem.
 - 2026-12-31 [POSITIVE] A reviewer who broke the new module on purpose found that the tests passed with the template folders in the wrong order; for each design decision in a plan, try the fault that reverses it.
 - 2026-12-31 [BEHAVIOR] A privacy scan reported "no matches" because zsh passed the file list as one name; give a scan a planted hit before trusting a clean result.
+- 2026-12-31 [POSITIVE] A name search called two path names unused, but `create_dirs` used them to make folders that other scripts write into; before deleting a path name, check what its folder creation gives to others.
+- 2026-12-31 [POSITIVE] Saving the output of all Anki CSVs and decks before merging duplicate functions turned "the copies differ" into exact numbers, and the owner could decide at once.
+- 2026-12-31 [WORKFLOW] A fault trial in a copied folder first gave false results (missing data files, stale bytecode, or the repo's own modules imported); run the copy without a fault first and expect green.

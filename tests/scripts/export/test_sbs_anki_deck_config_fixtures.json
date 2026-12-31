@@ -208,7 +208,7 @@
       "output": [
         "MN107",
         "gaṇakamoggallānasuttaṃ",
-        "vicikicchaṃ pahāya tiṇṇavicikiccho viharati <b>akathaṃkathī</b> kusalesu dhammesu, vicikicchāya cittaṃ parisodhesiṃ."
+        "vicikicchaṃ pahāya tiṇṇavicikiccho viharati <b>akathaṃkathī</b> kusalesu dhammesu, vicikicchāya cittaṃ parisodheti."
       ]
     },
     "82": {
@@ -233,12 +233,12 @@
     },
     "2": {
       "lemma_1": "a 2.1",
-      "has_sbs": true,
+      "has_sbs": false,
       "has_source_1": true,
       "output": [
-        "VIN1.2.1",
-        "sukkavissaṭṭhisikkhāpadaṃ",
-        "saṅgh'ādiseso'ti saṅgho'va tassā āpattiyā parivāsaṃ deti, mūlāya paṭikassati, mānattaṃ deti, <b>a</b>bbheti, na sambahulā, na ekapuggalo. tena vuccati, saṅgh'ādiseso'ti."
+        "",
+        "",
+        ""
       ]
     }
   },
