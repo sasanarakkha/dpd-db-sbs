@@ -43,6 +43,8 @@ Spec: `spec.md` in this folder. Codes such as D1 refer to it.
   macOS runner, ask the owner whether to use another runner.
   Run 52917592842 of 2026-12-31 got no macOS runner either. Owner: "do gittests on linux always". Switched to
   `ubuntu-latest`.
+  First Linux run (52920318467): the registry named the ten files of 5.3. Entries removed; the check on this computer
+  could not see it, because the files are still on disk.
 - [x] **5.10 (T4)** At the next release: → verify: the disk cleanup step is green.
   Moved to the small steps in `kamma/roadmap.md`, 2026-12-31 (owner).
 - [x] **5.11 (G)** Owner decides: give up the Anki build on GitHub, or keep it for later? If it is given up, check each file
