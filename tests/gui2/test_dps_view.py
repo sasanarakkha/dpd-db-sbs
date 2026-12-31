@@ -31,6 +31,8 @@ from gui2.dps_test_manager import DpsTestManager
 from gui2.dps_view import DpsView
 from gui2.example_stash_manager import ExampleStashManager
 from gui2.paths import Gui2Paths
+from tools.cst_source.models import CstSourceSuttaExample
+from tools.fork_tsv import read_tsv, write_tsv
 from tools.paths_dps import DPSPaths
 
 FILTERS: list[tuple[str, list[str]]] = [
@@ -442,6 +444,27 @@ def test_a_pass2add_save_leaves_the_last_dps_example_alone(stashes: Stashes) -> 
     assert dps.last_example == {"source": "SN1.1", "chapter": "Homage"}
 
 
+def test_a_stash_that_cannot_be_written_is_only_printed(tmp_path: Path) -> None:
+    (tmp_path / "file").write_text("", encoding="utf-8")
+    manager = DpsExampleStashManager(stash_path=tmp_path / "file" / "stash.json")
+
+    manager.stash("class", {"example": "eko"})
+
+    assert manager.stash_data["class"] == {"example": "eko"}
+
+
+def test_a_failed_stash_write_keeps_the_old_file(tmp_path: Path) -> None:
+    path = tmp_path / "stash.json"
+    DpsExampleStashManager(stash_path=path).last_example = {"example": "old"}
+
+    broken: Any = {"example": "new", "chapter": object()}  # stops the write halfway
+    with pytest.raises(TypeError):
+        DpsExampleStashManager(stash_path=path).last_example = broken
+
+    assert DpsExampleStashManager(stash_path=path).last_example == {"example": "old"}
+    assert [file.name for file in tmp_path.iterdir()] == ["stash.json"]
+
+
 # --- Tests that must pass before a save ---
 
 TESTS_TSV = Path("db_tests/dps_internal_tests.tsv")
@@ -477,6 +500,58 @@ def test_readable_tests_still_load() -> None:
 
     assert manager.load_tests()
     assert manager.load_error == ""
+
+
+@pytest.mark.parametrize("cut", ["between cells", "inside the last cell"])
+def test_a_cut_off_last_row_is_reported(tmp_path: Path, cut: str) -> None:
+    content = TESTS_TSV.read_bytes().rstrip()
+    path = tmp_path / "tests.tsv"
+    path.write_bytes(
+        content[: content.rindex(b"\t")] if cut == "between cells" else content[:-1]
+    )
+    manager = _test_manager(path)
+
+    assert manager.load_tests() == []
+    assert manager.load_error.startswith("cannot read tests.tsv: ")
+
+
+@pytest.mark.parametrize("damaged", ["[1, 2", "5"])
+def test_damaged_exceptions_are_reported(tmp_path: Path, damaged: str) -> None:
+    path = tmp_path / "tests.tsv"
+    rows = read_tsv(TESTS_TSV)
+    rows[1][rows[0].index("exceptions")] = damaged
+    write_tsv(path, rows)
+    manager = _test_manager(path)
+
+    assert manager.load_tests() == []
+    assert "line 2 has damaged exceptions" in manager.load_error
+
+
+def test_a_failed_write_keeps_the_old_tests(tmp_path: Path) -> None:
+    path = tmp_path / "tests.tsv"
+    path.write_bytes(TESTS_TSV.read_bytes())
+    manager = _test_manager(path)
+    manager.load_tests()
+
+    class Broken:
+        def __str__(self) -> str:
+            raise ValueError("stops the write halfway")
+
+    broken: Any = Broken()
+    manager.current_tests[-1].iterations = broken
+
+    assert not manager.save_tests()
+    assert path.read_bytes() == TESTS_TSV.read_bytes()
+
+
+def test_saving_unchanged_tests_changes_nothing(tmp_path: Path) -> None:
+    path = tmp_path / "tests.tsv"
+    path.write_bytes(TESTS_TSV.read_bytes())
+    manager = _test_manager(path)
+    manager.load_tests()
+
+    assert manager.save_tests()
+    assert path.read_bytes() == TESTS_TSV.read_bytes()
 
 
 def test_an_exception_that_cannot_be_saved_is_reported(tmp_path: Path) -> None:
@@ -570,3 +645,110 @@ def test_the_tool_rows_wrap_and_enter_keeps_the_bold_field(
     assert example_field._actions_row.wrap
     assert example_field.bold_field.shift_enter
     assert example_field.bold_field.max_lines == 1
+
+
+def test_a_second_search_forgets_the_example_chosen_before(
+    example_field: DpsExampleField, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    event: Any = SimpleNamespace(control=SimpleNamespace(value="0"))
+    monkeypatch.setattr(DpsExampleField, "page", MagicMock())
+    example_field.cst_examples = [CstSourceSuttaExample("DN1", "a", "new sentence")]
+    example_field.update_example_index(event)
+
+    example_field.choose_example()
+    dialog = example_field.choose_example_dialog
+    dialog.open = True
+    example_field.click_choose_example_ok(event)
+
+    assert dialog.open
+
+
+ClassField = tuple[DpsExampleField, dict[str, ft.TextField]]
+
+
+@pytest.fixture
+def class_field(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ClassField:
+    """The class example of a word, with all its fields filled."""
+    form = {
+        "dps_class_source": ft.TextField(value="AN4.114"),
+        "dps_class_sutta": ft.TextField(value="nāgasuttaṃ"),
+        "dps_class_example": ft.TextField(value="rañño <b>nāgo</b>"),
+        "dps_class_example_translation": ft.TextField(value="a king's elephant"),
+        "dps_class_extra": ft.TextField(value="extra"),
+        "dps_class_anki": ft.TextField(value="18"),
+    }
+    toolkit: Any = MagicMock()
+    dps_fields: Any = SimpleNamespace(fields=form)
+    stash = DpsExampleStashManager(stash_path=tmp_path / "stash.json")
+    field = DpsExampleField(
+        MagicMock(), "dps_class_example", dps_fields, toolkit, stash_manager=stash
+    )
+    monkeypatch.setattr(DpsExampleField, "page", MagicMock())
+    return field, form
+
+
+def _load(field: DpsExampleField, button: str, stashed: dict[str, str]) -> None:
+    event: Any = None
+    if button == "Reload":
+        field._stash.stash_shared_example(stashed)
+        field._click_reload_example(event)
+    else:
+        field._stash.last_example = stashed
+        field._click_last_example(event)
+
+
+@pytest.mark.parametrize("button", ["Reload", "Last"])
+def test_another_sentence_takes_no_old_translation(
+    class_field: ClassField, button: str
+) -> None:
+    field, form = class_field
+
+    _load(field, button, {"source": "DHP314", "example": "akataṃ dukkaṭaṃ seyyo"})
+
+    assert {name: control.value for name, control in form.items()} == {
+        "dps_class_source": "DHP314",
+        "dps_class_sutta": "",
+        "dps_class_example": "akataṃ dukkaṭaṃ seyyo",
+        "dps_class_example_translation": "",
+        "dps_class_extra": "",
+        "dps_class_anki": "",
+    }
+
+
+def test_a_stash_with_an_empty_example_takes_no_old_translation(
+    class_field: ClassField,
+) -> None:
+    """Pass2Add can stash a source without an example."""
+    field, form = class_field
+
+    _load(field, "Reload", {"source": "DHP314", "example": ""})
+
+    assert form["dps_class_source"].value == "DHP314"
+    assert form["dps_class_example"].value == ""
+    assert form["dps_class_example_translation"].value == ""
+    assert form["dps_class_anki"].value == ""
+
+
+@pytest.mark.parametrize("button", ["Reload", "Last"])
+def test_the_same_sentence_keeps_its_translation(
+    class_field: ClassField, button: str
+) -> None:
+    field, form = class_field
+
+    _load(field, button, {"source": "AN4.114", "example": "rañño <b>nāgo</b>"})
+
+    assert form["dps_class_example_translation"].value == "a king's elephant"
+    assert form["dps_class_extra"].value == "extra"
+    assert form["dps_class_anki"].value == "18"
+
+
+def test_an_empty_example_keeps_a_translation_typed_first(
+    class_field: ClassField,
+) -> None:
+    field, form = class_field
+    form["dps_class_example"].value = ""
+
+    _load(field, "Reload", {"source": "DHP314", "example": "akataṃ dukkaṭaṃ seyyo"})
+
+    assert form["dps_class_example"].value == "akataṃ dukkaṭaṃ seyyo"
+    assert form["dps_class_example_translation"].value == "a king's elephant"

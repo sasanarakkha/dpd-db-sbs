@@ -1,6 +1,8 @@
+> **Not approved:** confirm with the user before you start.
+
 # Plan: Copy less code from upstream
 
-Spec: `spec.md` in this folder. Codes such as E2 refer to it. Status: draft, not approved.
+Spec: `spec.md` in this folder. Codes such as E2 refer to it.
 
 ## Working rules
 
@@ -26,7 +28,7 @@ changes named in the thread.
   exist in `ProjectPaths` with another value.
   → verify: print all paths before and after; only removed names differ.
 - [ ] **6.3 Help exporters (E5).** → verify: the help entries are identical after #62.
-- [ ] **6.4 DPS GUI classes (E4).** After `20261223_auto_bold_examples`. Stash manager, then database helpers, then test
+- [ ] **6.4 DPS GUI classes (E4).** After `20261223_auto_bold_examples` and `20261231_small_fixes`. Stash manager, then database helpers, then test
   dialogs, then the example field. Stop if upstream's class has to be edited.
 - [ ] **6.5 Anki rows (E6).** Compare both versions of each function and ask the owner which result is right where they
   differ.

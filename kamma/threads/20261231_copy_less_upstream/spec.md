@@ -1,11 +1,12 @@
+> **Not approved:** confirm with the user before you start.
+
 # Spec: Copy less code from upstream
 
-- **Status:** draft, not approved. Nothing below is implemented.
 - **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/65
 - **Origin:** audit of the fork-local code (parent issue #66), 2026-12-25 at commit `0068412a3`.
 - **Needs:** #60 (done), #61, #62; #52 for path files and help pages. **Tier:** Pro.
 - **Plan:** `plan.md` in this folder.
-- **To start:** move this folder to `kamma/threads/` after approval.
+- **Moved 2026-12-31** from the draft `7_20261227_copy_less_upstream`.
 
 **How sure each finding is**
 - **[V]** read in the source or measured in the live database (read-only) by the main session.
@@ -16,6 +17,8 @@ No finding was reproduced against Anki or the live database. The failure cases c
 ## Relation to other open work
 
 - `20261223_auto_bold_examples` changes the DPS example field. Do E4 after it.
+- `20261231_small_fixes` changes the same DPS files. Do E4 after it.
+- `20261231_fork_cleanup` deletes unused code. Do it before this thread.
 - `20261223_epitaka-ru` touches `make_ru_dpd.sh` and `tools_for_ru_exporter.py`. Do E3 and E5 after it.
 
 ## E. Structure

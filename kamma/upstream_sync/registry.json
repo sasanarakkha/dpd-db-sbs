@@ -65,6 +65,7 @@
       "sync_rule": "DISCUSS",
       "local_changes": [
         "No webapp server is started, as upstream since `6cfeac4dd`. The fork's launcher call was removed on 2026-12-23, when the DPS tab moved to `gui2/dps_preview.py`; `tools/fast_api_utils_dps.py` is now `archive/dps/tools/fast_api_utils_dps.py`. For the RU/SBS webapp run `scripts/cl_dps/dpd-webapp`.",
+        "`apply_flet_patch()` from `gui2/flet_patch_dps.py` is called at module level, before the font scaling: in Flet 1.0 a late answer for a removed control ends the connection and the app freezes. Flet 1.1.0 has the fix: when upstream updates Flet, delete the call, the file, its test and its line in `fork_checks.yml`. `tests/gui2/test_flet_patch_dps.py` fails then as a reminder.",
         "DPS tab: \"DPS\" is the last `TAB_LABELS` entry (index 17), 17 is in `_WARMUP_TAB_ORDER`, and `_view_builders[17]` is `self._make_dps`, which imports `DpsView` locally.",
         "Runtime font scaling patch (module level, after all imports, before `class App`): patches `ft.Text.__init__`, `ft.TextStyle.__init__`, `ft.TextField.__init__`, and `ft.Dropdown.__init__` via `_make_font_scaler` to multiply `size=` / `text_size=` kwargs by `_DPS_FONT_SCALE = 1.4` (using `round()`). No exclusions — all tabs are scaled uniformly. Adjust `_DPS_FONT_SCALE` in `main.py` to retune the app-wide font size. Also patches `DpdTextField.__init__` (post-init): sets `text_size = round(14 * _DPS_FONT_SCALE)` when `text_size is None`, covering fields that omit an explicit `text_size`. DPS files (`dps_view.py`, `dps_fields.py`, `dps_field_mapping.py`) were normalized to upstream-matching explicit sizes (`text_size=14`, `size=12`, etc.) so the global scale renders them at a consistent visual size.",
         "Theme follows the OS light/dark setting (`App.__init__`, line ~153): `page.theme = ft.Theme(font_family=\"Inter\")`, `page.dark_theme = ft.Theme(font_family=\"Inter\")`, `page.theme_mode = ft.ThemeMode.SYSTEM`. Upstream sets `page.theme` with the Inter font and hard-codes `page.theme_mode = ft.ThemeMode.DARK` (its editor colours, including the field border constant in `ui_utils`, were chosen against a dark ground). After each sync re-apply the `dark_theme` line and `ThemeMode.SYSTEM`.",
@@ -536,9 +537,9 @@
       "divergence_reason": "Runs the same PopUpMixin test-runner pattern against DpsView and a string-values dict with DPS-only test loading/saving, diverging from upstream's toolkit-delegated DpdHeadword-based manager.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`DpsTestManager.__init__(self, db)` loads tests directly from `DPSPaths().internal_tests_path` via `load_tests`, instead of delegating to a toolkit `DbTestManager`. An unreadable or empty file sets `load_error` and the run fails.",
+        "`DpsTestManager.__init__(self, db)` loads tests directly from `DPSPaths().internal_tests_path` via `load_tests`, instead of delegating to a toolkit `DbTestManager`. An unreadable or empty file, or one with a cut-off row or a damaged `exceptions` cell, sets `load_error` and the run fails.",
         "`run_all_tests(self, ui: DpsView, values: dict[str, str])` operates on a string-values dict and `DpsView`, not a `DpdHeadword` object / `Pass2AddView`; `integrity_check` validates tests against `dps_field_mapping` keys.",
-        "Adds methods absent upstream: `save_tests` (returns whether the file was written), `add_exception` (reaches every test of the given name), `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
+        "Adds methods absent upstream: `save_tests` (returns whether the file was written; writes through `tools.fork_tsv.write_tsv`, so a failed write keeps the old file), `add_exception` (reaches every test of the given name), `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
         "Defines `IntegrityFailure` / `TestFailure` as local `NamedTuple`s (upstream imports them from `db_tests.db_tests_manager`); `_handle_open_test_file` opens with VSCode `code` rather than LibreOffice."
       ],
       "watch_for": [
@@ -619,6 +620,7 @@
     "exporter/kindle/ru_components/README.md",
     "exporter/webapp/static/tabs.js",
     "gui2/dps_db_helpers.py",
+    "gui2/flet_patch_dps.py",
     "gui2/dps_ai_service.py",
     "gui2/dps_process_additions.py",
     "gui2/dps_process_corrections.py",
@@ -1275,7 +1277,8 @@
       "sync_rule": "PORT",
       "local_changes": [
         "`DpsExampleField(DpdExampleField)` subclass: `__init__` takes a shared `stash_manager` (`DpsExampleStashManager`), adds `archived_example_index`, and bypasses `super().__init__()` by calling `ft.Column.__init__` directly.",
-        "`get_fields()` is fully replaced (and renamed `get_fields_dps()` — the DPS override's `dict[str, ft.TextField | None]` return is LSP-incompatible with the base tuple signature) to return a dict parsing DPS multi-type field names (`dps_sbs_example_1`, `dps_dhp_example`, …) into source/sutta/example/chant/chapter; stash/reload/last all operate in dict format (`_handle_last_control_blur`, `_click_stash_example`, `_click_reload_example`, `_click_last_example`).",
+        "`get_fields()` is fully replaced (and renamed `get_fields_dps()` — the DPS override's `dict[str, ft.TextField | None]` return is LSP-incompatible with the base tuple signature) to return a dict parsing DPS multi-type field names (`dps_sbs_example_1`, `dps_dhp_example`, …) into source/sutta/example/chant/chapter; stash/reload/last all operate in dict format (`_handle_last_control_blur`, `_click_stash_example`, `_click_reload_example`, `_click_last_example`). \"Reload\" and \"Last\" go through `_load_stashed`: with another sentence, or an empty one from Pass2Add, it clears the fields missing in the stash.",
+        "`choose_example` clears `example_index` before it opens the dialog, so that OK does not take the choice of an earlier search. Upstream does not do this yet; drop the override if it does.",
         "New SBS archive flow: `_click_arch_example` + `_handle_archive_example` (reads the `sbs_archive` TSV) + `paragraphs_are_similar_sbs` (SequenceMatcher), plus the `_swap_examples` helper.",
         "Action buttons differ (adds \"Clean\" and \"Arch\"); `clean_text` / `click_clean_example` strip `<b>`/`</b>` tags and drop upstream's THA/THI expansions and \"Add '-\" logic.",
         "Handlers are passed as `cast(Handler, ...)`: type-only, because the inherited ones take the general `ControlEvent`."
@@ -1293,7 +1296,8 @@
       "local_changes": [
         "`__init__` drops the required `toolkit: ToolKit` dependency (optional `toolkit=None`). `DpsFields` passes `DPSPaths.example_stash_json_path`; only without a path does it use `Gui2Paths().example_stash_json_path`.",
         "The \"Stash\" slot is shared with Pass2Add: `stash_shared_example` also writes source, sutta and example to `toolkit.example_stash_manager`, and `reload_shared_example` reads them from there. The own file keeps \"Last\" and the DPS-only fields (chant, translation).",
-        "`stash(key, fields_dict: dict[str, str])` stores a many-field dict, and `reload` / `last_example` return `Optional[dict[str, str]]` instead of upstream's `(source, sutta, example)` tuple."
+        "`stash(key, fields_dict: dict[str, str])` stores a many-field dict, and `reload` / `last_example` return `Optional[dict[str, str]]` instead of upstream's `(source, sutta, example)` tuple.",
+        "`_save` writes a temporary file and then replaces the old one, so a failed write keeps the old stash."
       ],
       "watch_for": [
         "Upstream changes to `_load` / `_save` / `stash_shared_example` / `reload_shared_example` logic should be ported, adapting the tuple↔dict payload difference.",

@@ -58,3 +58,5 @@
 - 2026-12-30 [CONFUSION] The edit-db guide told the agent to remind the owner of a backup that `rebuild_db.sh` already offers before every rebuild; read the script that would lose the data before writing a reminder about it.
 - 2026-12-30 [WORKFLOW] The hook against bare test runs also blocks a command that only mentions the test tool in its text; put such edits into a script file or use the edit tool.
 - 2026-12-30 [POSITIVE] Breaking the new script in eight ways and running its tests each time took half a minute and showed which behaviour the tests really guard.
+- 2026-12-31 [BEHAVIOR] Asked the owner to test six things that the agent could check alone with a cloned database, the running web app and gui2 in a hidden browser.
+- 2026-12-31 [POSITIVE] Running the real gui2 app in a hidden browser on a clone showed a frozen connection that no unit test had found, and running it with and without the patch side by side proved the cause.

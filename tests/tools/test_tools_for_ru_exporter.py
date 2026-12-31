@@ -362,3 +362,32 @@ def test_populate_set_ru_with_missing():
     test_dict = {"NONEXISTENT_SET_XYZ": {"set_ru": ""}}
     result = populate_set_ru_and_check_errors(test_dict)
     assert result == f["errors"]
+
+
+def test_ru_replace_abbreviations_inflect_keeps_pali_in_heading():
+    html = (
+        "<p class='heading'><b>sandhi ¹</b> is <b>i masc</b> "
+        "declension (like <b>ve</b>)</p>"
+    )
+
+    result = ru_replace_abbreviations(html, "inflect")
+
+    assert "<b>sandhi ¹</b> это " in result
+    assert "как <b>ve</b>" in result
+    assert "masc" not in result
+
+
+def test_ru_replace_abbreviations_inflect_keeps_pali_in_cells():
+    html = (
+        "<table class='inflection'><tr><th>instr</th>"
+        "<td title='masc instr pl'>pañc<b>abhi</b><br>pañc<b>ahi</b></td>"
+        "<td title='masc nom sg'><span class='gray'>pos<b>o</b></span></td></tr></table>"
+    )
+
+    result = ru_replace_abbreviations(html, "inflect")
+
+    assert ">pañc<b>abhi</b><br>pañc<b>ahi</b></td>" in result
+    assert "<span class='gray'>pos<b>o</b></span></td>" in result
+    # the row label and the hover text are still translated
+    assert "instr" not in result
+    assert "masc" not in result

@@ -8,6 +8,7 @@ git checkout sbs-ru
 answer=$(uv run tools/ask.py -c cyan "Backup Ru and SBS tables? [y/n] ")
 backup_warning="No backup was made: edits made since the last backup will be lost. "
 if [ "$answer" = "y" ]; then
+    uv run python scripts/change_in_db/delete_empty_sbs_rows.py
     db/backup_tsv/backup_dps.py
     backup_warning=""
 fi

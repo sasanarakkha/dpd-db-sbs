@@ -123,10 +123,11 @@ Issue: https://github.com/sasanarakkha/dpd-db-sbs/issues/63. Spec: `spec.md` in 
 
 ## Leftovers
 
-New thread = `kamma/threads/20261228_fork_ci_checks_leftovers/`.
+New thread = `kamma/threads/20261228_fork_ci_checks_leftovers/`, merged on 2026-12-31 into
+`kamma/threads/20261231_fork_cleanup/` (items 1-4) and `kamma/threads/20261228_sync_audit_fixes_leftovers/` (item 5).
 
 - 45 full-rule lint errors in 17 fork files and 7 unformatted files. **Dropped:** each is fixed when the file is next edited.
-- Real git merges for the sync (C4 in `spec.md`). **Done:** parked in `kamma/drafts/7_20261227_copy_less_upstream/plan.md`.
+- Real git merges for the sync (C4 in `spec.md`). **Done:** parked in `kamma/threads/20261231_copy_less_upstream/plan.md`.
 - Missing docs files (R7). **Done:** open item in `kamma/upstream_sync/docs_translation_queue.md`.
 - Issue #63 links to the old draft folder. **Done:** the finalize comment gives the new location.
 - 6 failing and 5 broken fork test files. **Saved:** new thread, items 2 and 3.

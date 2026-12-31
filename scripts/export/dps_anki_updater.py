@@ -402,7 +402,7 @@ def update_deck(col, note, i, data, deck_dict, model_dict):
             card = data["card"]
             card.did = deck_dict[new_deck]
             card.queue = 0
-            card.lapse = 0
+            card.lapses = 0
             card.due = 0
             col.update_card(card)
 

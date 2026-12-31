@@ -9,6 +9,7 @@ anki_patimokkha.csv in anki_csvs_dir.
 
 import csv  # For csv.QUOTE_MINIMAL
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
@@ -152,10 +153,11 @@ def _write_field_list(df_processed: pd.DataFrame, sbs_anki_style_dir: Path) -> N
         file.write("\n```\n")
 
 
-def process_patimokkha_csv() -> None:
+def process_patimokkha_csv() -> bool:
     """
     Main processing function.
     Reads the source TSV, applies transformations, and writes the output CSV.
+    Returns False if the TSV cannot be read or the CSV cannot be written.
     """
     input_csv_path = dpspth.pat_source_path
     output_csv_path = dpspth.anki_csvs_dir / "anki_patimokkha.csv"
@@ -166,10 +168,10 @@ def process_patimokkha_csv() -> None:
         df = pd.read_csv(input_csv_path, sep="\t", dtype=str, keep_default_na=False)
     except FileNotFoundError:
         pr.red(f"Input TSV file not found at '{input_csv_path}'")
-        return
+        return False
     except (pd.errors.ParserError, OSError, UnicodeDecodeError) as e:
         pr.red(f"Error reading TSV '{input_csv_path}': {e}")
-        return
+        return False
 
     if df.empty:
         pr.amber(
@@ -200,12 +202,16 @@ def process_patimokkha_csv() -> None:
         pr.green(f"Successfully processed CSV and saved to '{output_csv_path}'")
     except OSError as e:
         pr.red(f"Error writing processed CSV to '{output_csv_path}': {e}")
+        return False
 
     _write_field_list(df_processed, dpspth.sbs_anki_style_dir)
+    return True
 
 
 if __name__ == "__main__":
     pr.tic()
     pr.green_title("Processing patimokkha CSV for Anki...")
-    process_patimokkha_csv()
+    ok = process_patimokkha_csv()
     pr.toc()
+    if not ok:
+        sys.exit(1)

@@ -13,6 +13,7 @@ from gui2.ai_search_window import launch_ai_search_window
 from gui2.contributor_tabs import allowed_tabs, resolve_extra_tabs
 from gui2 import server_lifecycle
 from gui2.dpd_fields_classes import DpdTextField
+from gui2.flet_patch_dps import apply_flet_patch
 from gui2.shortcuts_dialog import ShortcutGroup, build_shortcuts_dialog
 from gui2.toolkit import ToolKit
 from gui2.ui_utils import cancel_top_dialog, is_dialog_open, show_global_snackbar
@@ -21,6 +22,9 @@ from tools.server_mode import is_headless_server
 
 if TYPE_CHECKING:
     from gui2.filter_tab_view import FilterTabView
+
+# DPS local: an answer for a removed control must not freeze the app
+apply_flet_patch()
 
 # DPS local: runtime font scaling — adjust _DPS_FONT_SCALE to retune
 _DPS_FONT_SCALE: float = 1.4

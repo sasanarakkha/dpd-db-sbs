@@ -22,7 +22,8 @@
   `/edit-db` (`kamma/edits/guide.md`).
 - `uv run python scripts/change_in_db/class_relation.py`
 - `uv run python scripts/change_in_db/copy_examples.py`
-- `uv run python scripts/change_in_db/delete_empty_sbs_rows.py` (`--dry-run` only counts)
+- `uv run python scripts/change_in_db/delete_empty_sbs_rows.py` (`--dry-run` only counts). Also run by
+  `scripts/bash/rebuild_db.sh` just before the backup.
 - `uv run python scripts/change_in_db/dhp_examples_copy.py`
 - `uv run python scripts/change_in_db/example_cleanup.py`
 - `uv run python scripts/change_in_db/fill_dhp_examples.py`

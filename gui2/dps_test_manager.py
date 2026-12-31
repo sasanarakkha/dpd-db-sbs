@@ -2,7 +2,7 @@
 import csv
 import re
 import subprocess
-from json import dumps
+from json import dumps, loads
 from typing import NamedTuple
 
 import flet as ft
@@ -11,6 +11,7 @@ from db_tests.db_tests_manager import InternalTestRow
 from gui2.dps_view import DpsView
 from gui2.mixins import PopUpMixin
 from gui2.ui_utils import request_focus
+from tools.fork_tsv import write_tsv
 from tools.paths_dps import DPSPaths
 
 
@@ -56,11 +57,21 @@ class DpsTestManager(PopUpMixin):
         self.load_error = ""
         try:
             with open(self.tests_path, newline="", encoding="utf-8") as csvfile:
-                reader = csv.DictReader(csvfile, delimiter="\t")
+                reader = csv.DictReader(csvfile, delimiter="\t", strict=True)
                 if reader.fieldnames:
                     self.fieldnames = list(reader.fieldnames)
                 self.current_tests = []
                 for row in reader:
+                    if None in row.values():
+                        raise ValueError(f"line {reader.line_num} is cut off")
+                    # InternalTestRow would turn a damaged cell into an empty
+                    # list, and the next save would write that
+                    try:
+                        _ = [int(i) for i in loads(row["exceptions"] or "[]")]
+                    except (ValueError, TypeError) as ex:
+                        raise ValueError(
+                            f"line {reader.line_num} has damaged exceptions"
+                        ) from ex
                     # Reorder the row to match InternalTestRow constructor parameters
                     reordered_row = {
                         "test_name": row["test_name"],
@@ -474,7 +485,8 @@ class DpsTestManager(PopUpMixin):
     def save_tests(self) -> bool:
         """Saves the current state of current_tests back to the TSV file.
 
-        Returns `True` only when the file was written."""
+        Returns `True` only when the file was written; a failed write keeps the old
+        file."""
         if not self.current_tests:
             print("No tests loaded, nothing to save.")
             return False
@@ -482,30 +494,21 @@ class DpsTestManager(PopUpMixin):
         fieldnames = self.fieldnames
 
         try:
-            with open(self.tests_path, "w", newline="", encoding="utf-8") as csvfile:
-                writer = csv.DictWriter(
-                    csvfile,
-                    delimiter="\t",
-                    fieldnames=fieldnames,
-                    quoting=csv.QUOTE_ALL,
-                )
-                writer.writeheader()
-                for test_row in self.current_tests:
-                    # Create a dictionary representation for writing
-                    row_dict = {}
-                    for field in fieldnames:
-                        # Get value, default to empty string if not present
-                        value = getattr(test_row, field, "")
-                        # Serialize exceptions list to JSON string
-                        if field == "exceptions":
-                            exceptions_list = (
-                                list(value) if isinstance(value, (list, set)) else []
-                            )
-                            row_dict[field] = dumps(exceptions_list, ensure_ascii=False)
-                        else:
-                            row_dict[field] = value
-
-                    writer.writerow(row_dict)
+            rows: list[list[object]] = [list(fieldnames)]
+            for test_row in self.current_tests:
+                row: list[object] = []
+                for field in fieldnames:
+                    # Get value, default to empty string if not present
+                    value = getattr(test_row, field, "")
+                    # Serialize exceptions list to JSON string
+                    if field == "exceptions":
+                        exceptions_list = (
+                            list(value) if isinstance(value, (list, set)) else []
+                        )
+                        value = dumps(exceptions_list, ensure_ascii=False)
+                    row.append(value)
+                rows.append(row)
+            write_tsv(self.tests_path, rows)
         except IOError as e:
             print(f"Error saving tests to {self.tests_path}: {e}")
             return False

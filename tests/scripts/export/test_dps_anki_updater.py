@@ -116,3 +116,24 @@ def test_word_with_a_note_but_no_deck_is_counted_as_deleted(
     )
 
     assert summary == {"added": 0, "updated": 0, "changed deck": 0, "deleted": 1}
+
+
+def test_changing_deck_resets_the_lapses() -> None:
+    card = SimpleNamespace(did=1, queue=2, lapses=5, due=100)
+    note = SimpleNamespace(mid=1)
+    col = SimpleNamespace(update_note=lambda n: None, update_card=lambda c: None)
+    word = FakeHeadword()
+    word.sbs = FakeSBS()
+    word.sbs.class_anki = "Class"
+
+    moved = dps_anki_updater.update_deck(
+        col,
+        note,
+        word,
+        {"did": 1, "card": card},
+        {1: "Old", "Pali": 2},
+        {"Pali": 7},
+    )
+
+    assert moved
+    assert card.lapses == 0

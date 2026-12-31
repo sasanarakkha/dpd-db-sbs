@@ -62,6 +62,7 @@ jobs:
           tests/gui2/test_dps_process_additions.py \
           tests/gui2/test_dps_process_corrections.py \
           tests/gui2/test_dps_view.py \
+          tests/gui2/test_flet_patch_dps.py \
           tests/kamma_tests/improve/test_archive_check.py \
           tests/kamma_tests/improve/test_precommit_gate.py \
           tests/kamma_tests/translate/test_ai_check_russian_meanings.py \

@@ -21,6 +21,15 @@ rupth = RuPaths()
 abbreviations_dict = None
 compiled_patterns = None
 
+# in an inflection table: the headword and the example word in the heading,
+# and the inflected forms in the cells
+PALI_IN_INFLECTION_TABLE = re.compile(
+    r"(?:(?<=<p class='heading'>)|(?<=like ))<b>.*?</b>"
+    r"|>(?:(?!</?t[dhr]\b).)*</td>",
+    re.DOTALL,
+)
+PALI_PLACEHOLDER = "\0"
+
 
 def make_ru_meaning(i: DpdHeadword) -> str:
     """Uses only DpdHeadword input. Compile html of ru_meaning and literal meaning, or return ru_meaning_raw.
@@ -119,7 +128,7 @@ def make_ru_meaning_for_ebook(i: DpdHeadword, ru: Russian) -> str:
         return ""
 
 
-def ru_replace_abbreviations(value: str, kind: str = "meaning") -> str:
+def _replace_abbreviations(value: str, kind: str) -> str:
     """
     Replace abbreviations in the given value based on the specified kind.
     """
@@ -210,6 +219,22 @@ def ru_replace_abbreviations(value: str, kind: str = "meaning") -> str:
             continue
         value = pattern.sub(abbreviations_dict[abbr], value)
 
+    return value
+
+
+def ru_replace_abbreviations(value: str, kind: str = "meaning") -> str:
+    """
+    Replace abbreviations in the given value based on the specified kind.
+    In an inflection table, the Pāḷi words are kept as they are.
+    """
+    if kind != "inflect":
+        return _replace_abbreviations(value, kind)
+
+    pali_parts: list[str] = PALI_IN_INFLECTION_TABLE.findall(value)
+    value = PALI_IN_INFLECTION_TABLE.sub(PALI_PLACEHOLDER, value)
+    value = _replace_abbreviations(value, kind)
+    for part in pali_parts:
+        value = value.replace(PALI_PLACEHOLDER, part, 1)
     return value
 
 

@@ -1,4 +1,4 @@
-> **Not approved, waiting for answers.** Do not build anything before the owner of DPD has replied in the discussion and the user has approved this spec.
+> **Not approved:** waiting for answers. Do not build anything before the owner of DPD has replied in the discussion and the user has approved this spec.
 
 # Spec: audit of the database by comparing related entries
 
@@ -66,3 +66,8 @@ Known faults of the check:
 6. Should a second verb be added when it exists only under another root, e.g. `pamajjati` (`√majj`)?
 7. Are `√badh` / `√bandh`, `√lag` / `√lagg` and `√vaddh` / `√vaḍḍh` separate on purpose?
 8. Is `pari √ap` in `pariyatta` against `pari ā √ap` in `pariyāpuṇāti` on purpose?
+
+## Separate part: Russian of the grammar TSVs
+
+`russian_grammar_tsv.md` in this folder (added 2026-12-31 from a draft). It is about TSV files, not the database, and does
+not wait for the discussion. It needs its own approval.

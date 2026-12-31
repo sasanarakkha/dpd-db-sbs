@@ -1,6 +1,8 @@
+> **Not approved:** confirm with the user before you start.
+
 # Plan: leftovers from the sync audit fixes
 
-Spec: `spec.md`. Not approved.
+Spec: `spec.md`.
 
 - [ ] Move `update-upstream.md` to `kamma/upstream_sync/`, symlink it from `~/.claude/commands/`, add it to the README table.
   → verify: `/update-upstream` appears in a new session.
@@ -12,3 +14,6 @@ Spec: `spec.md`. Not approved.
   → verify: a new test in `tests/test_prep_analyzer.py` for a renamed shadow passes.
 - [ ] In the next sync, watch the fetch, the `sync-pro` database probes and the two pin-check runs.
   → verify: each is noted in that sync's retrospective.
+- [ ] In the next sync, check Stage 1. → verify: Stage 1 continues, and the overwrite warning is empty after the sync.
+- [ ] Find the 14 outdated pages and add them to `kamma/upstream_sync/docs_translation_queue.md`.
+  → verify: each page in the queue really is older than its English page.

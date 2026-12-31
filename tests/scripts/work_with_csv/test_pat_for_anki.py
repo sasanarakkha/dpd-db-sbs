@@ -5,6 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from scripts.work_with_csv import pat_for_anki
 
 FIXTURES_PATH = Path(__file__).parent / "test_pat_for_anki_fixtures.json"
@@ -233,3 +235,28 @@ def test_first_occurrence_without_meaning_drops_the_word(tmp_path: Path) -> None
     rows = _rows(("buddho", "noun", ""), ("buddho", "noun", "later meaning"))
     result = _run(tmp_path, rows, links_path="missing")
     assert _output_palis(result) == []
+
+
+@pytest.mark.parametrize("fault", ["missing", "unreadable", "unwritable"])
+def test_failure_is_reported_to_the_caller(tmp_path: Path, fault: str) -> None:
+    source = tmp_path / "patimokkha_word_by_word.tsv"
+    anki_csvs_dir = tmp_path / "anki_csvs"
+    if fault == "unreadable":
+        source.write_bytes(b"pali\tpos\n\xff\tnoun\n")
+    elif fault == "unwritable":
+        _write_input_csv(source, NORMAL_ROWS)
+        anki_csvs_dir.write_text("a file where the folder should be", encoding="utf-8")
+
+    fake_dpspth = type(
+        "FakeDpspth",
+        (),
+        {
+            "anki_csvs_dir": anki_csvs_dir,
+            "pat_links_path": tmp_path / "links.tsv",
+            "pat_source_path": source,
+            "sbs_anki_style_dir": tmp_path / "sbs_style",
+        },
+    )()
+
+    with patch.object(pat_for_anki, "dpspth", fake_dpspth):
+        assert pat_for_anki.process_patimokkha_csv() is False

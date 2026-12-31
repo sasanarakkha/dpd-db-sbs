@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
 
@@ -327,6 +328,11 @@ class DpsExampleField(DpdExampleField):
 
         return fields_dict
 
+    def choose_example(self) -> None:
+        """Open the dialog with nothing chosen, not the number of the last search."""
+        self.example_index = ""
+        super().choose_example()
+
     def click_choose_example_ok(self, e: ft.ControlEvent):
         if not self.example_index:
             return
@@ -477,15 +483,26 @@ class DpsExampleField(DpdExampleField):
         else:
             self.ui.update_message("No data to stash")
 
+    def _load_stashed(self, stashed: dict[str, str]) -> None:
+        """Fill the fields from the stash. When it brings another sentence, the fields
+        missing in it are cleared: they belong to the sentence before."""
+        fields_dict = self.get_fields_dps()
+        example_field = fields_dict.get("example")
+        # the stash holds the sentence without bold
+        current = example_field.value if example_field else ""
+        old = re.sub(r"</?b>", "", current or "").strip()
+        new = re.sub(r"</?b>", "", stashed.get("example", "")).strip()
+        other_sentence = bool(old and "example" in stashed and old != new)
+
+        for field_name, field in fields_dict.items():
+            if field and (field_name in stashed or other_sentence):
+                field.value = stashed.get(field_name, "")
+
     def _click_reload_example(self, e: ft.ControlEvent):
         """Reloads stashed data into all relevant fields."""
         stashed_data = self._stash.reload_shared_example()
         if stashed_data:
-            fields_dict = self.get_fields_dps()
-            for field_name, field in fields_dict.items():
-                if field and field_name in stashed_data:
-                    field.value = stashed_data[field_name]
-
+            self._load_stashed(stashed_data)
             self._active_page.update()
             self.ui.update_message("Reloaded stashed example data")
         else:
@@ -494,11 +511,7 @@ class DpsExampleField(DpdExampleField):
     def _click_last_example(self, e: ft.ControlEvent):
         """Loads the last saved example from stash."""
         if last_example := self._stash.last_example:
-            fields_dict = self.get_fields_dps()
-            for field_name, field in fields_dict.items():
-                if field and field_name in last_example:
-                    field.value = last_example[field_name]
-
+            self._load_stashed(last_example)
             self._active_page.update()
 
     def _click_arch_example(self, e: ft.ControlEvent):

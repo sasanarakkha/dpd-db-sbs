@@ -252,6 +252,11 @@ files.
 
 ## Asking The Owner To Test
 
+- **Ask only for what you cannot test yourself.** Webapp: start `uvicorn exporter.webapp.main_ru:app` on a free port and
+  read `/search_json?q=<id>`. gui2: clone the folders and `dpd.db` into the scratchpad (`cp -Rc`, instant), set `PYTHONPATH`
+  to the clone and assert that modules and database come from it. Start the app with `FLET_FORCE_WEB_SERVER=true` and
+  `FLET_SERVER_PORT`, open it in headless Chrome, and call the real button handlers from a `page.run_task`. Delete the
+  clone afterwards.
 - Give exact things to test, never general ideas: the real word, ID, page address, command or button, what the owner
   should see, and what the fault looked like before. Not "open a word with several links" but "search `alagadda`
   (9115): two separate links".

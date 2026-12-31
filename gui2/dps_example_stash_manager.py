@@ -1,5 +1,6 @@
 import json
 import re
+from contextlib import suppress
 from pathlib import Path
 
 from gui2.paths import Gui2Paths
@@ -33,12 +34,16 @@ class DpsExampleStashManager:
             self.stash_data = {}
 
     def _save(self) -> None:
-        """Save current stash data to JSON file."""
+        """Save current stash data to JSON file. A failed write keeps the old file."""
+        temp_path = self._stash_path.with_name(f"{self._stash_path.name}.tmp")
+        text = json.dumps(self.stash_data, indent=4, ensure_ascii=False)
         try:
             self._stash_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(self._stash_path, "w", encoding="utf-8") as f:
-                json.dump(self.stash_data, f, indent=4, ensure_ascii=False)
+            temp_path.write_text(text, encoding="utf-8")
+            temp_path.replace(self._stash_path)
         except OSError as e:
+            with suppress(OSError):
+                temp_path.unlink()
             pr.red(f"Error saving DPS stash {self._stash_path}: {e}")
 
     def stash(self, key: str, fields_dict: dict[str, str]) -> None:

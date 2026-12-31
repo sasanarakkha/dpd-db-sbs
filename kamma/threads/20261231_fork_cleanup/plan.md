@@ -1,6 +1,8 @@
+> **Not approved:** confirm with the user before you start.
+
 # Plan: Remove old files and unused code
 
-Spec: `spec.md` in this folder. Codes such as D1 refer to it. Status: draft, not approved.
+Spec: `spec.md` in this folder. Codes such as D1 refer to it.
 
 ## Working rules
 
@@ -23,13 +25,19 @@ Spec: `spec.md` in this folder. Codes such as D1 refer to it. Status: draft, not
   `test_shadow_cleanup.py`, `test_upstream_sync_docs_policy.py`.
   New rule: retired files are deleted, and git keeps them.
   → verify: no live file names either folder, and the two test files pass. The checkout is 91 MB smaller; `.git` is not.
-- [ ] **5.2 (D4)** Remove the unused code. Search by name first, including templates and `getattr`.
+- [ ] **5.2 (D4)** Remove the unused code, `git_commit_dps()` included. Search by name first, including templates and `getattr`.
 - [ ] **5.3 (D5)** `git rm --cached` the ten state files, after the owner confirms that no second computer gets them
   through git.
-- [ ] **5.4 (D7)** Make `kamma/workflow.md` agree with `guide.md` on `kamma/archive/`, and with AGENTS.md on `docs/`.
-- [ ] **5.5 (D8)** Add the 14 pages to `docs_translation_queue.md`.
 - [ ] **5.6 (D6)** Owner, on this computer: delete the log, look through `temp/` **after #60**, then `git gc` with no
   other session running.
+- [ ] **5.7 (T2)** Find why each of the six test files fails, then repair or remove it.
+  → verify: each passes by name, or is deleted with the owner's approval.
+- [ ] **5.8 (T3)** The same for the five test files that import missing code. → verify: as in 5.7.
+- [ ] **5.9 (T1)** Owner: push, or start the workflow again. → verify: the run on `sbs-ru` is green. If GitHub again gives no
+  macOS runner, ask the owner whether to use another runner.
+- [ ] **5.10 (T4)** At the next release: → verify: the disk cleanup step is green.
+- [ ] **5.11 (G)** Owner decides: give up the Anki build on GitHub, or keep it for later? If it is given up, check each file
+  listed under G for other uses, then remove it.
 
 ## Before finishing
 

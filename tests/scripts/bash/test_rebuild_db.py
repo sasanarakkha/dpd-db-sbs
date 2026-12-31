@@ -128,3 +128,11 @@ def test_dps_files_are_checked_before_the_database_is_rebuilt() -> None:
 def test_rebuild_question_warns_when_the_backup_was_skipped() -> None:
     content = SCRIPT.read_text(encoding="utf-8")
     assert "edits made since the last backup will be lost" in content
+
+
+def test_empty_sbs_rows_are_deleted_just_before_the_backup() -> None:
+    lines = [line.strip() for line in SCRIPT.read_text(encoding="utf-8").splitlines()]
+    backup = lines.index("db/backup_tsv/backup_dps.py")
+    assert lines[backup - 1] == (
+        "uv run python scripts/change_in_db/delete_empty_sbs_rows.py"
+    )
