@@ -237,6 +237,25 @@ def test_first_occurrence_without_meaning_drops_the_word(tmp_path: Path) -> None
     assert _output_palis(result) == []
 
 
+@pytest.mark.parametrize(
+    ("cell", "expected"),
+    [
+        ("sammā-", "- sammā"),
+        ("-sambuddhassa", "- sambuddhassa"),
+        ("-patta- 1", "- patta 1"),
+        ("--sampajāna", "- - sampajāna"),
+        ("--uddeso-- 2", "- - uddeso 2"),
+        ("musā---", "- - - musā"),
+        ("sammā", "sammā"),
+        ("- sammā", "- sammā"),
+        ("so-and-so iti", "so-and-so iti"),
+        ("", ""),
+    ],
+)
+def test_part_hyphens_become_the_anki_dash_form(cell: str, expected: str) -> None:
+    assert pat_for_anki.part_hyphens_to_dashes(cell) == expected
+
+
 @pytest.mark.parametrize("fault", ["missing", "unreadable", "unwritable"])
 def test_failure_is_reported_to_the_caller(tmp_path: Path, fault: str) -> None:
     source = tmp_path / "patimokkha_word_by_word.tsv"

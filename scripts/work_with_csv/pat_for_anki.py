@@ -50,6 +50,17 @@ _FEEDBACK_FORM_URL = (
 
 
 _BOLD_TAG = re.compile(r"</?b>")
+# A part of a sandhi or compound, `x-`, `-x` or `-x-`; hyphen count = depth.
+_PART_WORD = re.compile(r"^(-*)([^\s-]\S*?)(-*)(?=\s|$)(.*)$")
+
+
+def part_hyphens_to_dashes(cell: str) -> str:
+    """Turn the hyphen marks of a part back into the `- ` prefix of the Anki key."""
+    m = _PART_WORD.match(cell)
+    if not m:
+        return cell
+    lead, word, trail, rest = m.groups()
+    return "- " * max(len(lead), len(trail)) + word + rest
 
 
 def _filter_input_rows(df: pd.DataFrame, input_path: Path) -> pd.DataFrame:
@@ -172,6 +183,10 @@ def process_patimokkha_csv() -> bool:
     except (pd.errors.ParserError, OSError, UnicodeDecodeError) as e:
         pr.red(f"Error reading TSV '{input_csv_path}': {e}")
         return False
+
+    # The pali cell is the key of the Anki note: keep its old `- word` form.
+    if "pali" in df.columns:
+        df["pali"] = df["pali"].map(part_hyphens_to_dashes)
 
     if df.empty:
         pr.amber(
