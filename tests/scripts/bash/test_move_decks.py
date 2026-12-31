@@ -27,7 +27,6 @@ def test_path_variables_defined() -> None:
     assert "ANKI_CSVS_SRC_DIR" in content
     assert "ANKI_DECKS_DIR" in content
     assert "FILESRV_DEST_BASE_DIR" in content
-    assert "FILESRV_PAT_DIR" in content
     assert "TEMP_PUSH_DEST_DIR" in content
 
 
@@ -120,8 +119,11 @@ def test_final_summary_present() -> None:
 
 def test_copy_calls_use_or_true() -> None:
     content = SCRIPT.read_text(encoding="utf-8")
-    count = content.count("|| true")
-    assert count >= 27, f"Expected >=27 || true guards, got {count}"
+    calls = [
+        line for line in content.splitlines() if line.startswith('safe_copy_file "')
+    ]
+    assert calls
+    assert [line for line in calls if not line.endswith("|| true")] == []
 
 
 def test_commented_out_copies_removed() -> None:

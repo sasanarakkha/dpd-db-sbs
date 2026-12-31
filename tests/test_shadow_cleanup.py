@@ -1,9 +1,8 @@
-"""Identifies orphaned original files missing from upstream and archives them if they are unused in the active codebase."""
+"""Identifies orphaned original files missing from upstream and deletes them with `git rm` if they are unused in the active codebase."""
 
 import argparse
 import fnmatch
 import json
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -19,6 +18,18 @@ def run_git(args: list[str]) -> list[str]:
     if result.returncode != 0:
         return []
     return result.stdout.splitlines()
+
+
+def retire_file(path: str) -> bool:
+    """Delete a tracked file with `git rm`; git refuses if it holds uncommitted work."""
+    result = subprocess.run(
+        ["git", "rm", "-q", "--", path], capture_output=True, text=True, check=False
+    )
+    if result.returncode != 0:
+        pr.no(f"not deleted: {path}")
+        pr.amber(result.stderr.strip())
+        return False
+    return True
 
 
 def is_localized(filename: str) -> bool:
@@ -54,7 +65,7 @@ def load_codebase_contents(skip_paths: set[str]) -> dict[str, str]:
     """Pre-load searchable text files from the active codebase."""
     contents: dict[str, str] = {}
     extensions = {".py", ".sh", ".md", ".json", ".js", ".html", ".jinja"}
-    skip_dirs = {".git", ".venv", "archive", "dps_archive"}
+    skip_dirs = {".git", ".venv", "archive"}
     root = Path(".")
     for p in root.rglob("*"):
         if any(d in p.parts for d in skip_dirs):
@@ -121,7 +132,7 @@ def main() -> None:
     pr.green_title("test_shadow_cleanup.py")
 
     parser = argparse.ArgumentParser(
-        description="Find and optionally archive orphaned original files."
+        description="Find and optionally delete orphaned original files."
     )
     parser.add_argument("--folder", help="The specific folder to scan for orphans")
     parser.add_argument(
@@ -129,19 +140,19 @@ def main() -> None:
         action="store_true",
         default=True,
         dest="dry_run",
-        help="Simulate archiving without moving files (default).",
+        help="List the files without deleting them (default).",
     )
     parser.add_argument(
         "--apply",
         action="store_true",
         default=False,
-        help="Actually archive files. Overrides --dry-run.",
+        help="Delete the files with `git rm`. Overrides --dry-run.",
     )
     args = parser.parse_args()
     dry_run = not args.apply
 
     if dry_run:
-        pr.amber("DRY RUN — pass --apply to archive files")
+        pr.amber("DRY RUN — pass --apply to delete files")
 
     if not REGISTRY_PATH.exists():
         pr.no(f"Registry not found at {REGISTRY_PATH}")
@@ -187,7 +198,7 @@ def main() -> None:
     searchable = load_codebase_contents(skip)
     pr.yes("done")
 
-    archived = 0
+    deleted = 0
     for orphan in orphans:
         orphan_name = Path(orphan).name
         orphan_stem = Path(orphan).stem
@@ -221,35 +232,21 @@ def main() -> None:
             for s, usages in shadow_usages.items():
                 pr.amber(f"  shadow {s} referenced in: {usages}")
         else:
-            archive_base = (
-                Path("scripts/dps_archive")
-                if orphan.startswith("scripts/")
-                else Path("archive/dps")
-            )
-            dest = archive_base / orphan
             if dry_run:
-                pr.amber(f"[DRY RUN] would archive: {orphan} -> {dest}")
-            else:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                orphan_path = Path(orphan)
-                if orphan_path.exists():
-                    shutil.move(str(orphan_path), str(dest))
-                    pr.green("archived")
-                    pr.yes(orphan)
-                    archived += 1
-                    for s in shadows:
-                        s_path = Path(s)
-                        if s_path.exists():
-                            s_dest = archive_base / s
-                            s_dest.parent.mkdir(parents=True, exist_ok=True)
-                            shutil.move(str(s_path), str(s_dest))
-                            pr.green("  shadow archived")
-                            pr.yes(s)
+                pr.amber(f"[DRY RUN] would delete: {orphan}")
+            elif retire_file(orphan):
+                pr.green("deleted")
+                pr.yes(orphan)
+                deleted += 1
+                for s in shadows:
+                    if Path(s).exists() and retire_file(s):
+                        pr.green("  shadow deleted")
+                        pr.yes(s)
 
     if dry_run:
-        pr.summary("dry run complete", f"{len(orphans)} orphans found, none archived")
+        pr.summary("dry run complete", f"{len(orphans)} orphans found, none deleted")
     else:
-        pr.summary("archived", str(archived))
+        pr.summary("deleted", str(deleted))
 
     pr.toc()
 

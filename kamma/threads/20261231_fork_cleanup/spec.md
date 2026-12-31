@@ -1,5 +1,3 @@
-> **Not approved:** confirm with the user before you start.
-
 # Spec: Remove old files and unused code
 
 - **Issue:** https://github.com/sasanarakkha/dpd-db-sbs/issues/64
@@ -48,6 +46,17 @@ when upstream deletes `exporter/tpr/`, after the end of 2026. Follow that.
 
 2. **Archives (D1, D2):** delete both after a git tag? Recommended: yes. First check that no other repo or server
    uses them.
+
+**Answered 2026-12-31**, when the owner approved the thread:
+
+- **5.1:** go ahead, if no server uses the folders. `tests/test_shadow_cleanup.py` retires files with `git rm`, tracked files only.
+- **5.2:** the SBS `bold_definitions.html` is in use (`main_ru.py`, `templates_sbs`) and stays.
+- **5.3:** "there is no second computer". Stop tracking the ten files.
+- **5.7, 5.8:** "if tests are not in use - remove - if in use - repare". In use means: the code it tests is in use.
+- **5.9:** keep the macOS runner and try once more with the next push.
+- **5.10:** move to the small steps in `kamma/roadmap.md`.
+- **5.11 (G):** give up the Anki build on GitHub. Check each file for other uses, then remove it with its tests.
+- **D3:** left for `20261231_copy_less_upstream` (6.2).
 
 ## T. Tests and workflow, left over from #63
 

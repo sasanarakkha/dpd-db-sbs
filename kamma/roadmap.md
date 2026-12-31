@@ -40,6 +40,7 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 - `/translate`, operation 1: 903 Russian words wait, 74 of them with an empty row. Not between 01:00-04:00 and 06:00-10:00 UTC
   on weekdays (full price).
 - Owner posts `kamma/archive/20261231_small_fixes/upstream_text.md` upstream, if wanted (#67, #68).
+- At the next Russian release (`ru_release.yml`, `ru_release_kindle.yml`): check that the disk cleanup step is green (#63).
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.
 

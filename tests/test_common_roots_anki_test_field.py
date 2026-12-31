@@ -75,13 +75,22 @@ class FakeSession:
             root_ru_meaning="",
         )
         self._roots = [(root, 2)]
-        self._main_verb = SimpleNamespace(lemma_clean="bhavati")
+        self._headwords = [
+            SimpleNamespace(
+                root_key="bhav 1",
+                lemma_clean="bhavati",
+                pos="pr",
+                grammar="pr",
+                family_root="bhav",
+                meaning_1="is",
+            )
+        ]
 
     def query(self, *args: Any) -> FakeQuery:
         if args and args[0] is DpdRoot:
             return FakeQuery(result=self._roots)
         if args and args[0] is DpdHeadword:
-            return FakeQuery(first_result=self._main_verb)
+            return FakeQuery(result=self._headwords)
         return FakeQuery()
 
 

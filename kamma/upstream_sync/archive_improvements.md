@@ -84,7 +84,7 @@ This document provides a unified, exhaustive post-mortem of the Upstream Sync Re
 **Recommendation:**
 - **Recursive Subfolder Protocol**: `tests/test_shadow_cleanup.py` must run recursively folder-by-folder for all monitored paths.
 - **Usage-First Gating**: A file should only be archived if NEITHER the original name nor its associated shadow copy is referenced in the active codebase (excluding archives).
-- **Archive Protocol**: Scripts move to `scripts/dps_archive/`; data moves to `archive/dps/`.
+- **Archive Protocol**: Retired files are deleted with `git rm`; git history keeps them (since 2026-12-31).
 - **Clean Root Mandate**: All temporary session artifacts MUST be purged before finalization.
 
 ## 12. Continuous Template and Registry Management
@@ -117,7 +117,7 @@ This document provides a unified, exhaustive post-mortem of the Upstream Sync Re
 ## 16. Pre-Sync API Health Check
 **Issue:** In the 2026-05-02 sync, 188 Printer API violations (`pr.title()`, `pr.info()`, `pr.warning()`, `pr.error()` — non-existent methods) were present in the codebase before the sync began. They were not caught until Stage 3 manual verification, causing a large unplanned fix mid-session.
 **Recommendation:**
-- Run `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive,scripts/dps_archive --quiet` in Stage 1 Environmental Validation to catch dead-code and API violations before sync begins. (`E999` was removed as a selectable rule in newer ruff; syntax errors are always reported. Archive folders are never linted: `archive/` and `scripts/archive/` are pulled from upstream but their contents are not our concern; `scripts/dps_archive/` is fork-local and outside all sync activity.)
+- Run `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive --quiet` in Stage 1 Environmental Validation to catch dead-code and API violations before sync begins. (`E999` was removed as a selectable rule in newer ruff; syntax errors are always reported. Archive folders are never linted: `archive/` and `scripts/archive/` are pulled from upstream but their contents are not our concern; `scripts/dps_archive/` is fork-local and outside all sync activity.)
 - Pre-existing failures are in scope — fix them in a separate commit before the sync commits.
 
 ## 17. Scope Discipline and Out-of-Scope Directories

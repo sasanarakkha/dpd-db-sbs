@@ -2,6 +2,7 @@
 
 import csv
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 from scripts.export import anki_csv
@@ -24,10 +25,10 @@ class FakeColumn:
     def __ge__(self, _value):
         return self
 
-    def __eq__(self, _value):
+    def __eq__(self, _value: object) -> Any:
         return self
 
-    def __ne__(self, _value):
+    def __ne__(self, _value: object) -> Any:
         return self
 
     def __invert__(self):
@@ -68,6 +69,20 @@ class FakeQuery:
         return self.first_result
 
 
+def _headword(root_key: str, lemma: str, pos: str) -> SimpleNamespace:
+    return SimpleNamespace(
+        root_key=root_key,
+        lemma_clean=lemma,
+        pos=pos,
+        grammar=pos,
+        family_root="√kar",
+        meaning_1="meaning",
+        ebt_count=10,
+        example_1="example",
+        example_2="example",
+    )
+
+
 class FakeSession:
     def __init__(self, roots):
         self.roots = roots
@@ -80,7 +95,15 @@ class FakeSession:
         if self.query_count == 2:
             return FakeQuery(result=self.roots)
         if self.query_count == 3:
-            return FakeQuery(first_result=SimpleNamespace(lemma_clean="karoti"))
+            return FakeQuery(
+                result=[
+                    _headword("√kar 1", "karoti", "pr"),
+                    _headword("√kar 1", "kata", "pp"),
+                    _headword("√kar 1", "kāra", "masc"),
+                    _headword("√kar 2", "kāreti", "pr"),
+                    _headword("√kar 2", "kiraṇa", "masc"),
+                ]
+            )
         return FakeQuery()
 
 
@@ -137,7 +160,9 @@ def test_common_roots_csv_uses_root_key_and_keeps_duplicate_clean_roots(tmp_path
     assert [row["root"] for row in rows] == ["√kar 1", "√kar 2"]
     assert [row["root_clean"] for row in rows] == ["√kar", "√kar"]
     assert [row["root_meaning"] for row in rows] == ["to do", "to scatter"]
-    assert [row["examples"] for row in rows] == ["kata, kāra", "kāreti, kiraṇa"]
+    assert [row["main_verb"] for row in rows] == ["karoti", "kāreti"]
+    # Nouns come before participles, and the main verb is never an example.
+    assert [row["examples"] for row in rows] == ["kāra, kata", "kiraṇa"]
 
 
 def test_common_roots_deck_config_includes_root_clean():

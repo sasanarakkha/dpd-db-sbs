@@ -64,7 +64,7 @@
       "discuss_reason": "Adds the DpsView tab, font scaling and the OS theme. Blind porting would remove this tab and break the DPS GUI.",
       "sync_rule": "DISCUSS",
       "local_changes": [
-        "No webapp server is started, as upstream since `6cfeac4dd`. The fork's launcher call was removed on 2026-12-23, when the DPS tab moved to `gui2/dps_preview.py`; `tools/fast_api_utils_dps.py` is now `archive/dps/tools/fast_api_utils_dps.py`. For the RU/SBS webapp run `scripts/cl_dps/dpd-webapp`.",
+        "No webapp server is started, as upstream since `6cfeac4dd`. The fork's launcher call was removed on 2026-12-23, when the DPS tab moved to `gui2/dps_preview.py`; `tools/fast_api_utils_dps.py` is deleted (in git at the tag `before-archive-cleanup`). For the RU/SBS webapp run `scripts/cl_dps/dpd-webapp`.",
         "`apply_flet_patch()` from `gui2/flet_patch_dps.py` is called at module level, before the font scaling: in Flet 1.0 a late answer for a removed control ends the connection and the app freezes. Flet 1.1.0 has the fix: when upstream updates Flet, delete the call, the file, its test and its line in `fork_checks.yml`. `tests/gui2/test_flet_patch_dps.py` fails then as a reminder.",
         "DPS tab: \"DPS\" is the last `TAB_LABELS` entry (index 17), 17 is in `_WARMUP_TAB_ORDER`, and `_view_builders[17]` is `self._make_dps`, which imports `DpsView` locally.",
         "Runtime font scaling patch (module level, after all imports, before `class App`): patches `ft.Text.__init__`, `ft.TextStyle.__init__`, `ft.TextField.__init__`, and `ft.Dropdown.__init__` via `_make_font_scaler` to multiply `size=` / `text_size=` kwargs by `_DPS_FONT_SCALE = 1.4` (using `round()`). No exclusions — all tabs are scaled uniformly. Adjust `_DPS_FONT_SCALE` in `main.py` to retune the app-wide font size. Also patches `DpdTextField.__init__` (post-init): sets `text_size = round(14 * _DPS_FONT_SCALE)` when `text_size is None`, covering fields that omit an explicit `text_size`. DPS files (`dps_view.py`, `dps_fields.py`, `dps_field_mapping.py`) were normalized to upstream-matching explicit sizes (`text_size=14`, `size=12`, etc.) so the global scale renders them at a consistent visual size.",
@@ -539,7 +539,7 @@
       "local_changes": [
         "`DpsTestManager.__init__(self, db)` loads tests directly from `DPSPaths().internal_tests_path` via `load_tests`, instead of delegating to a toolkit `DbTestManager`. An unreadable or empty file, or one with a cut-off row or a damaged `exceptions` cell, sets `load_error` and the run fails.",
         "`run_all_tests(self, ui: DpsView, values: dict[str, str])` operates on a string-values dict and `DpsView`, not a `DpdHeadword` object / `Pass2AddView`; `integrity_check` validates tests against `dps_field_mapping` keys.",
-        "Adds methods absent upstream: `save_tests` (returns whether the file was written; writes through `tools.fork_tsv.write_tsv`, so a failed write keeps the old file), `add_exception` (reaches every test of the given name), `sort_tests_by_name`, plus backward-compat shims `load_tests_compat` / `run_tests` / `show_failures_compat`.",
+        "Adds methods absent upstream: `save_tests` (returns whether the file was written; writes through `tools.fork_tsv.write_tsv`, so a failed write keeps the old file), and `add_exception` (reaches every test of the given name).",
         "Defines `IntegrityFailure` / `TestFailure` as local `NamedTuple`s (upstream imports them from `db_tests.db_tests_manager`); `_handle_open_test_file` opens with VSCode `code` rather than LibreOffice."
       ],
       "watch_for": [
@@ -598,8 +598,6 @@
     "gui2/data/dps_example_stash.json",
     "gui2/data/dps_history.json",
     "misc/ebt-md/",
-    "resources/anki/collection_media.tar.gz",
-    "resources/anki/seed_collection.anki2.tar.gz",
     "scripts/export/add_combined_view.py",
     "scripts/export/word_form_counts.py",
     "scripts/export/sbs_anki_schema_snapshot.json",
@@ -608,7 +606,6 @@
     "shared_data/tpr_parsing_errors.tsv",
     "scripts/cl_dps/",
     "scripts/rus_exporter/",
-    "scripts/dps_archive/",
     "db/backup_tsv/ru_roots.tsv",
     "db/backup_tsv/sbs.tsv",
     "db/backup_tsv/russian.tsv",
@@ -618,7 +615,6 @@
     "db/families/family_set_ru_update.py",
     "exporter/goldendict/ru_components/README.md",
     "exporter/kindle/ru_components/README.md",
-    "exporter/webapp/static/tabs.js",
     "gui2/dps_db_helpers.py",
     "gui2/flet_patch_dps.py",
     "gui2/dps_ai_service.py",
@@ -651,7 +647,6 @@
     "scripts/export/list_of_words_from_txt.py",
     "scripts/export/sbs_anki_fields_check.py",
     "scripts/export/sbs_anki_templates.py",
-    "scripts/export/sbs_anki_update_seed.py",
     "scripts/export/sbs_anki_move_grammar.py",
     "scripts/export/vocab_abbrev_pali_course.py",
     "scripts/export/extract_translations.py",
@@ -661,15 +656,12 @@
     "scripts/bash/update_decks.sh",
     "scripts/bash/manual_update_mac_dict.sh",
     "scripts/bash/push_dpd.sh",
-    "scripts/bash/stage_study_tools.sh",
     "scripts/bash/move_class.sh",
     "scripts/bash/download_pali_classes.sh",
     "scripts/bash/copy_tpr_db.sh",
-    "scripts/bash/upload_study_tools.sh",
     "scripts/bash/move_decks.sh",
     "scripts/bash/pali_vocab_push.sh",
     "scripts/bash/copy_dpd_to_server.sh",
-    "scripts/export/for_release.py",
     "audio/error_check/deleted_silent_files.txt",
     "audio/error_check/silent_files.txt",
     "go_modules/frequency/ebt_freq/main.go",
@@ -945,7 +937,7 @@
       ],
       "watch_for": [
         "The TPR SQL format is rigid; ensure the Russian additions don't break the importer.",
-        "Upstream stopped the monthly TPR export (788e92046, #279) and will delete `exporter/tpr/` + TPR paths/config after end-2026. When that lands: archive `tpr_exporter_ru.py`, `tpr_headword_ru.jinja` and `scripts/rus_exporter/check_tpr_download_index.py` to `archive/dps/` and update this registry in the same sync. Automatic RU TPR runs were removed in the 2026-11-05 sync (D7)."
+        "Upstream stopped the monthly TPR export (788e92046, #279) and will delete `exporter/tpr/` + TPR paths/config after end-2026. When that lands: delete `tpr_exporter_ru.py`, `tpr_headword_ru.jinja` and `scripts/rus_exporter/check_tpr_download_index.py` with `git rm` and update this registry in the same sync. Automatic RU TPR runs were removed in the 2026-11-05 sync (D7)."
       ]
     },
     "exporter/tpr/templates/tpr_headword_ru.jinja": {
@@ -1179,7 +1171,8 @@
       "sync_rule": "PORT",
       "local_changes": [
         "Webapp Jinja2 templates with SBS field bindings (chant links, class links).",
-        "Shared layout with `ru_templates/` but different data bindings."
+        "Shared layout with `ru_templates/` but different data bindings.",
+        "No `status.html`: `/status` is rendered with `ru_templates/`."
       ],
       "watch_for": [
         "High structural parity with `ru_templates/` is expected."
@@ -1250,7 +1243,7 @@
         "Aborts if the `Russian` table is empty (safety check); aborts if `Tamil` table is empty (safety check).",
         "Tamil backup follows the same TSV structure as Russian and SBS (header row + data rows).",
         "Does not mirror upstream `split_tsv_file()` chunking; DPS localized backup TSVs are small and are intentionally kept as single files.",
-        "`git_commit_dps` uses upstream's path-limited `subprocess git commit -- <files>` (GitPython dropped upstream, 2026-11-05)."
+        "Makes no git commit (`git_commit_dps` was unused and was removed on 2026-12-31)."
       ],
       "watch_for": [
         "No upstream equivalent. This is critical for data persistence in the fork.",

@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import copy
 import csv
 from typing import cast
 
@@ -67,7 +66,6 @@ class DpsView(ft.Column, PopUpMixin):
 
         self.dps_fields: DpsFields
         self.headword: DpdHeadword | None = None
-        self.headword_original: DpdHeadword | None = None
         self.ru_word: Russian | None = None
         self.sbs_word: SBS | None = None
         self.tests_passed: bool = False
@@ -305,7 +303,6 @@ class DpsView(ft.Column, PopUpMixin):
             return
 
         self.headword = headword
-        self.headword_original = copy.deepcopy(headword)
         self.ru_word = fetch_ru(self._db.db_session, headword.id)
         self.sbs_word = fetch_sbs(self._db.db_session, headword.id)
         self.tests_passed = False  # Reset test state when loading new word

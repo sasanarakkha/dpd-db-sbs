@@ -1,7 +1,6 @@
 """Apply a named config.ini profile before running the exporter or Anki scripts."""
 
 import argparse
-import os
 
 from tools.configger import config_update
 from tools.printer import printer as pr
@@ -243,20 +242,10 @@ PROFILE_DESCRIPTIONS: dict[str, str] = {
     "server_sbs": "DPD-SBS for the fileserver — SBS data, MDict, no copy/unzip",
     "build_full": "Full DB population — every lookup-populating step on (variants + all generate.*); does NOT touch exporter output toggles",
     "release_full_ru": "Full Russian release — complete DB rebuild, all regenerations, all exporters",
-    "anki_ci": "CI Anki paths — sets anki.db_path_sbs and anki.backup_path_sbs from GITHUB_WORKSPACE",
 }
 
 
 def apply_profile(profile: str) -> None:
-    if profile == "anki_ci":
-        workspace = os.environ.get("GITHUB_WORKSPACE", os.getcwd())
-        collection_path = f"{workspace}/temp/anki_collection/collection.anki2"
-        backup_path = f"{workspace}/temp/anki_backup/"
-        config_update("anki", "db_path_sbs", collection_path)
-        config_update("anki", "backup_path_sbs", backup_path)
-        pr.yes(f"anki db_path_sbs → {collection_path}")
-        return
-
     sections = PROFILES[profile]
     for section, keys in sections.items():
         for key, value in keys.items():

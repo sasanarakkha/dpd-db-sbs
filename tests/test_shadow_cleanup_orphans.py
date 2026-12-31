@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.test_shadow_cleanup import find_orphans, run_git
+from tests.test_shadow_cleanup import find_orphans, retire_file, run_git
 
 
 def _registry() -> dict[str, object]:
@@ -69,3 +69,50 @@ def test_run_git_returns_unquoted_non_ascii_paths(
 
     assert files == ["scripts/archive/kathā.py"]
     assert find_orphans(files, set(), _registry()) == []
+
+
+def _committed_file(repo: Path, name: str) -> Path:
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    path = repo / name
+    path.write_text("old\n", encoding="utf-8")
+    subprocess.run(["git", "add", name], cwd=repo, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+        cwd=repo,
+        check=True,
+    )
+    return path
+
+
+def test_retire_file_deletes_a_committed_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _committed_file(tmp_path, "stray.py")
+    monkeypatch.chdir(tmp_path)
+
+    assert retire_file("stray.py") is True
+    assert not path.exists()
+    assert run_git(["show", "HEAD:stray.py"]) == ["old"]
+
+
+def test_retire_file_keeps_a_file_with_uncommitted_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _committed_file(tmp_path, "stray.py")
+    path.write_text("new work\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert retire_file("stray.py") is False
+    assert path.read_text(encoding="utf-8") == "new work\n"
+
+
+def test_retire_file_keeps_an_untracked_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _committed_file(tmp_path, "stray.py")
+    untracked = tmp_path / "untracked.py"
+    untracked.write_text("only copy\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert retire_file("untracked.py") is False
+    assert untracked.exists()

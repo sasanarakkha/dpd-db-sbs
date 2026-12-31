@@ -38,7 +38,7 @@ jobs:
     - name: Ruff
       run: >
         uv run ruff check . --select E9,F
-        --extend-exclude archive,scripts/archive,scripts/dps_archive,scripts/bash,tools/writemdict
+        --extend-exclude archive,scripts/archive,scripts/bash,tools/writemdict
 
     - name: Sync registry
       run: uv run python3 kamma/upstream_sync/scripts/validate_registry.py
@@ -75,14 +75,13 @@ jobs:
           tests/kamma_tests/translate/test_offpeak.py \
           tests/kamma_tests/translate/test_rejects.py \
           tests/kamma_tests/translate/test_synonym_audit.py \
+          tests/scripts/bash/test_move_decks.py \
           tests/scripts/bash/test_copy_dpd_to_server.py \
           tests/scripts/bash/test_copy_tpr_db.py \
           tests/scripts/bash/test_download_dpd.py \
           tests/scripts/bash/test_move_class.py \
           tests/scripts/bash/test_pali_vocab_push.py \
           tests/scripts/bash/test_rebuild_db.py \
-          tests/scripts/bash/test_stage_study_tools.py \
-          tests/scripts/bash/test_upload_study_tools.py \
           tests/scripts/build/test_db_rebuild_from_tsv_dps.py \
           tests/scripts/change_in_db/test_apply_all_additions.py \
           tests/scripts/change_in_db/test_apply_all_corrections.py \
@@ -105,7 +104,6 @@ jobs:
           tests/scripts/export/test_anki_csv.py \
           tests/scripts/export/test_dps_anki_updater.py \
           tests/scripts/export/test_extract_translations.py \
-          tests/scripts/export/test_for_release.py \
           tests/scripts/export/test_sbs_anki_collection_verifier.py \
           tests/scripts/export/test_sbs_anki_updater.py \
           tests/scripts/moving/test_distribute.py \
@@ -150,6 +148,11 @@ jobs:
           tests/test_sbs_chants_fix.py \
           tests/test_sbs_consistency.py \
           tests/test_sbs_summary_link.py \
+          tests/test_common_roots_anki_test_field.py \
+          tests/test_common_roots_export.py \
+          tests/test_dps_logic.py \
+          tests/test_tpr_exporter_ru.py \
+          tests/tools/test_ask.py \
           tests/test_shadow_cleanup_orphans.py \
           tests/test_shadow_cleanup.py \
           tests/test_shadow_parity.py \

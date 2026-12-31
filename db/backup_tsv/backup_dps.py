@@ -2,7 +2,6 @@
 
 """Save latest Russian, Tamil, SBS, and roots tables to backup_tsv folder."""
 
-import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -142,29 +141,6 @@ def backup_roots_ru(db_session: Session, dpspth: DPSPaths, custom_path: str = ""
     ]
     rows = [[getattr(i, name) for name in column_names] for i in db]
     write_tsv(Path(ru_root_path), [column_names, *rows])
-
-
-def git_commit_dps() -> None:
-    pr.green_tmr("committing changes to GitHub")
-    files_to_add = [
-        "db/backup_tsv/russian.tsv",
-        "db/backup_tsv/sbs.tsv",
-        "db/backup_tsv/ru_roots.tsv",
-    ]
-    try:
-        # Path-limited commit (upstream backup_dpd_headwords_and_roots.py): commits exactly
-        # these files and ignores whatever else other sessions have staged.
-        subprocess.run(
-            ["git", "commit", "-m", "backup russian & sbs", "--", *files_to_add],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        pr.yes("ok")
-    except subprocess.CalledProcessError as e:
-        pr.no(e.stderr.strip())
-    except FileNotFoundError as e:
-        pr.no(f"{e}")
 
 
 if __name__ == "__main__":

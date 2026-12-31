@@ -40,30 +40,26 @@ Then present the summary to the user with a recommendation (Improve or Archive, 
 from the callers/registry/breakage findings above) and ask the user to reply `improve`
 or `archive`:
 
-> **Proceed with improvement, or move to archive?**
+> **Proceed with improvement, or retire the file?**
 > - **Improve** — continue with the full review below.
-> - **Archive** — move the file, update the queue, end session.
+> - **Archive** — delete the file (git keeps it), update the queue, end session.
 
 Do not run the second-opinion review until the user has chosen Improve — on Archive,
 no API call is made.
 
 **If the user chooses Archive:**
 
-1. Determine the target:
-   - File is under `scripts/` → move to `scripts/dps_archive/`
-   - File is under any other folder → move to `archive/dps/`
-2. Run `git mv <source> <target>` to move it.
+1. Search the repo for the file name once more. Any live use: stop and tell the user.
+2. Run `git rm <source>`. Git history keeps the file; there is no archive folder.
 3. Remove the file's old path from `unique_paths` in `kamma/upstream_sync/registry.json`.
-   `scripts/dps_archive/` and `archive/` are already covered by their own wildcard
-   entries — do not add the new path, just delete the stale old-path entry. Skipping
-   this step leaves a dead entry that `validate_registry.py` will not catch (it
+   Skipping this step leaves a dead entry that `validate_registry.py` will not catch (it
    checks structure, not path existence).
 4. Mark the script `[x] archived` in the queue and advance the Pointer.
 5. Append a terse decision line to `kamma/improve/log.md`:
    `YYYY-MM-DD | #N path | archived | <one-line reason>`.
-6. Stage the move, the registry update, the queue update, and the log update:
-   `git add <target> kamma/upstream_sync/registry.json kamma/improve/queue.md kamma/improve/log.md`
-   (use `git mv`'s staged result for the source/target rename — no separate `git rm` needed).
+6. Stage the deletion, the registry update, the queue update, and the log update:
+   `git add kamma/upstream_sync/registry.json kamma/improve/queue.md kamma/improve/log.md`
+   (`git rm` in step 2 has already staged the deletion).
 7. Show the proposed commit message:
    ```
    pipeline: archive <file> (#N)
@@ -73,7 +69,7 @@ no API call is made.
    State the recommendation to commit and ask the user to reply `yes` or `no`.
 8. If **yes**: run `git commit -m` with that message (no heredoc — user runs Fish shell).
 9. Output exactly:
-   > **Archived.** `<source>` → `<target>`. Queue pointer advanced to #N.
+   > **Retired.** `<source>` is deleted; git history keeps it. Queue pointer advanced to #N.
    > Start a fresh session and run `/pipeline-improvement` to continue.
 10. **Stop. Do not proceed to the review steps.**
 

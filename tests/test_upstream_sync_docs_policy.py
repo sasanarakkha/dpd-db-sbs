@@ -92,7 +92,7 @@ def test_stage_1_requires_api_health_check() -> None:
     )
     command = (
         "uv run ruff check tools/ scripts/ db/ exporter/ --select F821 "
-        "--extend-exclude scripts/archive,scripts/dps_archive --quiet"
+        "--extend-exclude scripts/archive --quiet"
     )
 
     assert command in guide

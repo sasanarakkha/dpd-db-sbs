@@ -161,9 +161,9 @@ if a step fails or if `blocker_paths`/`discuss_paths` need Stage 2. It never pul
      a concrete `reason`. Do not use `unique_paths` for shadow no-ops.
    - If the user confirms a no-op but gives no specific reason, use this reason exactly: "User reviewed and confirmed this upstream change does not need to be ported to the shadow."
 2. **Environment**:
-   - `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive,scripts/dps_archive --quiet`
+   - `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive --quiet`
    - Archive policy: `archive/` and `scripts/archive/` are pulled verbatim but never linted or
-     analysed; `scripts/dps_archive/` is fork-local and excluded from every sync activity.
+     analysed. Retired fork files are deleted with `git rm`; git history keeps them.
    - Registry validation, `git fetch upstream`, and the start point in `accepted_sync.json`.
    - **Overwrite warning**: lists upstream files with local changes which are neither registered nor
      skipped, each with its last local commit. It never stops the chain. Before the pull, register

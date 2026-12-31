@@ -35,7 +35,7 @@ GUI onboarding workflow.
 - **Pali Class grammar data**: the deck source lives in tracked TSVs at
   `shared_data/pali_class/grammar/` (one per former Google Sheet, plus
   `sheet_order.txt` for row order). The data is agent-maintained; the Google
-  Sheet downloader is retired to `scripts/dps_archive/download_grammar.sh`.
+  Sheet downloader is deleted (in git: tag `before-archive-cleanup`, `scripts/dps_archive/download_grammar.sh`).
 
 ## Git Hygiene — `resources/` submodules never show as dirty
 The 11 `resources/*` submodules collect generated or accidental edits inside their own

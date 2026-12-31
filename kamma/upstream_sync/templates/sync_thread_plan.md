@@ -13,7 +13,7 @@
 
 - [ ] **1.1** `uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>`, which runs:
   - the shadow health check; every warning is fixed or has an exact entry in `kamma/upstream_sync/reviewed_shadow_noops.json`. If the user gives no specific reason, use: "User reviewed and confirmed this upstream change does not need to be ported to the shadow."
-  - `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive,scripts/dps_archive --quiet`
+  - `uv run ruff check tools/ scripts/ db/ exporter/ --select F821 --extend-exclude scripts/archive --quiet`
   - registry validation, `git fetch upstream`, and `prep_analyzer.py` (`prep_report.md`, `prep_manifest.json`)
 - [ ] **1.2** Read the verdict:
   - If `prep_manifest.json.discuss_paths` is non-empty, STOP before `execute_sync.py`.

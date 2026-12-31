@@ -121,7 +121,7 @@ Existing tables have extra `*_ru` columns (e.g., `root_ru_meaning`, `html_ru`).
 
 ## Connection With study-tools
 `scripts/bash/update_decks.sh` builds the Anki decks and CSVs and copies them for release into the sibling repo `../sasanarakkha/study-tools`. Before renaming an output file, or changing a path or a script named here, search both repos for the old name and change them together:
-- `scripts/bash/move_class.sh` and `move_decks.sh` copy and rename release files into study-tools `temp-push/`. The release names are also in study-tools `tools/for_release.py` and in the download links in study-tools `docs/`. No script copies `patimokkha-learning.apkg` and `sbs-daily-chanting.apkg`: replace them in `temp-push/` by hand. (`stage_study_tools.sh`, `upload_study_tools.sh` and `scripts/export/for_release.py` here are an older upload path that `update_decks.sh` does not use; some names there differ.)
+- `scripts/bash/move_class.sh` and `move_decks.sh` copy and rename release files into study-tools `temp-push/`. The release names are also in study-tools `tools/for_release.py` and in the download links in study-tools `docs/`. No script copies `patimokkha-learning.apkg` and `sbs-daily-chanting.apkg`: replace them in `temp-push/` by hand.
 - `anki_csv.py`, `anki_class_grammar.py` and `pat_for_anki.py` write study-tools `docs/5-anki/field-lists/field-list-*.md`; `sbs_anki_fields_check.py` reads them.
 - `sbs_anki_templates.py` writes the pages in study-tools `docs/5-anki/templates/`.
 - `pat_for_anki.py` reads study-tools `data/patimokkha_word_by_word.tsv`, which is edited there.
@@ -185,7 +185,7 @@ decisions of the owner are in `kamma/audit/decisions.md`.
 - Before reporting work complete, run `git status --short` and verify there are
   no new root-level untracked scratch files. Move or remove agent-created
   scratch files before the final response.
-- Run `tests/test_shadow_cleanup.py` during Sync/Cleanup to identify orphaned files. Archive unused scripts to `scripts/dps_archive/` and others to `archive/dps/`.
+- Run `tests/test_shadow_cleanup.py` during Sync/Cleanup to identify orphaned files. Delete unused files with `git rm`; git history keeps them, so there is no archive folder.
 - Re-map or promote STILL IN USE orphans in `kamma/upstream_sync/registry.json`.
 
 ## Commit Scope

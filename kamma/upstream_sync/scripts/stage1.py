@@ -130,7 +130,7 @@ def build_default_steps(thread_dir: Path) -> list[Stage1Step]:
                     "--select",
                     "F821",
                     "--extend-exclude",
-                    "scripts/archive,scripts/dps_archive",
+                    "scripts/archive",
                     "--quiet",
                 ]
             ),

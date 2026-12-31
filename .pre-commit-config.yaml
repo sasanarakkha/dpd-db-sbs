@@ -1,4 +1,4 @@
-exclude: ^(archive|scripts/bash|tools/writemdict|scripts/archive|scripts/dps_archive)/
+exclude: ^(archive|scripts/bash|tools/writemdict|scripts/archive)/
 
 repos:
   - repo: local

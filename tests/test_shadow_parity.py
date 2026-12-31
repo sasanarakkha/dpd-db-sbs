@@ -300,6 +300,8 @@ WHITELIST: dict[str, WhitelistEntry] = {
             "db.models.DpdHeadword",
             "pathlib.Path",
             "sqlalchemy.func",
+            # Only upstream's git_commit needs it; the unused fork version was removed.
+            "subprocess",
             "sys",
             "gui2.paths.Gui2Paths",
         ],

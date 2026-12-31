@@ -27,3 +27,10 @@ def test_fixtures_match_current_behavior() -> None:
         assert proc.stdout == case["stdout"], name
         assert proc.stderr == case["stderr"], name
         assert proc.returncode == case["returncode"], name
+
+
+def test_no_args_is_a_usage_error() -> None:
+    proc = _run([], "y\n")
+    assert proc.stdout == ""
+    assert proc.stderr.startswith("usage: ")
+    assert proc.returncode == 2
