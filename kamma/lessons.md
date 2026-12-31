@@ -63,3 +63,5 @@
 - 2026-12-31 [BEHAVIOR] Stopped tracking ten files but left them in the sync registry; the check passed on this computer because the files were still on disk, and failed on GitHub.
 - 2026-12-31 [WORKFLOW] [KAMMA] 2-do: sent the owner to a fresh session for the review while small steps were open, and the owner asked not to split the work; finish the open steps, then offer the review by subagents in the same session.
 - 2026-12-31 [POSITIVE] A reviewer who ran the real delete mode in a throwaway repo found two old faults that the unit tests of the helper could not show.
+- 2026-12-31 [BEHAVIOR] Told the owner that a page had SBS differences after a quick look at the diff, and planned registry entries that a CI test forbids; read the whole diff and the tests of a registry before offering a choice.
+- 2026-12-31 [POSITIVE] Saving 352 pages before the change and comparing them after it proved that 23 deletions changed nothing, and a reviewer who thought about the running server found the only real problem.

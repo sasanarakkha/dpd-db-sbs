@@ -59,6 +59,7 @@ jobs:
           tests/exporter/webapp/test_grammar_data_ru.py \
           tests/exporter/webapp/test_preloads_ru.py \
           tests/exporter/webapp/test_search_url_sbs.py \
+          tests/test_sbs_webapp_templates.py \
           tests/gui2/test_dps_ai_service.py \
           tests/gui2/test_dps_db_helpers.py \
           tests/gui2/test_dps_field_mapping.py \

@@ -998,6 +998,7 @@
       "local_changes": [
         "Routes updated: `@app.get(\"/\")` maps to `home_page_ru`, and `/sbs` is added for the English/SBS view.",
         "`templates_ru` and `templates_sbs` initialized separately.",
+        "`templates_sbs` searches `sbs_templates/` first, then upstream's `templates/`. `sbs_templates/` holds only the templates that differ.",
         "`db_search_json_ru` calls `make_dpd_html_ru`.",
         "`db_search_gd_ru` returns Russian HTML for GoldenDict API.",
         "`db_search_bd` is a shared function, not a route: `/bd_search` (`db_search_bd_ru`) and `/sbs/bd_search` (`db_search_bd_sbs`) pass it their templates and messages.",
@@ -1008,6 +1009,7 @@
       "watch_for": [
         "This file serves as the main entry point for the Russian webapp (port 8081).",
         "It maintains a dual-mode (RU at root, SBS at `/sbs`).",
+        "Upstream template changes now reach SBS pages by themselves. The lookup data comes from upstream's `toolkit.py` and `data_classes.py`, but template globals and route context come from this file: port each new one from `main.py`. A missing value shows as empty with no error, but reading an attribute of it (`site.name`) or `| tojson` of it raises.",
         "`127.0.0.1` is the correct local Mac development address — never replace it with `0.0.0.0` or `localhost`."
       ]
     },
@@ -1160,12 +1162,22 @@
       "upstream": "exporter/webapp/templates/",
       "sync_rule": "PORT",
       "local_changes": [
-        "Webapp Jinja2 templates with SBS field bindings (chant links, class links).",
-        "Shared layout with `ru_templates/` but different data bindings.",
-        "No `status.html`: `/status` is rendered with `ru_templates/`."
+        "Holds only `dpd_headword.html`, `home.html` and `welcome.html`; SBS pages take every other template from upstream's folder (`templates_sbs` in `main_ru.py`).",
+        "`dpd_headword.html`: SBS class link `(cl.N)` in the summary line.",
+        "`dpd_headword.html`: SBS meaning and SBS notes rows in the grammar table.",
+        "`dpd_headword.html`: `sbs` button and examples section (SBS, Dhammapada, Patimokkha, Vinaya, class and discourses examples, chant links, correction form link).",
+        "`dpd_headword.html`: With `show_ru_data`: Russian summary, meaning, notes and cognate, and the grammar table is always built.",
+        "`dpd_headword.html`: Also rendered by `gui2/dps_preview.py`.",
+        "`home.html`: No SBS links or fields: an older copy of upstream's page with fork wording in the Translations tab, kept as it is (owner, 2026-12-31).",
+        "`home.html`: Lacks upstream's canonical link, `og:url`, JSON-LD, RSS button and newer tooltip, tab and footer texts.",
+        "`home.html`: Includes `welcome.html`, which resolves to the SBS file.",
+        "`welcome.html`: The website details link points to the SBS page of study-tools."
       ],
       "watch_for": [
-        "High structural parity with `ru_templates/` is expected."
+        "`dpd_headword.html`: Port every upstream change to this file by hand: it does not fall back to upstream.",
+        "`home.html`: Upstream changes to the page do not reach SBS by themselves.",
+        "`home.html`: Upstream's `home.html` needs `site_json_ld`, which `main_ru.py` does not set.",
+        "`welcome.html`: Keep start messages in step with `render` in `exporter/webapp/static/app.js`."
       ]
     },
     "scripts/fix/character_replacer_sbs.py": {

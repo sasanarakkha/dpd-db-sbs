@@ -335,7 +335,12 @@ candidate — never open a discuss item for an unregistered path.
    - **Template audit:** in `ru_components/templates/`, `sbs_templates/` and `ru_templates/`, use `rg`
      to find `.jinja`/`.html` files no code references. If upstream has no equivalent, delete it
      with `git rm`. If it does, check that inline rendering replaced it before deleting. Record findings
-     in `handoff.md` first.
+     in `handoff.md` first. `exporter/webapp/sbs_templates/` holds only the templates that differ:
+     SBS pages take every other file from `exporter/webapp/templates/`, so a file absent there is not
+     an orphan. A new upstream template reaches SBS pages by itself, but its globals and route context
+     must be in `exporter/webapp/main_ru.py`: without them the SBS page shows an empty value, or raises
+     on `x.y` or `| tojson` of a missing value.
+     `tests/test_sbs_webapp_templates.py` fails when an SBS file equals upstream's: delete it.
    - Update `registry.json` to the new state.
 4. **Prepare the Sync commit** (⛔ USER GATE). The user reviews `git diff`. First check
    `git status --short` for files that are not from this sync, then stage the sync's files by name;

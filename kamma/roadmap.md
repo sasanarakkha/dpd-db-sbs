@@ -8,8 +8,10 @@ finished.
 
 | Order | Thread | What | Skill | Waits for |
 | --- | --- | --- | --- | --- |
-| 1 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one group at a time, first 6.1 as a trial, then `/kamma:2-do` | nothing; only its part 6.4 waits for `20261223_auto_bold_examples` |
+| 1 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one part at a time. 6.1 is done; next 6.3, then 6.2, then 6.5. Figures and advice are in its `plan.md` | nothing; only its part 6.4 waits for `20261223_auto_bold_examples`, and the advice is not to do it |
 | 2 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | 1, and a decision: the owner doubts that it is needed (2026-12-31) |
+
+Finished: `kamma/archive/20261231_sbs_webapp_templates/` (part 6.1 of #65), 2026-12-31.
 
 Finished: `kamma/archive/20261231_fork_cleanup/`, 2026-12-31.
 
@@ -33,8 +35,13 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | `20261223_auto_bold_examples` | A reply in upstream issue #249 | 2026-12-31: none | `/kamma:2-do` |
 | `20261223_analyzer-examples` | A decision: it is a proposal (upstream issue #250) | 2026-12-31: none | `/kamma:1-plan` |
 
-**Small steps outside a thread** (from `20261231_small_fixes`; delete a line when it is done):
+**Small steps outside a thread** (delete a line when it is done):
 
+- Next server update after `20261231_sbs_webapp_templates` (#65): SBS searches fail from the `git pull` until the restart at the
+  end of `update-dpd-sbs.sh`. Check that the script reached "DONE", then search `dhamma` on the SBS page.
+- SBS `home.html` (`/kamma:quick`): it is an older copy of upstream's page. Its Translations tab credits CST and SuttaCentral,
+  upstream's credits OpenTipitaka and says that the English is made with Deepseek. Check the source on our server (the Russian
+  page has the same credit), then use upstream's page if it fits; it needs `site_json_ld` in `main_ru.py`.
 - Next rebuild: `scripts/cl_dps/dpd-build-db`, answer "y" to the backup question. It deletes the 2,121 empty SBS rows. Then
   `uv run python scripts/change_in_db/delete_empty_sbs_rows.py --dry-run` must report 0, and #61 can be closed if nothing else
   in it is open.

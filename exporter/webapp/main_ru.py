@@ -115,7 +115,10 @@ with get_db() as db_session:
 
 # Set up templates
 templates_ru = Jinja2Templates(directory=str(rupth.webapp_ru_templates_dir))
-templates_sbs = Jinja2Templates(directory=str(rupth.webapp_sbs_templates_dir))
+# SBS keeps only the templates that differ; upstream's folder serves the rest.
+templates_sbs = Jinja2Templates(
+    directory=[rupth.webapp_sbs_templates_dir, pth.webapp_templates_dir]
+)
 
 # Update CSS
 css_manager = CSSManager()
