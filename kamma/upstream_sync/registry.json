@@ -306,15 +306,30 @@
         "Synonyms logic includes a manual Russian set lookup."
       ]
     },
+    "exporter/goldendict/export_help_dps.py": {
+      "upstream": "exporter/goldendict/export_help.py",
+      "divergence_reason": "RU and SBS abbreviation and help entries; the rest is imported from upstream.",
+      "sync_rule": "inspired_only",
+      "local_changes": [
+        "Imports `Abbreviation`, `Help`, `add_bibliography`, `add_thanks`, `add_citation` and `add_abbrev_other_html` from upstream.",
+        "`AbbreviationDps` and `HelpDps` extend upstream's data classes with `ru_abbrev`, `ru_help` and `ru_meaning`.",
+        "`add_abbrev_html_dps` and `add_help_html_dps` render the fork templates with `i` and `show_ru_data`, using the headers of `data_classes_dps`.",
+        "`build_help_entries_dps` searches the fork's template folder first, then upstream's `templates/`, and casts `RuPaths` or `DPSPaths` to `ProjectPaths`.",
+        "With `russian`, the headwords are `ru_abbrev` (else `abbrev`) and `ru_help`; otherwise `abbrev` and `help`."
+      ],
+      "watch_for": [
+        "Upstream changes to the four imported functions reach the RU and SBS dictionaries without a review.",
+        "`RuPaths` and `DPSPaths` must keep the TSV path attributes that upstream's functions read.",
+        "A new entry group in upstream's `generate_help_html` must be added to `build_help_entries_dps`."
+      ]
+    },
     "exporter/goldendict/export_help_ru.py": {
       "upstream": "exporter/goldendict/export_help.py",
       "divergence_reason": "Localized help export with RU-specific content structure.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`Abbreviation` and `Help` data classes add `ru_abbrev`, `ru_help`, and `ru_meaning` fields.",
-        "`generate_help_html` uses `rupth: RuPaths` and loads templates from `ru_components/templates/`.",
-        "`add_abbrev_html` and `add_help_html` use `ru_abbrev` or `ru_help` as the GoldenDict dictionary key.",
-        "`add_bibliography` and `add_thanks` use `rupth` paths but remain structurally similar to upstream."
+        "A wrapper around `export_help_dps.build_help_entries_dps` with Russian headwords.",
+        "`generate_help_html` uses `rupth: RuPaths` and the templates `help_abbrev_ru.jinja` and `help_help_ru.jinja` from `ru_components/templates/`."
       ],
       "watch_for": [
         "Dictionary keys are in Russian (e.g., Russian abbreviations) to allow lookup from Russian text.",
@@ -418,8 +433,8 @@
       "divergence_reason": "SBS-specific help content structure.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`generate_help_html` accepts `show_ru_data` flag and passes it to `add_abbrev_html` and `add_help_html`.",
-        "Templates `help_abbrev_sbs.jinja` and `help_help_sbs.jinja` receive the `show_ru_data` flag to conditionally render Russian columns.",
+        "A wrapper around `export_help_dps.build_help_entries_dps` with English headwords.",
+        "`generate_help_html` accepts `show_ru_data`; `help_abbrev_sbs.jinja` uses it to render the Russian rows (`help_help_sbs.jinja` has none).",
         "Uses `utils_sbs.RenderedSizes` and `DPSPaths`."
       ],
       "watch_for": [
@@ -823,7 +838,7 @@
       ],
       "watch_for": [
         "Structural changes in upstream templates must be ported while meticulously preserving the `ru_` prefixes.",
-        "Missing templates in this directory will cause exporter failures.",
+        "Missing templates in this directory will cause exporter failures (except in the help export, which falls back to upstream's `templates/`).",
         "**Sequential script loading (item 3)** — if upstream changes its `dpd_header.jinja` loader block, do NOT copy the parallel `forEach` into the RU version. Apply the equivalent change to the RU sequential IIFE pattern instead."
       ],
       "triple_shadow": "This directory, `exporter/goldendict/sbs_templates/`, and upstream `exporter/goldendict/templates/` are all related."

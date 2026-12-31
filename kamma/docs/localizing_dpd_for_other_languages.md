@@ -116,14 +116,14 @@ Every upstream file that needed a Russian version was copied under a suffixed na
 | `dps_copies` | 6 | shared RU/SBS/Tamil shadows (e.g. `data_classes_dps.py`, backup/rebuild scripts, `tpd_to_lookup.py`) |
 | `sbs_copies` | 5 | SBS-only shadows |
 | `tamil_copies` | 1 | Tamil-only |
-| `inspired_by_upstream` | 25 | local files modelled on upstream but not 1:1 |
-| `modified_upstream_files` | 10 | upstream files edited in place (`db/models.py`, `pyproject.toml`, …) |
-| `unique_paths` | 101 | fork-only files |
+| `inspired_by_upstream` | 26 | local files modelled on upstream but not 1:1 |
+| `modified_upstream_files` | 9 | upstream files edited in place (`db/models.py`, `pyproject.toml`, …) |
+| `unique_paths` | 90 | fork-only files |
 
 The Russian shadows, grouped:
 
 - **DB generators:** `db/families/family_{root,word,compound,set,idiom}_ru.py`, `db/rpd/rpd_to_lookup.py` (copy of `epd_to_lookup.py`), `db/lookup/help_abbrev_add_to_lookup_ru.py`, `scripts/build/families_to_json_ru.py`.
-- **Exporters:** GoldenDict (`exporter/goldendict/main_ru.py`, `export_dpd_ru.py`, `export_roots_ru.py`, `export_rpd.py`, `export_help_ru.py`, `export_variant_spelling_ru.py`, `ru_components/templates|javascript`), Kindle/EPUB (`kindle_exporter_ru.py`, `ru_components/{templates,epub,cover}`), grammar dictionary, deconstructor, TPR, TBW, SuttaCentral, web app (`main_ru.py`, `data_classes_ru.py`, `toolkit_ru.py`, `preloads_ru.py`, `ru_templates/`).
+- **Exporters:** GoldenDict (`exporter/goldendict/main_ru.py`, `export_dpd_ru.py`, `export_roots_ru.py`, `export_rpd.py`, `export_help_ru.py` (shares `export_help_dps.py` with SBS), `export_variant_spelling_ru.py`, `ru_components/templates|javascript`), Kindle/EPUB (`kindle_exporter_ru.py`, `ru_components/{templates,epub,cover}`), grammar dictionary, deconstructor, TPR, TBW, SuttaCentral, web app (`main_ru.py`, `data_classes_ru.py`, `toolkit_ru.py`, `preloads_ru.py`, `ru_templates/`).
 - **Tools:** `tools/paths_ru.py`, `tools/version_ru.py`, `tools/degree_of_completion_ru.py`, `tools/ru_spelling.py`, `tools/translit_ru.py`.
 - **Reference data:** `shared_data/reference_ru/`, `shared_data/rus/`.
 - **Release:** `scripts/bash/make_ru_dpd.sh`, `scripts/rus_exporter/set_config.py` (config profiles: `release_rus`, `local_rus`, `release_full_ru`, …), `.github/workflows/ru_release*.yml`.

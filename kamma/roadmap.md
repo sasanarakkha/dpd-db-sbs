@@ -8,8 +8,10 @@ finished.
 
 | Order | Thread | What | Skill | Waits for |
 | --- | --- | --- | --- | --- |
-| 1 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one part at a time. 6.1 is done; next 6.3, then 6.2, then 6.5. Figures and advice are in its `plan.md` | nothing; only its part 6.4 waits for `20261223_auto_bold_examples`, and the advice is not to do it |
+| 1 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one part at a time. 6.1 and 6.3 are done; next 6.2, then 6.5. Figures and advice are in its `plan.md` | nothing; only its part 6.4 waits for `20261223_auto_bold_examples`, and the advice is not to do it |
 | 2 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | 1, and a decision: the owner doubts that it is needed (2026-12-31) |
+
+Finished: `kamma/archive/20261231_shared_help_exporter/` (part 6.3 of #65), 2026-12-31.
 
 Finished: `kamma/archive/20261231_sbs_webapp_templates/` (part 6.1 of #65), 2026-12-31.
 

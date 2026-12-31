@@ -143,21 +143,6 @@ WHITELIST: dict[str, WhitelistEntry] = {
     "exporter/goldendict/export_rpd.py": {
         "imports": ["exporter.goldendict.data_classes.EpdData"]
     },
-    "exporter/goldendict/export_help_ru.py": {
-        "imports": [
-            "exporter.goldendict.data_classes.AbbreviationsData",
-            "exporter.goldendict.data_classes.HelpData",
-        ]
-    },
-    "exporter/goldendict/export_help_sbs.py": {
-        "imports": [
-            "tools.paths.ProjectPaths",
-            "tools.utils.RenderedSizes",
-            "tools.utils.default_rendered_sizes",
-            "exporter.goldendict.data_classes.HelpData",
-            "exporter.goldendict.data_classes.AbbreviationsData",
-        ]
-    },
     "exporter/goldendict/export_roots_ru.py": {
         "imports": ["exporter.goldendict.data_classes.RootsData"]
     },

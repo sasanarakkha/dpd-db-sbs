@@ -27,7 +27,9 @@ changes named in the thread.
 - [ ] **6.2 Path classes (E3, D3).** Remove unused attributes first, then inherit. Look out for `RuPaths` names that also
   exist in `ProjectPaths` with another value.
   → verify: print all paths before and after; only removed names differ.
-- [ ] **6.3 Help exporters (E5).** → verify: the help entries are identical after #62.
+- [x] **6.3 Help exporters (E5).** → verify: the help entries are identical after #62.
+  Done: `kamma/archive/20261231_shared_help_exporter/`. New shared `export_help_dps.py`; 813 lines in the two exporters are now 225
+  in three files (non-empty: 633 to 184). All 3 x 1,283 entries equal the baseline.
 - [ ] **6.4 DPS GUI classes (E4).** After `20261223_auto_bold_examples` and `20261231_small_fixes`. Stash manager, then database helpers, then test
   dialogs, then the example field. Stop if upstream's class has to be edited.
 - [ ] **6.5 Anki rows (E6).** All three functions differ between the two files. Compare both versions of each function and ask the owner which result is right where they

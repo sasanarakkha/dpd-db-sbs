@@ -65,3 +65,5 @@
 - 2026-12-31 [POSITIVE] A reviewer who ran the real delete mode in a throwaway repo found two old faults that the unit tests of the helper could not show.
 - 2026-12-31 [BEHAVIOR] Told the owner that a page had SBS differences after a quick look at the diff, and planned registry entries that a CI test forbids; read the whole diff and the tests of a registry before offering a choice.
 - 2026-12-31 [POSITIVE] Saving 352 pages before the change and comparing them after it proved that 23 deletions changed nothing, and a reviewer who thought about the running server found the only real problem.
+- 2026-12-31 [POSITIVE] A reviewer who broke the new module on purpose found that the tests passed with the template folders in the wrong order; for each design decision in a plan, try the fault that reverses it.
+- 2026-12-31 [BEHAVIOR] A privacy scan reported "no matches" because zsh passed the file list as one name; give a scan a planted hit before trusting a clean result.
