@@ -161,7 +161,7 @@ def test_common_roots_csv_uses_root_key_and_keeps_duplicate_clean_roots(tmp_path
     assert [row["root_clean"] for row in rows] == ["√kar", "√kar"]
     assert [row["root_meaning"] for row in rows] == ["to do", "to scatter"]
     assert [row["main_verb"] for row in rows] == ["karoti", "kāreti"]
-    # Nouns come before participles, and the main verb is never an example.
+    # Nouns come before participles.
     assert [row["examples"] for row in rows] == ["kāra, kata", "kiraṇa"]
 
 

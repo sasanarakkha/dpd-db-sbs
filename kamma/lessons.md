@@ -60,3 +60,6 @@
 - 2026-12-30 [POSITIVE] Breaking the new script in eight ways and running its tests each time took half a minute and showed which behaviour the tests really guard.
 - 2026-12-31 [BEHAVIOR] Asked the owner to test six things that the agent could check alone with a cloned database, the running web app and gui2 in a hidden browser.
 - 2026-12-31 [POSITIVE] Running the real gui2 app in a hidden browser on a clone showed a frozen connection that no unit test had found, and running it with and without the patch side by side proved the cause.
+- 2026-12-31 [BEHAVIOR] Stopped tracking ten files but left them in the sync registry; the check passed on this computer because the files were still on disk, and failed on GitHub.
+- 2026-12-31 [WORKFLOW] [KAMMA] 2-do: sent the owner to a fresh session for the review while small steps were open, and the owner asked not to split the work; finish the open steps, then offer the review by subagents in the same session.
+- 2026-12-31 [POSITIVE] A reviewer who ran the real delete mode in a throwaway repo found two old faults that the unit tests of the helper could not show.

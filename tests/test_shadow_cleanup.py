@@ -3,12 +3,14 @@
 import argparse
 import fnmatch
 import json
+import re
 import subprocess
 from pathlib import Path
 
 from tools.printer import printer as pr
 
 REGISTRY_PATH = Path("kamma/upstream_sync/registry.json")
+MAX_SEARCHED_BYTES = 5_000_000
 
 
 def run_git(args: list[str]) -> list[str]:
@@ -20,13 +22,19 @@ def run_git(args: list[str]) -> list[str]:
     return result.stdout.splitlines()
 
 
-def retire_file(path: str) -> bool:
-    """Delete a tracked file with `git rm`; git refuses if it holds uncommitted work."""
+def retire_files(paths: list[str]) -> bool:
+    """Delete tracked files with one `git rm`: all of them, or none if git refuses one.
+
+    Git refuses an untracked file and a file with uncommitted work.
+    """
     result = subprocess.run(
-        ["git", "rm", "-q", "--", path], capture_output=True, text=True, check=False
+        ["git", "--literal-pathspecs", "rm", "-q", "--", *paths],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if result.returncode != 0:
-        pr.no(f"not deleted: {path}")
+        pr.no(f"not deleted: {', '.join(paths)}")
         pr.amber(result.stderr.strip())
         return False
     return True
@@ -62,24 +70,54 @@ def is_excluded(filename: str, exclusions: list[str]) -> bool:
 
 
 def load_codebase_contents(skip_paths: set[str]) -> dict[str, str]:
-    """Pre-load searchable text files from the active codebase."""
+    """Pre-load every text file of the active codebase, whatever its extension.
+
+    Launchers have no extension and workflows are `.yml`, so a list of extensions
+    would miss users. Ignored files, archives, binaries and big data are left out.
+    """
     contents: dict[str, str] = {}
-    extensions = {".py", ".sh", ".md", ".json", ".js", ".html", ".jinja"}
-    skip_dirs = {".git", ".venv", "archive"}
-    root = Path(".")
-    for p in root.rglob("*"):
-        if any(d in p.parts for d in skip_dirs):
+    for rel in run_git(["ls-files", "--cached", "--others", "--exclude-standard"]):
+        path = Path(rel)
+        if rel in skip_paths or "archive" in path.parts or not path.is_file():
             continue
-        if p.suffix not in extensions:
+        if path.stat().st_size > MAX_SEARCHED_BYTES:
             continue
-        rel = str(p).lstrip("./")
-        if rel in skip_paths:
-            continue
-        try:
-            contents[rel] = p.read_text(encoding="utf-8", errors="ignore")
-        except Exception:
-            pass
+        data = path.read_bytes()
+        if b"\0" not in data:
+            contents[rel] = data.decode("utf-8", errors="ignore")
     return contents
+
+
+def find_usages(target: str, contents: dict[str, str]) -> list[str]:
+    """Return the files that name `target`: its file name, or its stem.
+
+    A short stem such as `util` counts only as a whole word.
+    """
+    name, stem = Path(target).name, Path(target).stem
+    word = re.compile(rf"(?<!\w){re.escape(stem)}(?!\w)")
+    return [
+        path
+        for path, content in contents.items()
+        if path != target
+        and (
+            name in content
+            or (stem in content if len(stem) > 5 else word.search(content))
+        )
+    ]
+
+
+def shadows_of(original: str, registry: dict[str, object]) -> list[str]:
+    """Return the registered local copies of `original` that exist."""
+    shadows: list[str] = []
+    for section in ("russian_copies", "sbs_copies", "dps_copies", "tamil_copies"):
+        copies = registry.get(section, {})
+        if isinstance(copies, dict):
+            shadows += [
+                str(shadow)
+                for shadow, entry in copies.items()
+                if entry.get("upstream") == original and Path(str(shadow)).exists()
+            ]
+    return shadows
 
 
 def find_orphans(
@@ -160,17 +198,6 @@ def main() -> None:
 
     registry: dict[str, object] = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
-    russian_copies: dict[str, str] = registry.get("russian_copies", {})  # type: ignore[assignment]
-    sbs_copies: dict[str, str] = registry.get("sbs_copies", {})  # type: ignore[assignment]
-    dps_copies: dict[str, str] = registry.get("dps_copies", {})  # type: ignore[assignment]
-    tamil_copies: dict[str, str] = registry.get("tamil_copies", {})  # type: ignore[assignment]
-    all_shadows_map: dict[str, str] = {
-        **russian_copies,
-        **sbs_copies,
-        **dps_copies,
-        **tamil_copies,
-    }
-
     scan_folder = args.folder
     if not scan_folder:
         pr.no("Please provide a folder using --folder. Example: --folder db/")
@@ -182,6 +209,9 @@ def main() -> None:
     upstream_files: set[str] = set(
         run_git(["ls-tree", "-r", "as_upstream", "--name-only"])
     )
+    if not upstream_files:
+        pr.no("No upstream file list: the branch as_upstream is missing")
+        return
     current_files: list[str] = run_git(["ls-files", "--", scan_folder])
 
     orphans = find_orphans(current_files, upstream_files, registry)
@@ -200,48 +230,20 @@ def main() -> None:
 
     deleted = 0
     for orphan in orphans:
-        orphan_name = Path(orphan).name
-        orphan_stem = Path(orphan).stem
+        targets = [orphan, *shadows_of(orphan, registry)]
+        usages = {t: find_usages(t, searchable) for t in targets}
 
-        direct_usages: list[str] = []
-        for path, content in searchable.items():
-            if orphan_name in content or (
-                len(orphan_stem) > 5 and orphan_stem in content
-            ):
-                if Path(path).resolve() != Path(orphan).resolve():
-                    direct_usages.append(path)
-
-        shadows = [s for s, u in all_shadows_map.items() if u == orphan]
-        shadow_usages: dict[str, list[str]] = {}
-        for s in shadows:
-            s_name = Path(s).name
-            s_stem = Path(s).stem
-            s_usages = [
-                path
-                for path, content in searchable.items()
-                if (s_name in content or (len(s_stem) > 5 and s_stem in content))
-                and Path(path).resolve() != Path(s).resolve()
-            ]
-            if s_usages:
-                shadow_usages[s] = s_usages
-
-        if direct_usages or shadow_usages:
+        if any(usages.values()):
             pr.amber(f"MANUAL INVESTIGATION REQUIRED: {orphan}")
-            if direct_usages:
-                pr.amber(f"  original referenced in: {direct_usages}")
-            for s, usages in shadow_usages.items():
-                pr.amber(f"  shadow {s} referenced in: {usages}")
-        else:
-            if dry_run:
-                pr.amber(f"[DRY RUN] would delete: {orphan}")
-            elif retire_file(orphan):
-                pr.green("deleted")
-                pr.yes(orphan)
-                deleted += 1
-                for s in shadows:
-                    if Path(s).exists() and retire_file(s):
-                        pr.green("  shadow deleted")
-                        pr.yes(s)
+            for target, users in usages.items():
+                if users:
+                    pr.amber(f"  {target} referenced in: {users}")
+        elif dry_run:
+            pr.amber(f"[DRY RUN] would delete: {', '.join(targets)}")
+        elif retire_files(targets):
+            pr.green("deleted")
+            pr.yes(", ".join(targets))
+            deleted += len(targets)
 
     if dry_run:
         pr.summary("dry run complete", f"{len(orphans)} orphans found, none deleted")

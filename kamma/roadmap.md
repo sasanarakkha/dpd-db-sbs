@@ -8,9 +8,10 @@ finished.
 
 | Order | Thread | What | Skill | Waits for |
 | --- | --- | --- | --- | --- |
-| 1 | `20261231_fork_cleanup` | Old archives, unused code, broken tests, GitHub test run (#64, #63) | `/kamma:3-review` | a green test run; the owner's disk cleanup (5.6) |
-| 2 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one group at a time, first 6.1 as a trial, then `/kamma:2-do` | 1; its part 6.4 also waits for `20261223_auto_bold_examples` |
-| 3 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | 2, and a decision: the owner doubts that it is needed (2026-12-31) |
+| 1 | `20261231_copy_less_upstream` | Fork files import upstream code instead of copying it (#65) | `/kamma:1-plan` for one group at a time, first 6.1 as a trial, then `/kamma:2-do` | nothing; only its part 6.4 waits for `20261223_auto_bold_examples` |
+| 2 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | 1, and a decision: the owner doubts that it is needed (2026-12-31) |
+
+Finished: `kamma/archive/20261231_fork_cleanup/`, 2026-12-31.
 
 Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` there is a text the owner can post upstream.
 
@@ -40,6 +41,7 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 - `/translate`, operation 1: 903 Russian words wait, 74 of them with an empty row. Not between 01:00-04:00 and 06:00-10:00 UTC
   on weekdays (full price).
 - Owner posts `kamma/archive/20261231_small_fixes/upstream_text.md` upstream, if wanted (#67, #68).
+- Owner, when no other session uses this repo: `git gc`. It frees about 520 MB (#64).
 - At the next Russian release (`ru_release.yml`, `ru_release_kindle.yml`): check that the disk cleanup step is green (#63).
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.

@@ -330,8 +330,8 @@ candidate — never open a discuss item for an unregistered path.
    - `uv run python3 tests/test_shadow_cleanup.py --folder <folder>` lists orphans; ask the user
      before using `--apply`.
    - **Template audit:** in `ru_components/templates/`, `sbs_templates/` and `ru_templates/`, use `rg`
-     to find `.jinja`/`.html` files no code references. If upstream has no equivalent, delete or
-     archive it. If it does, check that inline rendering replaced it before deleting. Record findings
+     to find `.jinja`/`.html` files no code references. If upstream has no equivalent, delete it
+     with `git rm`. If it does, check that inline rendering replaced it before deleting. Record findings
      in `handoff.md` first.
    - Update `registry.json` to the new state.
 4. **Prepare the Sync commit** (⛔ USER GATE). The user reviews `git diff`. First check

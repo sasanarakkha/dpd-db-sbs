@@ -52,8 +52,8 @@ no API call is made.
 1. Search the repo for the file name once more. Any live use: stop and tell the user.
 2. Run `git rm <source>`. Git history keeps the file; there is no archive folder.
 3. Remove the file's old path from `unique_paths` in `kamma/upstream_sync/registry.json`.
-   Skipping this step leaves a dead entry that `validate_registry.py` will not catch (it
-   checks structure, not path existence).
+   Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`: it reports a
+   listed path that no longer exists.
 4. Mark the script `[x] archived` in the queue and advance the Pointer.
 5. Append a terse decision line to `kamma/improve/log.md`:
    `YYYY-MM-DD | #N path | archived | <one-line reason>`.

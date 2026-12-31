@@ -1,5 +1,7 @@
 # Plan: Remove old files and unused code
 
+Issues: https://github.com/sasanarakkha/dpd-db-sbs/issues/64, also #63 and #68.
+
 Spec: `spec.md` in this folder. Codes such as D1 refer to it.
 
 ## Working rules
@@ -31,20 +33,25 @@ Spec: `spec.md` in this folder. Codes such as D1 refer to it.
   differences for `backup_dps.py` in `tests/test_shadow_parity.py`.
 - [x] **5.3 (D5)** `git rm --cached` the ten state files, after the owner confirms that no second computer gets them
   through git.
-- [ ] **5.6 (D6)** Owner, on this computer: delete the log, look through `temp/` **after #60**, then `git gc` with no
+  Done 2026-12-31. "There is no second computer." The files stay on disk; their registry entries are removed.
+- [x] **5.6 (D6)** Owner, on this computer: delete the log, look through `temp/` **after #60**, then `git gc` with no
   other session running.
+  2026-12-31: log deleted. `temp/` listed: about 7 MB is used by nothing, the rest belongs to scripts. `git gc` waits: two
+  other sessions were open in this repo. Owner, 2026-12-31: "agree" to leaving `temp/` as it is and running `git gc`
+  without the agent; moved to the small steps in `kamma/roadmap.md`.
 - [x] **5.7 (T2)** Find why each of the six test files fails, then repair or remove it.
   → verify: each passes by name, or is deleted with the owner's approval.
   Done 2026-12-31. All were outdated tests, no fault in the code. Five repaired; `test_readme_standards` deleted.
 - [x] **5.8 (T3)** The same for the five test files that import missing code. → verify: as in 5.7.
   Done 2026-12-31. `test_tpr_exporter_ru` repaired (the function was renamed); the other four tested archived tools and
   are deleted.
-- [ ] **5.9 (T1)** Owner: push, or start the workflow again. → verify: the run on `sbs-ru` is green. If GitHub again gives no
+- [x] **5.9 (T1)** Owner: push, or start the workflow again. → verify: the run on `sbs-ru` is green. If GitHub again gives no
   macOS runner, ask the owner whether to use another runner.
   Run 52917592842 of 2026-12-31 got no macOS runner either. Owner: "do gittests on linux always". Switched to
   `ubuntu-latest`.
   First Linux run (52920318467): the registry named the ten files of 5.3. Entries removed; the check on this computer
   could not see it, because the files are still on disk.
+  Run 52920592719 on commit `2ee3fa7b9` is green: 1924 passed, 6 skipped.
 - [x] **5.10 (T4)** At the next release: → verify: the disk cleanup step is green.
   Moved to the small steps in `kamma/roadmap.md`, 2026-12-31 (owner).
 - [x] **5.11 (G)** Owner decides: give up the Anki build on GitHub, or keep it for later? If it is given up, check each file
@@ -75,3 +82,8 @@ Answered 2026-12-31 (owner: "yes" to all three suggestions).
 - `gui2/dps_test_manager.py`: `run_tests` was also used by nothing. Removed.
 - `conductor/docs/documentation_standards.md` and `conductor/templates/DIR_README_TEMPLATE.md`: nothing checks them now.
   Left as they are.
+- `tests/test_shadow_cleanup.py --apply` (found in the review, fixed): it never saw a registered shadow, deleted upstream
+  files if `as_upstream` was missing, and overlooked users in `.yml` files, launchers and imports of short names.
+- `exporter/webapp/specs/state_url_history_management.md` still names `tabs.js`. An old spec; left as it is.
+- The rewritten part of `tests/test_shadow_cleanup.py` had no second reviewer, and CodeRabbit did not run (rate limit).
+  Accepted untested: "agree".

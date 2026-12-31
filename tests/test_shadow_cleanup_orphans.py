@@ -1,11 +1,12 @@
-"""Unit tests for find_orphans in tests/test_shadow_cleanup.py (orphan selection logic)."""
+"""Tests for tests/test_shadow_cleanup.py: which files are orphans, and what --apply deletes."""
 
+import json
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from tests.test_shadow_cleanup import find_orphans, retire_file, run_git
+from tests.test_shadow_cleanup import find_orphans, main, retire_files, run_git
 
 
 def _registry() -> dict[str, object]:
@@ -90,7 +91,7 @@ def test_retire_file_deletes_a_committed_file(
     path = _committed_file(tmp_path, "stray.py")
     monkeypatch.chdir(tmp_path)
 
-    assert retire_file("stray.py") is True
+    assert retire_files(["stray.py"]) is True
     assert not path.exists()
     assert run_git(["show", "HEAD:stray.py"]) == ["old"]
 
@@ -102,7 +103,7 @@ def test_retire_file_keeps_a_file_with_uncommitted_changes(
     path.write_text("new work\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
-    assert retire_file("stray.py") is False
+    assert retire_files(["stray.py"]) is False
     assert path.read_text(encoding="utf-8") == "new work\n"
 
 
@@ -114,5 +115,118 @@ def test_retire_file_keeps_an_untracked_file(
     untracked.write_text("only copy\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
-    assert retire_file("untracked.py") is False
+    assert retire_files(["untracked.py"]) is False
     assert untracked.exists()
+
+
+def test_retire_files_deletes_nothing_if_one_file_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _committed_file(tmp_path, "stray.py")
+    (tmp_path / "untracked.py").write_text("only copy\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert retire_files(["stray.py", "untracked.py"]) is False
+    assert path.exists()
+
+
+def test_retire_files_takes_a_path_literally(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _committed_file(tmp_path, "keep*.txt")
+    other = _committed_file(tmp_path, "keep1.txt")
+    monkeypatch.chdir(tmp_path)
+
+    assert retire_files(["keep*.txt"]) is True
+    assert other.exists()
+
+
+def _apply(
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: dict[str, str],
+    upstream: bool = True,
+    shadows: dict[str, dict[str, str]] | None = None,
+) -> set[str]:
+    """Run main() with --apply on app/ in a new repo; return the files left in app/."""
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t"]
+    registry = {"russian_copies": shadows or {}}
+    all_files = {
+        "README.md": "readme\n",
+        "kamma/upstream_sync/registry.json": json.dumps(registry),
+    }
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    for name, text in all_files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run([*git, "commit", "-qm", "upstream"], cwd=repo, check=True)
+    if upstream:
+        subprocess.run(["git", "branch", "as_upstream"], cwd=repo, check=True)
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run([*git, "commit", "-qm", "fork"], cwd=repo, check=True)
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr("sys.argv", ["cleanup", "--folder", "app/", "--apply"])
+    main()
+    return {p.name for p in (repo / "app").glob("*")}
+
+
+def test_apply_deletes_an_unused_orphan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {"app/stray_tool.py": "x = 1\n"}
+    assert _apply(tmp_path, monkeypatch, files) == set()
+
+
+def test_apply_deletes_nothing_without_the_upstream_branch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {"app/stray_tool.py": "x = 1\n"}
+    left = _apply(tmp_path, monkeypatch, files, upstream=False)
+    assert left == {"stray_tool.py"}
+
+
+@pytest.mark.parametrize(
+    ("user", "text"),
+    [
+        ("ci/job.yml", "run: python app/stray_tool.py\n"),
+        ("bin/launcher", "#!/bin/bash\npython app/stray_tool.py\n"),
+    ],
+)
+def test_apply_keeps_an_orphan_used_by_any_text_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, user: str, text: str
+) -> None:
+    files = {"app/stray_tool.py": "x = 1\n", user: text}
+    assert _apply(tmp_path, monkeypatch, files) == {"stray_tool.py"}
+
+
+def test_apply_keeps_an_imported_orphan_with_a_short_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {"app/util.py": "x = 1\n", "run.py": "from app.util import x\n"}
+    assert _apply(tmp_path, monkeypatch, files) == {"util.py"}
+
+
+SHADOW = {"app/local_copy_ru.py": {"upstream": "app/stray_tool.py"}}
+
+
+def test_apply_deletes_an_unused_orphan_with_its_shadow(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {"app/stray_tool.py": "x = 1\n", "app/local_copy_ru.py": "y = 1\n"}
+    assert _apply(tmp_path, monkeypatch, files, shadows=SHADOW) == set()
+
+
+def test_apply_keeps_both_files_if_the_shadow_is_used(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {
+        "app/stray_tool.py": "x = 1\n",
+        "app/local_copy_ru.py": "y = 1\n",
+        "run.py": "from app.local_copy_ru import y\n",
+    }
+    left = _apply(tmp_path, monkeypatch, files, shadows=SHADOW)
+    assert left == {"stray_tool.py", "local_copy_ru.py"}

@@ -240,7 +240,7 @@ files.
 6. **If you created, renamed, moved, deleted, or reclassified ANY fork-local file** — this includes:
    - Shadow files (`*_ru.py`, `*_sbs.py`, `*_dps.py`, `*_ta.py`) → add/update in the correct `registry.json` copies category (`russian_copies`, `sbs_copies`, `tamil_copies`, or `dps_copies`)
    - New fork-specific files with no upstream counterpart → add the path to `unique_paths` in `registry.json`
-   - Removed or moved files → remove or update their entry in `registry.json`
+   - Removed or moved files → remove or update their entry in `registry.json`. The same for a file you only stop tracking: it is still on your disk, so the validator passes here and fails on GitHub
 
    Then run:
    - `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`
