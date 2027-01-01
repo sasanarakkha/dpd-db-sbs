@@ -89,6 +89,7 @@ jobs:
           tests/scripts/bash/test_copy_dpd_to_server.py \
           tests/scripts/bash/test_copy_tpr_db.py \
           tests/scripts/bash/test_download_dpd.py \
+          tests/scripts/bash/test_download_pali_classes.py \
           tests/scripts/bash/test_move_class.py \
           tests/scripts/bash/test_pali_vocab_push.py \
           tests/scripts/bash/test_rebuild_db.py \
