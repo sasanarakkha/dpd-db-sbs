@@ -3,8 +3,10 @@
 import argparse
 import csv
 import subprocess
+import sys
 from pathlib import Path
 
+from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
 from db.db_helpers import get_db_session
@@ -21,21 +23,28 @@ def generate_vocab(db_session, output_dir: Path) -> None:
     vocab_dir.mkdir(parents=True, exist_ok=True)
 
     total_files = 0
-    # Range 2-29 (class 1 has no words under the combined filter)
+    unnumbered_ids: set[int] = set()
+    # Pages start at class 2, the words of class 1 are on every page
     for sbs_class in range(2, 30):
         words = (
             db_session.query(DpdHeadword)
             .options(joinedload(DpdHeadword.sbs))
             .join(SBS)
-            .filter(SBS.sbs_class <= sbs_class, SBS.class_anki <= sbs_class)
+            .filter(
+                # an empty class number is empty text, not NULL
+                or_(SBS.sbs_class == "", SBS.sbs_class <= sbs_class),
+                SBS.class_anki >= 1,
+                SBS.class_anki <= sbs_class,
+            )
             .all()
         )
 
         if not words:
             continue
 
-        # Sort by sbs_class naturally, then by lemma_1
-        words.sort(key=lambda x: (x.sbs.sbs_class, x.lemma_1))
+        # By class number, words without one last, then by lemma_1
+        words.sort(key=lambda x: (not x.sbs.sbs_class, x.sbs.sbs_class or 0, x.lemma_1))
+        unnumbered_ids.update(word.id for word in words if not word.sbs.sbs_class)
 
         filename = vocab_dir / f"class-{sbs_class:02d}.md"
         with open(filename, "w", encoding="utf-8") as f:
@@ -63,7 +72,7 @@ def generate_vocab(db_session, output_dir: Path) -> None:
 
                 # Use word.sbs.sbs_class for the class column
                 f.write(
-                    f"| {pali} | {pos} | {meaning} | {root} | {construction} | {pattern} | {word.sbs.sbs_class} |\n"
+                    f"| {pali} | {pos} | {meaning} | {root} | {construction} | {pattern} | {word.sbs.sbs_class or ''} |\n"
                 )
 
         total_files += 1
@@ -72,6 +81,9 @@ def generate_vocab(db_session, output_dir: Path) -> None:
         pr.yes(f"{total_files} files")
     else:
         pr.no("0 files")
+
+    if unnumbered_ids:
+        pr.amber(f"{len(unnumbered_ids)} words without a class number")
 
 
 def generate_vocab_index(output_dir: Path) -> None:
@@ -101,14 +113,17 @@ def generate_vocab_index(output_dir: Path) -> None:
     pr.yes("ok")
 
 
-def generate_abbreviations(pth: ProjectPaths, output_dir: Path) -> None:
-    """Read abbreviations.tsv, filter, and write to single Markdown file."""
+def generate_abbreviations(pth: ProjectPaths, output_dir: Path) -> bool:
+    """Read abbreviations.tsv, filter, and write to single Markdown file.
+
+    Returns False if the file could not be made.
+    """
     pr.green("abbrev")
 
     tsv_path = pth.abbreviations_tsv_path
     if not tsv_path.exists():
         pr.no(f"File not found: {tsv_path}")
-        return
+        return False
 
     output_file = output_dir / "abbreviations.md"
 
@@ -126,7 +141,7 @@ def generate_abbreviations(pth: ProjectPaths, output_dir: Path) -> None:
 
         if not rows:
             pr.no("no matching abbreviations")
-            return
+            return False
 
         with open(output_file, "w", encoding="utf-8") as f:
             f.write("# Abbreviations\n\n")
@@ -146,6 +161,8 @@ def generate_abbreviations(pth: ProjectPaths, output_dir: Path) -> None:
         pr.yes("ok")
     except (OSError, csv.Error) as e:
         pr.no(f"Error processing abbreviations: {e}")
+        return False
+    return True
 
 
 DPD_DB_ROOT = Path(__file__).resolve().parents[2]
@@ -212,11 +229,14 @@ def main() -> None:
 
     generate_vocab(db_session, output_dir)
     generate_vocab_index(output_dir)
-    generate_abbreviations(pth, output_dir)
+    abbreviations_ok = generate_abbreviations(pth, output_dir)
 
     db_session.close()
 
-    commit_generated(output_dir)
+    commit_result = commit_generated(output_dir)
+
+    if not abbreviations_ok or commit_result == "failed":
+        sys.exit(1)
 
 
 if __name__ == "__main__":

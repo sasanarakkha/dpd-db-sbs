@@ -1,127 +1,169 @@
-# Test Markdown vocabulary and abbreviation generation for dpd-pali-courses.
+"""Test Markdown vocabulary and abbreviation generation for dpd-pali-courses."""
 
-from unittest.mock import MagicMock
 import csv
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+from unittest.mock import MagicMock
 
-# We will need to mock these as they might not be importable in the test environment if not set up
-# but since we are running in the dpd-db environment, they should be.
-try:
-    from db.models import DpdHeadword, SBS
-except ImportError:
-    class DpdHeadword: pass
-    class SBS: pass
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
-def test_generate_vocab(tmp_path):
-    """Test that vocabulary files are cumulative (no deduplication)."""
-    from scripts.export.vocab_abbrev_pali_course import generate_vocab
-    from db.models import DpdHeadword, SBS
-    from unittest.mock import MagicMock
-    
-    # Mock DB session
-    mock_session = MagicMock()
-    
-    # Create some mock data
-    word1 = MagicMock(spec=DpdHeadword)
-    word1.lemma_1 = "word1"
-    word1.pos = "pos1"
-    word1.meaning_1 = "meaning1"
-    word1.root_clean = "root1"
-    word1.root_sign = "sign1"
-    word1.root_key = "key1"
-    word1.rt = None
-    word1.construction_line1 = "const1"
-    word1.pattern = "patt1"
-    word1.sbs = MagicMock(spec=SBS)
-    word1.sbs.sbs_class = 2
-    
-    word2 = MagicMock(spec=DpdHeadword)
-    word2.lemma_1 = "word2"
-    word2.pos = "pos2"
-    word2.meaning_1 = "meaning2"
-    word2.root_clean = "root2"
-    word2.root_sign = "sign2"
-    word2.root_key = "key2"
-    word2.rt = None
-    word2.construction_line1 = "const2"
-    word2.pattern = "patt2"
-    word2.sbs = MagicMock(spec=SBS)
-    word2.sbs.sbs_class = 3
+from db.models import SBS, Base, DpdHeadword
+from scripts.export import vocab_abbrev_pali_course as vocab
 
-    # Results for filter().all()
-    # class 2: [word1]
-    # class 3: [word1, word2]
-    mock_results = [
-        [word1],        # class 2
-        [word1, word2], # class 3
-    ] + [[] for _ in range(26)]
-    
-    mock_query = mock_session.query.return_value
-    mock_options = mock_query.options.return_value
-    mock_join = mock_options.join.return_value
-    mock_filter = mock_join.filter
-    mock_filter.return_value.all.side_effect = mock_results
-    
-    vocab_dir = tmp_path / "vocab"
-    vocab_dir.mkdir(parents=True)
-    
-    generate_vocab(mock_session, tmp_path)
-    
-    # Verify content of class-02.md
-    content_02 = (vocab_dir / "class-02.md").read_text()
-    assert "word1" in content_02
-    assert "word2" not in content_02
-    
-    # Verify content of class-03.md (no deduplication)
-    content_03 = (vocab_dir / "class-03.md").read_text()
-    assert "word1" in content_03 # word1 should be present (cumulative)
-    assert "word2" in content_03
+# lemma, class number, class of the Anki deck
+WORDS: tuple[tuple[str, int | str, int | str], ...] = (
+    ("numbered 3", 3, 3),
+    ("numbered 2 b", 2, 2),
+    ("numbered 2 a", 2, 2),
+    ("unnumbered b", "", 2),
+    ("unnumbered a", "", 2),
+    ("unnumbered later", "", 3),
+    ("number above page", 5, 2),
+    ("later class", 2, 3),
+    ("class zero", 2, 0),
+    ("class zero unnumbered", "", 0),
+    ("no class", 2, ""),
+)
 
-def test_generate_vocab_index(tmp_path):
+
+@pytest.fixture
+def db_session() -> Iterator[Session]:
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        for number, (lemma, sbs_class, class_anki) in enumerate(WORDS, start=1):
+            headword = DpdHeadword(id=number, lemma_1=lemma, pos="noun")
+            headword.sbs = SBS(id=number, sbs_class=sbs_class, class_anki=class_anki)
+            session.add(headword)
+        session.commit()
+        yield session
+
+
+def _rows(page: Path) -> list[tuple[str, str]]:
+    """Return lemma and "cl." cell of every table row."""
+    lines = page.read_text(encoding="utf-8").splitlines()
+    cells = [line.split("|") for line in lines if line.startswith("|")]
+    return [(row[1].strip(), row[-2].strip()) for row in cells[2:]]
+
+
+def test_generate_vocab(db_session: Session, tmp_path: Path) -> None:
+    """Cumulative pages, words without a number last, class 0 left out."""
+    vocab.generate_vocab(db_session, tmp_path)
+
+    assert _rows(tmp_path / "vocab" / "class-02.md") == [
+        ("numbered 2 a", "2"),
+        ("numbered 2 b", "2"),
+        ("unnumbered a", ""),
+        ("unnumbered b", ""),
+    ]
+    assert _rows(tmp_path / "vocab" / "class-03.md") == [
+        ("later class", "2"),
+        ("numbered 2 a", "2"),
+        ("numbered 2 b", "2"),
+        ("numbered 3", "3"),
+        ("unnumbered a", ""),
+        ("unnumbered b", ""),
+        ("unnumbered later", ""),
+    ]
+    assert ("number above page", "5") in _rows(tmp_path / "vocab" / "class-05.md")
+
+
+def test_generate_vocab_reports_words_without_number(
+    db_session: Session, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    vocab.generate_vocab(db_session, tmp_path)
+
+    assert "3 words without a class number" in capsys.readouterr().out
+
+
+def test_generate_vocab_index(tmp_path: Path) -> None:
     """Test that index file is generated correctly."""
-    from scripts.export.vocab_abbrev_pali_course import generate_vocab_index
-    
     vocab_dir = tmp_path / "vocab"
     vocab_dir.mkdir(parents=True)
-    
-    # Create mock class files
-    (vocab_dir / "class-02.md").write_text("class 2")
-    (vocab_dir / "class-03.md").write_text("class 3")
-    
-    generate_vocab_index(tmp_path)
-    
-    index_file = vocab_dir / "index.md"
-    assert index_file.exists()
-    
-    content = index_file.read_text()
+    (vocab_dir / "class-02.md").write_text("class 2", encoding="utf-8")
+    (vocab_dir / "class-03.md").write_text("class 3", encoding="utf-8")
+
+    vocab.generate_vocab_index(tmp_path)
+
+    content = (vocab_dir / "index.md").read_text(encoding="utf-8")
     assert "# Vocabulary Reference" in content
     assert "[Class 2](class-02.md)" in content
     assert "[Class 3](class-03.md)" in content
 
-def test_generate_abbreviations(tmp_path):
+
+def test_generate_abbreviations(tmp_path: Path) -> None:
     """Test that abbreviations file is generated correctly."""
-    from scripts.export.vocab_abbrev_pali_course import generate_abbreviations as actual_generate_abbreviations
-    
-    # Mock ProjectPaths
     mock_pth = MagicMock()
     tsv_path = tmp_path / "abbreviations.tsv"
     mock_pth.abbreviations_tsv_path = tsv_path
-    
-    # Create mock TSV data
-    with open(tsv_path, 'w', newline='') as f:
-        writer = csv.writer(f, delimiter='\t')
-        writer.writerow(["abbrev", "meaning", "pāli", "example", "explanation", "ru_abbrev", "ru_meaning"])
-        writer.writerow(["acc", "accusative", "upayoga", "taṃ", "direct object", "вин", "винительный"])
-        writer.writerow(["M", "Masculine", "pullinga", "puriso", "male gender", "М", "мужской"]) # Should be filtered out
-        writer.writerow(["ca", "conjunction", "nipāta", "ca", "and", "и", "и"])
-    
-    actual_generate_abbreviations(mock_pth, tmp_path)
-    
-    abbrev_file = tmp_path / "abbreviations.md"
-    assert abbrev_file.exists()
-    
-    content = abbrev_file.read_text()
+    with open(tsv_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerows(
+            [
+                ["abbrev", "meaning", "pāli", "example", "explanation", "ru_abbrev"],
+                ["acc", "accusative", "upayoga", "taṃ", "direct object", "вин"],
+                ["M", "Masculine", "pullinga", "puriso", "male gender", "М"],
+                ["ca", "conjunction", "nipāta", "ca", "and", "и"],
+            ]
+        )
+
+    assert vocab.generate_abbreviations(mock_pth, tmp_path)
+
+    content = (tmp_path / "abbreviations.md").read_text(encoding="utf-8")
     assert "# Abbreviations" in content
     assert "| abbrev | meaning | pāli | example | explanation |" in content
     assert "| acc | accusative | upayoga | taṃ | direct object |" in content
     assert "| ca | conjunction | nipāta | ca | and |" in content
-    assert "| M |" not in content # Filtered out
+    assert "| M |" not in content  # uppercase abbreviations are filtered out
+
+
+def _run_main(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    abbreviations_ok: bool,
+    commit_result: str,
+) -> None:
+    """Run main() with every step replaced: no database and no git."""
+    monkeypatch.setattr(sys, "argv", ["vocab", "--output-dir", str(tmp_path)])
+    monkeypatch.setattr(vocab, "get_db_session", MagicMock())
+    monkeypatch.setattr(vocab, "generate_vocab", MagicMock())
+    monkeypatch.setattr(vocab, "generate_vocab_index", MagicMock())
+    monkeypatch.setattr(
+        vocab, "generate_abbreviations", MagicMock(return_value=abbreviations_ok)
+    )
+    monkeypatch.setattr(
+        vocab, "commit_generated", MagicMock(return_value=commit_result)
+    )
+    vocab.main()
+
+
+def test_main_ends_normally(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _run_main(monkeypatch, tmp_path, True, "committed")
+
+
+def test_main_exit_code_1_if_abbreviations_fail(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    with pytest.raises(SystemExit) as error:
+        _run_main(monkeypatch, tmp_path, False, "committed")
+
+    assert error.value.code == 1
+
+
+def test_main_exit_code_1_if_commit_fails(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    with pytest.raises(SystemExit) as error:
+        _run_main(monkeypatch, tmp_path, True, "failed")
+
+    assert error.value.code == 1
+
+
+def test_generate_abbreviations_without_source_fails(tmp_path: Path) -> None:
+    mock_pth = MagicMock()
+    mock_pth.abbreviations_tsv_path = tmp_path / "missing.tsv"
+
+    assert not vocab.generate_abbreviations(mock_pth, tmp_path)
