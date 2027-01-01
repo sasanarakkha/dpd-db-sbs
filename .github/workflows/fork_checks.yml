@@ -54,6 +54,7 @@ jobs:
           tests/db/families/test_family_ru_enabled.py \
           tests/db/families/test_family_set_ru_update.py \
           tests/db/test_sbs_needs_example.py \
+          tests/db_tests/single/test_sbs_test_allowable_characters.py \
           tests/exporter/goldendict/test_export_epd_sbs.py \
           tests/exporter/goldendict/test_export_help_dps.py \
           tests/exporter/goldendict/test_export_roots_ru.py \
