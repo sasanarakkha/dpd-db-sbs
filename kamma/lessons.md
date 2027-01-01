@@ -86,3 +86,4 @@
 - 2027-01-01 [POSITIVE] An independent reviewer that read the target pages found three major faults that tests and commit hooks could not see.
 - 2027-01-01 [BEHAVIOR] A translation queue note told the translator to change a Russian label that was already right; read the Russian lines each note changes.
 - 2027-01-01 [POSITIVE] An independent reviewer that read the target pages caught a wrong queue note after the implementer's own check passed it.
+- 2027-01-01 [BEHAVIOR] Ran CodeRabbit without --uncommitted in a quick run, so it also reviewed committed work and raised findings unrelated to the change.

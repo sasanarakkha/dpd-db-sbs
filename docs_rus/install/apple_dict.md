@@ -1,14 +1,16 @@
 # DPD для Apple Dictionary
 
+⚡ Обратите внимание: русской версии словаря для Apple Dictionary нет. По ссылкам ниже скачивается оригинальная английская версия DPD.
+
 DPD теперь доступен как родной словарь Apple (Apple Dictionary), что позволяет искать палийские слова непосредственно во встроенном приложении «Словарь» и с помощью общесистемного поиска.
 
 ⚡ Обратите внимание: это доступно только на macOS. Это не работает на iOS, iPadOS или других операционных системах.
 
 ## Коротко о главном
 
-1. Скачайте **dpd-apple-ru.dictionary.zip** со страницы [релизов на GitHub](https://github.com/sasanarakkha/dpd-db-sbs/releases/latest){target="_blank"}
+1. Скачайте **dpd-apple.dictionary.zip** со страницы [релизов на GitHub](https://github.com/digitalpalidictionary/dpd-db/releases/latest){target="_blank"}
 2. Распакуйте файл.
-3. Переместите `Digital-Pali-Dictionary-RU.dictionary` в `~/Library/Dictionaries/`
+3. Переместите `Digital-Pali-Dictionary.dictionary` в `~/Library/Dictionaries/`
 4. Перезапустите приложение «Словарь».
 5. Включите DPD в настройках словаря.
 
@@ -16,13 +18,13 @@ DPD теперь доступен как родной словарь Apple (Appl
 
 ### Загрузка
 
-(1) Перейдите на [страницу последнего релиза на GitHub](https://github.com/sasanarakkha/dpd-db-sbs/releases/latest){target="_blank"}.
+(1) Перейдите на [страницу последнего релиза на GitHub](https://github.com/digitalpalidictionary/dpd-db/releases/latest){target="_blank"}.
 
-(2) В разделе **Assets** скачайте **dpd-apple-ru.dictionary.zip**.
+(2) В разделе **Assets** скачайте **dpd-apple.dictionary.zip**.
 
 ### Распаковка
 
-(3) Найдите скачанный `.zip` файл в папке «Загрузки» и дважды щелкните по нему, чтобы распаковать. Вы получите папку с названием `Digital-Pali-Dictionary-RU.dictionary`.
+(3) Найдите скачанный `.zip` файл в папке «Загрузки» и дважды щелкните по нему, чтобы распаковать. Вы получите папку с названием `Digital-Pali-Dictionary.dictionary`.
 
 ### Установка словаря
 
@@ -32,7 +34,7 @@ DPD теперь доступен как родной словарь Apple (Appl
 
 ⚡ Обратите внимание: если папки Dictionaries не существует, создайте её.
 
-(6) Переместите папку `Digital-Pali-Dictionary-RU.dictionary` в эту папку.
+(6) Переместите папку `Digital-Pali-Dictionary.dictionary` в эту папку.
 
 ### Перезапуск приложения «Словарь»
 
@@ -42,7 +44,7 @@ DPD теперь доступен как родной словарь Apple (Appl
 
 (8) Откройте приложение «Словарь» и перейдите в **Словарь > Настройки** (или нажмите `Command + ,`).
 
-(9) Убедитесь, что в списке словарей отмечен **Digital Pali Dictionary RU**. Вы можете перетащить его, чтобы изменить приоритет в списке.
+(9) Убедитесь, что в списке словарей отмечен **Digital Pali Dictionary**. Вы можете перетащить его, чтобы изменить приоритет в списке.
 
 ## Использование DPD
 
@@ -56,6 +58,6 @@ DPD теперь доступен как родной словарь Apple (Appl
 
 ## Обновление
 
-Чтобы обновиться до последней версии, скачайте новейший **dpd-apple-ru.dictionary.zip** с [релизов на GitHub](https://github.com/sasanarakkha/dpd-db-sbs/releases/latest){target="_blank"}, распакуйте его и замените существующий `Digital-Pali-Dictionary-RU.dictionary` в папке `~/Library/Dictionaries/`. Перезапустите приложение «Словарь», чтобы загрузить новую версию.
+Чтобы обновиться до последней версии, скачайте новейший **dpd-apple.dictionary.zip** с [релизов на GitHub](https://github.com/digitalpalidictionary/dpd-db/releases/latest){target="_blank"}, распакуйте его и замените существующий `Digital-Pali-Dictionary.dictionary` в папке `~/Library/Dictionaries/`. Перезапустите приложение «Словарь», чтобы загрузить новую версию.
 
 Вот и всё, вы всё настроили! Наслаждайтесь поиском слов пали на macOS.
