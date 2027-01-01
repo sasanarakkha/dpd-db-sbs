@@ -3,7 +3,7 @@
 Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`): for the suggestions that an
 audit has saved in `kamma/improve/suggestions/`, and for what an interrupted run has left behind.
 
-Sonnet, effort medium, is enough for this part. The thinking is done: apply what is saved and invent
+A Fast model (Sonnet) is enough for this part; effort medium is only suggested. The thinking is done: apply what is saved and invent
 nothing. After a summary of the conversation, read this file again.
 
 Every commit here names its files, because other sessions may have staged theirs: `git add <files>`

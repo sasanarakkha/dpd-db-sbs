@@ -3,9 +3,8 @@
 Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`), started with `project`.
 It looks at how the parts work together, one chain of work after the other, and changes no script. The result is a short list for the owner.
 
-This part needs Opus, effort max. Begin with one line to the owner: which model you are, your effort if you
-can see it. If you are a weaker model, say so and stop. If only the effort is
-lower, or you cannot see it, recommend max in the same line and go on.
+This part needs a Pro model (Opus); effort max is only suggested. Begin with one line to the owner: which
+model you are. If you are a weaker model, say so and stop. Go on with any effort.
 
 ## Ask first: which part?
 

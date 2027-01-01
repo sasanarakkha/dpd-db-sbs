@@ -21,21 +21,21 @@ present version stands in none of its lines. So new scripts and later changes co
 The owner does not have to remember the options. Begin every run of `/pipeline-improvement` without an
 argument with this table, as it stands here:
 
-| You type | What happens | Model and effort |
+| You type | What happens | Model tier (suggested effort) |
 | --- | --- | --- |
-| `/pipeline-improvement` | shows the saved suggestions and applies the ones you approve | Sonnet, medium |
-| `/pipeline-improvement`, nothing saved | reviews the next script together with you | Opus, max |
-| `/pipeline-improvement audit 5` | reviews five scripts alone, without questions, and saves suggestions; without a number, all that wait | Opus, max |
-| `/pipeline-improvement project` | checks how our scripts work together: asks which chain of work (release, decks, database, gui, web, translation, sync) or the whole project, and gives you a short list; changes nothing | Opus, max |
-| `/pipeline-improvement improve` | improves this skill from its collected lessons, with your approval | Opus, medium |
+| `/pipeline-improvement` | shows the saved suggestions and applies the ones you approve | Fast: Sonnet (medium) |
+| `/pipeline-improvement`, nothing saved | reviews the next script together with you | Pro: Opus (max) |
+| `/pipeline-improvement audit 5` | reviews five scripts alone, without questions, and saves suggestions; without a number, all that wait | Pro: Opus (max) |
+| `/pipeline-improvement project` | checks how our scripts work together: asks which chain of work (release, decks, database, gui, web, translation, sync) or the whole project, and gives you a short list; changes nothing | Pro: Opus (max) |
+| `/pipeline-improvement improve` | improves this skill from its collected lessons, with your approval | Pro: Opus (medium) |
 
-Effort max is only for the heavy part: the report of `audit` and `project` ends with the advice to type
+The rule is the tier: if a part needs Pro and you are a weaker model, say so and stop. The effort is
+only a suggestion: go on with the one that is set. Effort max is only for the heavy part: the report of `audit` and `project` ends with the advice to type
 `/effort medium`.
 
 Below it, say briefly what `audit_status.py` shows now, which row you recommend, and
 which model you are. If another model or effort fits better, name it; the owner changes it with
-`/model` and `/effort`. If you cannot see your own effort, say only which one is recommended. Then go
-on with the part that fits. If it shows "Ideas for later" and no saved suggestion, show the output of
+`/model` and `/effort`. Then go on with the part that fits. If it shows "Ideas for later" and no saved suggestion, show the output of
 `audit_status.py --suggestions`, too: the owner may answer as in step 3 of `apply.md`, or go on. With `audit`, `project` or `improve`, leave the table out.
 
 Never recommend Fable: the owner does not have it.
@@ -77,8 +77,9 @@ wrong answer, you had to take a detour, or the owner corrected you. Add one line
 
 `- <date>, <file>, <step>: <what happened>. Better: <what should change>`
 
-- Write only what really happened in this run, no wishes. If nothing went wrong, write nothing. The one
-  exception are lines with `from <repo> <commit>`: they come from the other skill (`improve.md`, step 7).
+- Write only what really happened in this run, no wishes of your own. If nothing went wrong, write nothing.
+  Two exceptions: lines with `from <repo> <commit>` come from the other skill (`improve.md`, step 7), and
+  lines with `wish` from the owner (last point).
 - If it gave a wrong result or could destroy work, begin with `- serious, <date>, ...`, and tell the
   owner at once.
 - If the same lesson stands there already, add `, again <date>` at its end. It counts once more.
@@ -86,14 +87,17 @@ wrong answer, you had to take a detour, or the owner corrected you. Add one line
   sentence. An uncommitted `lessons.md` stops nothing: it goes into the next commit of the skill.
 - A fault in a script under review is no lesson: it belongs to its review or to `ideas.md`.
 - Never change the guides or the programs of the skill during a run. That is done with
-  `/pipeline-improvement improve`, by Opus and with the owner's approval.
+  `/pipeline-improvement improve`, by Opus and with the owner's approval. If the owner asks for such a
+  change in another run, remind them of this, because the system is easy to forget: first suggest to save it
+  for the next `improve`, as `- <date>, wish, <file>: <what the owner wants, and why>`. Only if they then clearly
+  say "do it now", change it at once. Then steps 5 and 7 of `improve.md` count for that change, too.
 
 ---
 
 ## One by one
 
 The same review, but together with the owner, one script at a time. A script that was reviewed here
-counts as audited. So this part, too, needs Opus, effort max. If you are a weaker
+counts as audited. So this part, too, needs a Pro model (Opus). If you are a weaker
 model, tell the owner how many scripts wait for the audit, and stop. If they want to go on anyway,
 take only one script and end its log line with `-`: then the audit still sees it.
 

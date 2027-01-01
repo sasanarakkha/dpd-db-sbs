@@ -4,7 +4,7 @@ Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`), started
 runs have collected lessons about the skill itself in `kamma/improve/lessons.md`. Here they become
 better guides and programs, together with the owner. It may start with any number of lessons.
 
-This part needs Opus, effort medium. If you are a weaker model, say so and stop. If there are no lessons, say so and stop.
+This part needs a Pro model (Opus); effort medium is only suggested. If you are a weaker model, say so and stop. If there are no lessons, say so and stop.
 
 1. **Is the skill free?** An audit that is running reads these files. If `temp/pipeline_audit` exists
    and the command `find` in `audit.md` ("Set up the workbench") prints a file, or if

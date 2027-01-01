@@ -7,9 +7,8 @@ scripts, all of them or the given number, and save what should change, finished 
 the owner goes over it with a weaker model (`kamma/improve/apply.md`), which only applies what is
 saved.
 
-This part needs Opus, effort max. Begin with one line to the owner: which model you are, your effort
-if you can see it, and how many scripts wait. If you are a weaker model, say so and stop. If only the
-effort is lower, or you cannot see it, recommend max in the same line and go on.
+This part needs a Pro model (Opus); effort max is only suggested. Begin with one line to the owner: which
+model you are, and how many scripts wait. If you are a weaker model, say so and stop. Go on with any effort.
 
 ## Who does what
 

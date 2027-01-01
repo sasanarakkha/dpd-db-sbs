@@ -164,11 +164,11 @@ class TestOverview:
     @pytest.mark.parametrize(
         ("option", "recommended"),
         [
-            ("`/pipeline-improvement`", "Sonnet, medium"),
-            ("`/pipeline-improvement`, nothing saved", "Opus, max"),
-            ("`/pipeline-improvement audit 5`", "Opus, max"),
-            ("`/pipeline-improvement project`", "Opus, max"),
-            ("`/pipeline-improvement improve`", "Opus, medium"),
+            ("`/pipeline-improvement`", "Fast: Sonnet (medium)"),
+            ("`/pipeline-improvement`, nothing saved", "Pro: Opus (max)"),
+            ("`/pipeline-improvement audit 5`", "Pro: Opus (max)"),
+            ("`/pipeline-improvement project`", "Pro: Opus (max)"),
+            ("`/pipeline-improvement improve`", "Pro: Opus (medium)"),
         ],
     )
     def test_each_option_names_its_model(
@@ -205,6 +205,14 @@ class TestLessons:
     ) -> None:
         for_all = pipeline_content.split("\n## One by one", maxsplit=1)[0]
         assert "\n## Lessons about this skill\n" in for_all
+
+    def test_wish_is_saved_first_and_done_now_only_on_request(
+        self, pipeline_content: str
+    ) -> None:
+        rule = pipeline_content.split("\n## Lessons about this skill\n")[1]
+        rule = " ".join(rule.split("\n## One by one")[0].split())
+        assert rule.index("first suggest to save it") < rule.index('"do it now"')
+        assert "steps 5 and 7 of `improve.md`" in rule
 
     def test_uncommitted_lesson_does_not_choose_the_part(
         self, pipeline_content: str
