@@ -1,15 +1,13 @@
 # Handoff — 20261116_ru-cognate (issue #10)
 
-## UPDATE 2027-01-01 (LATEST, supersedes every older block below) — phase 8 done, next is phase 9
-- Review done in the ledger with the user's rule: **only cognates with a similar meaning, and a likeness
-  a reader sees without any etymology** (spec 10; the second half came after the write, so 44 units were cleared again). Details in plan 7.1. The
-  choices are the agent's own judgement, not checked in Vasmer or Derksen.
-- Written to `dpd.db` with `scripts/ru_cognate/ru_cognate_write.py --apply`: 9,031 headwords of 146 units, then 44 and later 2 more units
-  cleared (√bhar, palāpa) and 3 changed, 100 stay; undo list in
-  `shared_data/ru_cognate/undo.tsv`; backup refreshed. 82 headwords of these units have no `russian` row: re-run the writer once they do.
-- Nothing committed.
-- Next: phase 9 (`--add-new` and Op 7; the translate-skill-overhaul folder is gone, so the 9.0 precondition looks
-  met), then phase 10 (README, registry, gates).
+## UPDATE 2027-01-01 (LATEST, supersedes every older block below) — phase 8 done with hand-picked words
+- `russian.ru_cognate` is filled on 100 headwords: the 98 in `shared_data/ru_cognate/words.tsv`, each approved by the
+  user, and the owner's own dvāra 2 and dvāra 4. Rules for a word: spec 10, "hand-picked words, not units".
+- `scripts/ru_cognate/ru_cognate_write.py` fills only the words in `words.tsv` and never overwrites a value. Every change is in
+  `shared_data/ru_cognate/undo.tsv`. The ledger is only the record of the research.
+- Failed attempt: filling whole roots and families (9,031 words), then filtering them by meaning (1,765 words). Both
+  were rejected: inflected, prefixed and derived forms do not look like the Russian word.
+- Next: ask the user whether phase 9 is still wanted (it was planned for units), then phase 10 (README, registry, gates).
 
 ## UPDATE 2026-11-18 (superseded) — waiting for the user's ledger review (plan 7.1)
 

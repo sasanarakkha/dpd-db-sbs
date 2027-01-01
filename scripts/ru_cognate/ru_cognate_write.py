@@ -1,6 +1,7 @@
-"""Write the approved ru_cognate ledger values to russian.ru_cognate in dpd.db (dry-run by default)."""
+"""Write the approved word list to russian.ru_cognate in dpd.db (dry-run by default)."""
 
 import argparse
+import csv
 import re
 import sys
 from collections.abc import Sequence
@@ -12,19 +13,17 @@ from sqlalchemy.orm import Session
 from db.db_helpers import get_db_session
 from db.models import DpdHeadword, Russian
 from db_tests.single.sbs_test_allowable_characters import AllowableCharacters
-from scripts.ru_cognate.ru_cognate_ledger import (
-    LEDGER_PATH,
-    Row,
-    final_words,
-    read_ledger,
-    write_ledger,
-)
 from tools.paths import ProjectPaths
 from tools.printer import printer as pr
 
-UNDO_PATH = LEDGER_PATH.with_name("undo.tsv")
+DATA_DIR = Path(__file__).resolve().parents[2] / "shared_data" / "ru_cognate"
+WORDS_PATH = DATA_DIR / "words.tsv"
+UNDO_PATH = DATA_DIR / "undo.tsv"
+COLUMNS = ["id", "lemma_1", "ru_cognate"]
 UNDO_HEADER = "id\told\tnew\n"
-WORD_RE = re.compile(r"[а-яё]+(?:-[а-яё]+)*")
+VALUE_RE = re.compile(r"[а-яё]+(?:, [а-яё]+)*")
+
+Row = dict[str, str]
 
 
 @dataclass
@@ -35,61 +34,49 @@ class WritePlan:
     already_set: list[int] = field(default_factory=list)
     no_russian_row: list[int] = field(default_factory=list)
     invalid: list[str] = field(default_factory=list)
-    units: list[Row] = field(default_factory=list)
 
 
-def find_invalid(rows: list[Row]) -> list[str]:
-    """Return one message per row whose ru_final or decision cannot be trusted."""
-    allowed = set(AllowableCharacters.ru_meaning_allowed)
-    problems: list[str] = []
-    for row in rows:
-        key = f"{row['unit_type']} {row['unit_key']}"
-        words = final_words(row)
-        if any(not WORD_RE.fullmatch(w) or set(w) - allowed for w in words):
-            problems.append(f"{key}: ru_final '{row['ru_final']}'")
-        reviewed = row["status"] in ("verified", "disputed", "written")
-        if (words or reviewed) and row["decision"] not in ("y", "n"):
-            problems.append(f"{key}: decision '{row['decision']}'")
-    return problems
+def read_words(path: Path) -> list[Row]:
+    """Read the word list; raise ValueError if the header is not COLUMNS."""
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        if reader.fieldnames != COLUMNS:
+            raise ValueError(f"{path}: unexpected columns {reader.fieldnames}")
+        return [dict(r) for r in reader]
 
 
 def make_plan(session: Session, rows: list[Row]) -> WritePlan:
-    """Match approved units to headwords; return only the problems if any row is invalid."""
-    plan = WritePlan(invalid=find_invalid(rows))
-    if plan.invalid:
-        return plan
-
-    values: dict[tuple[str, str], str] = {}
+    """Check each listed word against the database and sort it into a group."""
+    plan = WritePlan()
+    allowed = set(AllowableCharacters.ru_meaning_allowed)
+    seen: set[str] = set()
     for row in rows:
-        words = final_words(row)
-        if words and row["decision"] == "y":
-            values[(row["unit_type"], row["unit_key"])] = ", ".join(words)
-            plan.units.append(row)
-
-    existing: dict[int, str] = {
-        r.id: r.ru_cognate or "" for r in session.query(Russian.id, Russian.ru_cognate)
-    }
-    query = session.query(
-        DpdHeadword.id, DpdHeadword.root_key, DpdHeadword.family_word
-    ).order_by(DpdHeadword.id)
-    for hw in query:
-        unit = ("root", hw.root_key) if hw.root_key else ("family", hw.family_word)
-        value = values.get(unit)
-        if value is None:
+        label = f"{row['id']} {row['lemma_1']}"
+        value = row["ru_cognate"]
+        if not VALUE_RE.fullmatch(value) or set(value) - allowed:
+            plan.invalid.append(f"{label}: value '{value}'")
             continue
-        if hw.id not in existing:
-            plan.no_russian_row.append(hw.id)
-        elif existing[hw.id]:
-            plan.already_set.append(hw.id)
+        if row["id"] in seen:
+            plan.invalid.append(f"{label}: listed twice")
+            continue
+        seen.add(row["id"])
+        headword = session.get(DpdHeadword, int(row["id"]))
+        if headword is None or headword.lemma_1 != row["lemma_1"]:
+            found = headword.lemma_1 if headword else "no headword"
+            plan.invalid.append(f"{label}: database has '{found}'")
+            continue
+        russian = session.get(Russian, headword.id)
+        if russian is None:
+            plan.no_russian_row.append(headword.id)
+        elif russian.ru_cognate:
+            plan.already_set.append(headword.id)
         else:
-            plan.changes.append((hw.id, value))
+            plan.changes.append((headword.id, value))
     return plan
 
 
 def apply_plan(session: Session, plan: WritePlan, undo_path: Path) -> None:
     """Write the changes in one transaction, with the undo lines saved before the commit."""
-    for unit in plan.units:
-        unit["status"] = "written"
     if not plan.changes:
         return
     try:
@@ -108,22 +95,21 @@ def apply_plan(session: Session, plan: WritePlan, undo_path: Path) -> None:
         raise
 
 
-def run(session: Session, ledger_path: Path, undo_path: Path, apply: bool) -> int:
+def run(session: Session, words_path: Path, undo_path: Path, apply: bool) -> int:
     """Plan, report and, with apply, write. Return the exit code."""
-    pr.green_tmr("matching approved units to headwords")
-    rows = read_ledger(ledger_path)
+    pr.green_tmr("checking the word list")
+    rows = read_words(words_path)
     plan = make_plan(session, rows)
     if plan.invalid:
         pr.no(f"{len(plan.invalid)} invalid")
         for problem in plan.invalid:
             pr.amber(problem)
         return 1
-    pr.yes(len(plan.units))
+    pr.yes(len(rows))
 
     pr.green(f"{'writing' if apply else 'would write'}: {len(plan.changes)}")
     pr.green(f"already set: {len(plan.already_set)}")
     pr.green(f"no russian row: {len(plan.no_russian_row)}")
-    pr.green("invalid: 0")
     if plan.no_russian_row:
         pr.amber(f"no russian row, ids: {', '.join(map(str, plan.no_russian_row))}")
     if not apply:
@@ -132,13 +118,12 @@ def run(session: Session, ledger_path: Path, undo_path: Path, apply: bool) -> in
 
     pr.green_tmr("writing to the database")
     apply_plan(session, plan, undo_path)
-    write_ledger(ledger_path, rows)
     pr.yes(len(plan.changes))
     return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run against dpd.db and the tracked ledger."""
+    """Run against dpd.db and the tracked word list."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="write to dpd.db")
     args = parser.parse_args(argv)
@@ -146,7 +131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     pr.yellow_title("writing ru_cognate to the Russian table")
     session = get_db_session(ProjectPaths().dpd_db_path)
     try:
-        code = run(session, LEDGER_PATH, UNDO_PATH, args.apply)
+        code = run(session, WORDS_PATH, UNDO_PATH, args.apply)
     finally:
         session.close()
     pr.toc()

@@ -756,7 +756,12 @@ Off-peak only (no `--allow-peak`).
   **By hand (user, 2027-01-01):** `бремя` on bhāra 1 (49722), bhāra 2 (49723) and bhāraka (85130) only; √bhar itself has no
   cognate. Not in the ledger, which records whole units; logged in `undo.tsv`. 6,910 headwords filled.
 
-## Phase 9 — Translate-skill integration
+  **Replaced 2027-01-01 (user, spec 10 hand-picked words):** the unit filling was undone. `words.tsv` holds 98 approved
+  words; with the owner's own dvāra 2 and dvāra 4, 100 headwords are filled. The writer reads only `words.tsv`
+  (10 tests). dadhāti and dahati 1.2 "puts" were left out: the user suggested давать, which means "gives".
+
+## Phase 9 — Translate
+**Needs the user's decision first:** 9.1 and 9.2 below were planned for filling units and no longer fit spec 10.-skill integration
 - [ ] 9.0 **Precondition:** thread `20261116_translate-skill-overhaul` is finalized. If
   `kamma/threads/20261116_translate-skill-overhaul/` still exists or `git status --short kamma/translate`
   is not clean, **STOP and ask the user.**

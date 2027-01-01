@@ -205,6 +205,14 @@ per unit is copied to its headwords. Stages, all in this thread:
     knows no etymology sees the likeness between the Pāḷi and the Russian word. True but invisible cognates are
     rejected (ahaṃ – я, cha – шесть, aṭṭha – восемь), and so are Russian words that readers do not know or would
     misread (пелесый, волна "wool"). This overrides the gold set below. It also applies to new words (12).
+    Amended 2027-01-01 (user): **hand-picked words, not units.** Filling whole roots and families gave thousands of words
+    whose likeness nobody sees. Only single words are filled now, listed in `shared_data/ru_cognate/words.tsv`
+    (`id, lemma_1, ru_cognate`), and the user approves each one. A word qualifies only if it is:
+    (a) the plain dictionary word: no case form, past form or participle of another word (catu, not catubbhi);
+    (b) without a prefix (dāna, not anuppadāna); (c) not derived from a clearer word (bhāyati, not bhīrutā);
+    (d) matched by the same kind of Russian word: verb to verb, noun to noun (dhūma дым, dhūmāyati дымить).
+    The ledger is only the record of the research and no longer decides what is written. This replaces the unit
+    targets in 11 and the automatic filling of new headwords in 12.
 11. **Write** `scripts/ru_cognate/ru_cognate_write.py` — dry-run by default, `--apply` to write:
     - Targets: `root` unit → headwords with that `root_key`; `family` unit → headwords with empty
       `root_key` and that `family_word`.
