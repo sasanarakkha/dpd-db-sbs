@@ -275,7 +275,10 @@ sbs_category_list = [
 
 
 def recalculate_all_sbs_indices(db_session: Session, db: list[DpdHeadword]) -> None:
-    """Recalculate sbs_index for all entries in the db and commit changes."""
+    """Recalculate sbs_index for all entries in the db and commit changes.
+
+    Raise on an error, after a rollback.
+    """
     pr.green("Calculating sbs_index")
     try:
         for i in db:
@@ -290,5 +293,6 @@ def recalculate_all_sbs_indices(db_session: Session, db: list[DpdHeadword]) -> N
 
         db_session.commit()
 
-    except Exception as e:  # noqa: BLE001
-        pr.red(str(e))
+    except Exception:
+        db_session.rollback()
+        raise

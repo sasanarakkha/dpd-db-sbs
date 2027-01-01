@@ -28,16 +28,17 @@ from scripts.export.anki_rows_sbs import (
     PARITTA_CHANTS,
     current_date_year,
     get_example_for_class,
+    get_example_for_dps,
     get_feedback,
     get_paritta_source,
+    get_unique_example_2,
     sbs_ped_link,
 )
-from tools.clean_machine import clean_machine
 from tools.pali_sort_key import pali_sort_key
 from tools.paths import ProjectPaths
 from tools.paths_dps import DPSPaths
 from tools.printer import printer as pr
-from tools.sbs_table_functions import SBS_table_tools, paragraphs_are_similar_sbs
+from tools.sbs_table_functions import SBS_table_tools, recalculate_all_sbs_indices
 
 current_date = datetime.datetime.now(datetime.UTC).date().strftime("%m-%d")
 
@@ -396,54 +397,6 @@ def get_sbs_info(i: DpdHeadword):
     return sbs_info
 
 
-def get_unique_example_2(sbs: SBS | None):
-    """
-    Checks i.sbs.class_example against other example fields for similarity (factor 0.7).
-    Returns the source, sutta, and example of the first unique instance found
-    in the priority list.
-    """
-    if not sbs:
-        return None, None, None
-
-    class_example_cleaned = clean_machine(sbs.class_example)
-
-    other_examples_attrs = [
-        ("sbs_source_1", "sbs_sutta_1", "sbs_example_1"),
-        ("sbs_source_2", "sbs_sutta_2", "sbs_example_2"),
-        ("dhp_source", "dhp_sutta", "dhp_example"),
-        ("pat_source", "pat_sutta", "pat_example"),
-        ("vib_source", "vib_sutta", "vib_example"),
-        ("discourses_source", "discourses_sutta", "discourses_example"),
-    ]
-
-    for src_attr, sut_attr, ex_attr in other_examples_attrs:
-        current_source = getattr(sbs, src_attr, None)
-        current_sutta = getattr(sbs, sut_attr, None)
-        current_example = getattr(sbs, ex_attr, None)
-        if current_example:
-            current_example_cleaned = clean_machine(current_example)
-
-            if (
-                current_example_cleaned
-                and class_example_cleaned
-                and not paragraphs_are_similar_sbs(
-                    class_example_cleaned, current_example_cleaned, 0.7
-                )
-            ):
-                if (
-                    class_example_cleaned in current_example_cleaned
-                    or current_example_cleaned in class_example_cleaned
-                ):
-                    continue
-                return (
-                    current_source.replace("\n", "<br>") if current_source else None,
-                    current_sutta.replace("\n", "<br>") if current_sutta else None,
-                    current_example.replace("\n", "<br>") if current_example else None,
-                )
-
-    return None, None, None
-
-
 def dhp(dpspth, dpd_db):
     """Returns a list of rows for dhp csv."""
     pr.yellow_title("making dhp csv")
@@ -739,6 +692,7 @@ def dps(dpspth, dpd_db):
                 or i.sbs.discourses_example
                 or i.sbs.vib_example
                 or i.sbs.pat_example
+                or i.sbs.dhp_example
                 or i.sbs.sbs_index
             )
         )
@@ -795,14 +749,7 @@ def dps(dpspth, dpd_db):
     ]
 
     def dps_row(i: DpdHeadword) -> list[str]:
-        # all three from one place, so an example never gets another one's source
-        if i.example_1:
-            example_set = (i.source_1, i.sutta_1, i.example_1)
-        else:
-            example_set = get_example_for_class(i)
-        source, sutta, example = (
-            value.replace("\n", "<br>") if value else None for value in example_set
-        )
+        source, sutta, example = get_example_for_dps(i)
 
         root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
 
@@ -1012,7 +959,10 @@ def classes(dpspth, dpd_db, unique_sbs_class_values):
         rows = (
             ru_classes_row(i)
             for i in dpd_db
-            if _is_needed(i) and i.sbs.class_anki == sbs_class_value and i.ru
+            if _is_needed(i)
+            and i.sbs.class_anki == sbs_class_value
+            and i.ru
+            and i.ru.ru_meaning
         )
         ru_all_classes += rows
     ru_all_classes_list = list(ru_all_classes)
@@ -1424,6 +1374,7 @@ def native(dpspth, dpd_db):
                 i.sbs.class_anki
                 or i.sbs.discourses_example
                 or i.sbs.vib_example
+                or i.sbs.dhp_example
                 or i.sbs.sbs_index
             )
         )
@@ -1443,7 +1394,8 @@ def native(dpspth, dpd_db):
         return none_to_empty(fields)
 
     ru_all_sbs = []
-    rows = (ru_row(i) for i in dpd_db if _is_needed(i) and i.ru)
+    # importing a line without Russian text erases what the reader typed into `native`
+    rows = (ru_row(i) for i in dpd_db if _is_needed(i) and i.ru and i.ru.ru_meaning)
     ru_all_sbs += rows
     ru_all_sbs_list = list(ru_all_sbs)
     output_path = os.path.join(dpspth.anki_csvs_dir, "sbs_rus.csv")
@@ -1462,6 +1414,16 @@ def main():
     dpspth = DPSPaths()
 
     db_session = get_db_session(pth.dpd_db_path)
+
+    # before the main query: its commit expires all loaded words
+    recalculate_all_sbs_indices(
+        db_session,
+        db_session.query(DpdHeadword)
+        .join(SBS, SBS.id == DpdHeadword.id)
+        .options(joinedload(DpdHeadword.sbs))
+        .all(),
+    )
+
     dpd_db = (
         db_session.query(DpdHeadword)
         .options(joinedload(DpdHeadword.sbs), joinedload(DpdHeadword.ru))

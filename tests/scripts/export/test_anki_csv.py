@@ -9,10 +9,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from db.models import SBS, DpdHeadword
+from db.models import SBS, DpdHeadword, Russian
 from scripts.export import anki_csv, anki_rows_sbs
 from scripts.export.sbs_anki_deck_config import DECKS, DeckSpec
 from tools.paths_dps import DPSPaths
+from tools.sbs_table_functions import recalculate_all_sbs_indices
 
 FIXTURE_PATH = Path(__file__).parent / "test_anki_csv_fixtures.json"
 FIXTURES: dict = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
@@ -413,7 +414,7 @@ def test_get_unique_example_2() -> None:
     sbs.discourses_example = ""
 
     def _check(key, sbs):
-        result = anki_csv.get_unique_example_2(sbs)
+        result = anki_rows_sbs.get_unique_example_2(sbs)
         assert list(result) == cases[key], f"get_unique_example_2 failed for {key}"
 
     _check("unique_found", sbs)
@@ -440,7 +441,7 @@ def test_get_unique_example_2() -> None:
     sbs3.discourses_example = ""
     _check("all_empty", sbs3)
 
-    assert list(anki_csv.get_unique_example_2(None)) == cases["sbs_is_none"]
+    assert list(anki_rows_sbs.get_unique_example_2(None)) == cases["sbs_is_none"]
 
 
 def _dhp_headword_mock(dhp_source: str) -> MagicMock:
@@ -547,3 +548,67 @@ def test_dps_row_takes_source_sutta_and_example_from_one_place(
         [row] = csv.reader(f, delimiter="\t")
     source_column_index = 30
     assert tuple(row[source_column_index : source_column_index + 3]) == expected
+
+
+def _blank_headword(ru_meaning: str | None = None, **sbs_values: object) -> DpdHeadword:
+    """A headword with empty text in every column, and a Russian row if `ru_meaning` is given."""
+    headword = DpdHeadword(
+        **{column.name: "" for column in DpdHeadword.__table__.columns}
+    )
+    headword.id = 1
+    headword.lemma_1 = "kamma"
+    headword.sbs = SBS(
+        **{column.name: "" for column in SBS.__table__.columns} | sbs_values
+    )
+    if ru_meaning is not None:
+        headword.ru = Russian(ru_meaning=ru_meaning, ru_meaning_lit="", ru_notes="")
+    return headword
+
+
+def _csv_lines(path: Path) -> list[list[str]]:
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.reader(f, delimiter="\t"))
+
+
+def _csv_paths(tmp_path: Path) -> SimpleNamespace:
+    return SimpleNamespace(
+        anki_csvs_dir=tmp_path, sbs_anki_style_dir=tmp_path / "missing"
+    )
+
+
+def test_dps_has_words_with_only_a_dhp_example(tmp_path: Path) -> None:
+    headword = _blank_headword(dhp_source="DHP1", dhp_example="mano")
+    anki_csv.dps(_csv_paths(tmp_path), [headword])
+    assert len(_csv_lines(tmp_path / "anki_dps.csv")) == 1
+
+
+def test_native_has_words_with_only_a_dhp_example(tmp_path: Path) -> None:
+    headword = _blank_headword("ум", dhp_source="DHP1", dhp_example="mano")
+    anki_csv.native(_csv_paths(tmp_path), [headword])
+    assert _csv_lines(tmp_path / "sbs_rus.csv") == [["1", "ум"]]
+
+
+def test_native_writes_no_line_without_russian_text(tmp_path: Path) -> None:
+    headwords = [
+        _blank_headword("", class_anki=1),
+        _blank_headword("дело", class_anki=1),
+    ]
+    anki_csv.native(_csv_paths(tmp_path), headwords)
+    assert _csv_lines(tmp_path / "sbs_rus.csv") == [["1", "дело"]]
+
+
+def test_class_ru_has_no_line_without_russian_text(tmp_path: Path) -> None:
+    headwords = [
+        _blank_headword("", class_anki=1),
+        _blank_headword("дело", class_anki=1),
+    ]
+    anki_csv.classes(_csv_paths(tmp_path), headwords, [1])
+    assert _csv_lines(tmp_path / "pali_class" / "class_ru.csv") == [["1", "дело"]]
+
+
+def test_recalculation_of_sbs_index_raises_after_a_rollback() -> None:
+    session = MagicMock()
+    session.commit.side_effect = RuntimeError("database is locked")
+    with pytest.raises(RuntimeError, match="database is locked"):
+        recalculate_all_sbs_indices(session, [])
+    session.rollback.assert_called_once()

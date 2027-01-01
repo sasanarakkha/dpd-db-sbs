@@ -1,8 +1,10 @@
-"""Row values that the Anki CSVs and the Anki decks share: feedback link, paritta source and class example."""
+"""Row values that the Anki CSVs and the Anki decks share: feedback link, paritta source and examples."""
 
 import datetime
 
-from db.models import DpdHeadword
+from db.models import SBS, DpdHeadword
+from tools.clean_machine import clean_machine
+from tools.sbs_table_functions import paragraphs_are_similar_sbs
 
 current_date_year: str = datetime.datetime.now(datetime.UTC).date().strftime("%y-%m-%d")
 
@@ -75,4 +77,48 @@ def get_example_for_class(i: DpdHeadword) -> tuple[str, str, str]:
         return to_br(i.source_1), to_br(i.sutta_1), to_br(i.example_1)
     if i.source_2:
         return to_br(i.source_2), to_br(i.sutta_2), to_br(i.example_2)
+    return "", "", ""
+
+
+def get_example_for_dps(i: DpdHeadword) -> tuple[str, str, str]:
+    """Get (source, sutta, example) for the Russian deck: the main example, or else the class one.
+
+    All three come from one place, so an example never gets another one's source.
+    """
+    if i.example_1:
+        return to_br(i.source_1), to_br(i.sutta_1), to_br(i.example_1)
+    return get_example_for_class(i)
+
+
+def get_unique_example_2(sbs: SBS | None) -> tuple[str, str, str]:
+    """
+    Checks i.sbs.class_example against other example fields for similarity (factor 0.7).
+    Returns the source, sutta, and example of the first unique instance found
+    in the priority list.
+    """
+    if not sbs:
+        return "", "", ""
+
+    class_example_cleaned = clean_machine(sbs.class_example)
+    if not class_example_cleaned:
+        return "", "", ""
+
+    # the first one is the class example itself
+    for source_name, sutta_name, example_name in CLASS_EXAMPLE_PRIORITY[1:]:
+        example = getattr(sbs, example_name, None)
+        example_cleaned = clean_machine(example) if example else ""
+        if (
+            example_cleaned
+            and not paragraphs_are_similar_sbs(
+                class_example_cleaned, example_cleaned, 0.7
+            )
+            and class_example_cleaned not in example_cleaned
+            and example_cleaned not in class_example_cleaned
+        ):
+            return (
+                to_br(getattr(sbs, source_name, None)),
+                to_br(getattr(sbs, sutta_name, None)),
+                to_br(example),
+            )
+
     return "", "", ""
