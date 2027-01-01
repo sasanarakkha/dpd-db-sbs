@@ -70,10 +70,19 @@ on Opus.
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (level 1: `/kamma:quick`, on
   Sonnet; a miss shows at once) (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.
-- After about 10 changes of this file since 2027-01-01 (a step, thread, draft or wait that started or ended), or when the
-  upstream owner answers in https://github.com/bdhrs/kamma/issues/32: measure whether agents keep this file up to date. In
-  the Kamma repo, run `/kamma:1-plan roadmap_upkeep_measurement`, on Opus medium (level 5). A miss suggests something to
-  Kamma that does not work.
+
+**Kamma trial** (since 2027-01-01): this repo tries a Kamma version that is not released yet. Asked what is next, also offer
+the owner one line of this list that fits the work at hand, in one sentence. Never start one yourself, and never make up
+work for it. Delete a line when it was tried, and tell the owner.
+
+- Run `/kamma:4-finalize` without a thread name.
+- Run `/kamma:handoff` without a thread name in a session about a thread that waits.
+- Do a small step with a plain request, without a Kamma command.
+- Save an idea with plain words: "write a draft for now: ...".
+- Finalize a thread that leaves something to do later.
+- Ask what is next after an answer came in #249, #250 or discussion 310.
+- From about 2027-01-15, or when this list is empty: in the Kamma repo, run `/kamma:1-plan roadmap_upkeep_measurement`, on
+  Opus medium (level 5). A miss suggests something to Kamma that does not work.
 
 **New ideas:** ask an agent to add them to the thread that fits. Make a new draft only when none fits (`/kamma:draft`, on
 Sonnet). A single approved correction of a database entry needs no thread: use `/edit-db`, on Sonnet.
