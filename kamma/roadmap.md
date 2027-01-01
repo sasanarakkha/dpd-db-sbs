@@ -51,12 +51,11 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | Level 6: `/kamma:1-plan`, on Opus high or xhigh. A miss puts missing or wrong cards into a release, unnoticed |
 | draft `kamma/drafts/apple_dict_ru_download.md` | The Russian Apple Dictionary page offers a file that no release has. Waits for the owner's choice: change the page, or build and release the file | Change the page: level 1, `/kamma:quick`, on Sonnet. Build the file: level 5, `/kamma:1-plan`, on Opus medium. Until then the download link on the page does not work |
 | no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order below | `/pipeline-improvement project`, on Opus, effort max |
-| no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (except the first five, see the order below), so that no script is polished that is merged or deleted later. Five saved suggestions still need their test. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |
+| no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (the first five are done), so that no script is polished that is merged or deleted later. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |
 
 **Order for `/pipeline-improvement`** (decided 2027-01-01: first a small real run of each part, then a check of the skill
 itself, then the rest). Each step in a new session; delete a step when it is done, the numbers stay:
 
-2. `/pipeline-improvement audit 5`, on Opus, effort max. It also finishes the saved suggestions that still need their test.
 3. `/pipeline-improvement`, on Sonnet, effort medium: apply one or two approved suggestions.
 4. Check of the skill itself, on Opus, effort max. Not with `improve`, which reads only the lessons, but with this prompt:
 
@@ -72,7 +71,7 @@ itself, then the rest). Each step in a new session; delete a step when it is don
    (`/pipeline-improvement audit 5`, on Opus, effort max), but first part 4 of `kamma/drafts/decks_chain_repairs.md`, which
    rewrites `anki_csv.py` (`/kamma:2-do`, on Sonnet).
 
-During steps 2 and 3, the owner tells the agent at once what is useless, unclear or too long, so that it is saved in
+During step 3, the owner tells the agent at once what is useless, unclear or too long, so that it is saved in
 `kamma/improve/lessons.md`. After step 4, no more full
 checks of the skill: the lessons and `/pipeline-improvement improve` are enough.
 
