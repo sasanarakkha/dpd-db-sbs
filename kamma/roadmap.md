@@ -50,7 +50,6 @@ No more full checks of the skill: the lessons and `/pipeline-improvement improve
 
 | Thread | What | Skill |
 | --- | --- | --- |
-| `20261116_ru-cognate` | Russian cognates (#10). | 100 hand-picked words written; the owner decides whether phase 9 is still wanted, then phase 10: `/kamma:2-do` on Sonnet; start from its `handoff.md` |
 | `20261229_db_audit`, main part | Audit of the database by comparing related entries | Level 8: `/kamma:1-plan-egm`, on Opus, to put the answers into the spec and plan the skill. A miss builds wrong judgements into a skill used on the database |
 | `20261223_auto_bold_examples` | Auto-bold the headword when an example is chosen | `/kamma:2-do`: phases 1-3, 5, 6 on Sonnet; phases 4 and 7 on Opus |
 | `20261223_analyzer-examples` | Find examples for missing words with the analyzer (a proposal) | Level 5: `/kamma:1-plan`, on Opus medium. A miss is fairly contained |

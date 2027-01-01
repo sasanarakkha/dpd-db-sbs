@@ -32,6 +32,7 @@ class WritePlan:
 
     changes: list[tuple[int, str]] = field(default_factory=list)
     already_set: list[int] = field(default_factory=list)
+    differs: list[int] = field(default_factory=list)
     no_russian_row: list[int] = field(default_factory=list)
     invalid: list[str] = field(default_factory=list)
 
@@ -49,18 +50,19 @@ def make_plan(session: Session, rows: list[Row]) -> WritePlan:
     """Check each listed word against the database and sort it into a group."""
     plan = WritePlan()
     allowed = set(AllowableCharacters.ru_meaning_allowed)
-    seen: set[str] = set()
+    seen: set[int] = set()
     for row in rows:
         label = f"{row['id']} {row['lemma_1']}"
         value = row["ru_cognate"]
         if not VALUE_RE.fullmatch(value) or set(value) - allowed:
             plan.invalid.append(f"{label}: value '{value}'")
             continue
-        if row["id"] in seen:
+        word_id = int(row["id"])
+        if word_id in seen:
             plan.invalid.append(f"{label}: listed twice")
             continue
-        seen.add(row["id"])
-        headword = session.get(DpdHeadword, int(row["id"]))
+        seen.add(word_id)
+        headword = session.get(DpdHeadword, word_id)
         if headword is None or headword.lemma_1 != row["lemma_1"]:
             found = headword.lemma_1 if headword else "no headword"
             plan.invalid.append(f"{label}: database has '{found}'")
@@ -70,6 +72,8 @@ def make_plan(session: Session, rows: list[Row]) -> WritePlan:
             plan.no_russian_row.append(headword.id)
         elif russian.ru_cognate:
             plan.already_set.append(headword.id)
+            if russian.ru_cognate != value:
+                plan.differs.append(headword.id)
         else:
             plan.changes.append((headword.id, value))
     return plan
@@ -109,6 +113,9 @@ def run(session: Session, words_path: Path, undo_path: Path, apply: bool) -> int
 
     pr.green(f"{'writing' if apply else 'would write'}: {len(plan.changes)}")
     pr.green(f"already set: {len(plan.already_set)}")
+    if plan.differs:
+        ids = ", ".join(map(str, plan.differs))
+        pr.amber(f"database value differs from the list, not written, ids: {ids}")
     pr.green(f"no russian row: {len(plan.no_russian_row)}")
     if plan.no_russian_row:
         pr.amber(f"no russian row, ids: {', '.join(map(str, plan.no_russian_row))}")

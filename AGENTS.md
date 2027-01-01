@@ -134,6 +134,9 @@ A correction of a headword, Russian or SBS row that the owner names, or that a r
 (`kamma/edits/guide.md`), also inside a kamma thread. Do not write such a correction with SQL or a script of your own. Earlier
 decisions of the owner are in `kamma/audit/decisions.md`.
 
+Before a bulk write of generated values, show the owner a sample of the real values, not only counts: a rule that looks
+right can give values the owner rejects.
+
 ## Roadmap
 `kamma/roadmap.md`: before you report work as done, update it as the rules at its top say. Asked what is next, follow them too.
 It names every draft in `kamma/drafts/` and every thread in `kamma/threads/`. The pre-commit hook `roadmap` stops a commit

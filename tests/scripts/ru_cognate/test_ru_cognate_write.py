@@ -60,6 +60,7 @@ def test_plan_sorts_words_into_groups(session: Session, tmp_path: Path) -> None:
     plan = wr.make_plan(session, wr.read_words(words))
     assert plan.changes == [(1, "дверь"), (3, "три")]
     assert plan.already_set == [2]
+    assert plan.differs == [2]
     assert plan.no_russian_row == [4]
 
 
@@ -73,6 +74,14 @@ def test_apply_fills_listed_words_only(session: Session, tmp_path: Path) -> None
     assert undo.read_text(encoding="utf-8") == "id\told\tnew\n1\t\tдверь\n3\t\tтри\n"
 
 
+def test_equal_database_value_is_not_reported_as_different(
+    session: Session, tmp_path: Path
+) -> None:
+    words, _ = save(tmp_path, ["2\tdvāra 2\tврата"])
+    plan = wr.make_plan(session, wr.read_words(words))
+    assert (plan.already_set, plan.differs) == ([2], [])
+
+
 def test_second_apply_writes_nothing(session: Session, tmp_path: Path) -> None:
     words, undo = save(tmp_path, WORDS)
     wr.run(session, words, undo, apply=True)
@@ -83,8 +92,15 @@ def test_second_apply_writes_nothing(session: Session, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "bad",
-    ["5\tdvārika\tdver", "5\tdvārika\t", "5\tother\tдверь", "99\tx\tдверь", WORDS[0]],
-    ids=["latin", "empty", "wrong-lemma", "no-headword", "listed-twice"],
+    [
+        "5\tdvārika\tdver",
+        "5\tdvārika\t",
+        "5\tother\tдверь",
+        "99\tx\tдверь",
+        WORDS[0],
+        "01\tdvāra 1\tдверь",
+    ],
+    ids=["latin", "empty", "wrong-lemma", "no-headword", "listed-twice", "padded-id"],
 )
 def test_invalid_word_aborts_before_any_write(
     session: Session, tmp_path: Path, bad: str

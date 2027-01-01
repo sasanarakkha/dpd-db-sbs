@@ -93,3 +93,5 @@
 - 2027-01-01 [BEHAVIOR] A scripted cut from one function to the next also deleted the constants between them; read the diff of a scripted deletion before running the tests.
 - 2027-01-01 [WORKFLOW] The first check with faults put in on purpose ran in an incomplete scratch copy, where 16 tests failed without any fault; always run it once without a fault first.
 - 2027-01-01 [POSITIVE] A reviewer that broke the code on purpose found four behaviours without a test, after 227 tests and a byte comparison had passed.
+- 2027-01-01 [CONFUSION] 9,031 Russian cognates were written after a dry run that showed only counts; the owner then rejected most and the write was undone. Show a sample of real values before a bulk write.
+- 2027-01-01 [POSITIVE] An independent review subagent found two faults in a thread whose tests and linters were already clean.
