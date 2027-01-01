@@ -64,3 +64,14 @@ def test_every_sbs_template_name_is_found() -> None:
     )
 
     assert missing == []
+
+
+def test_sbs_pages_get_the_json_ld_upstream_home_needs() -> None:
+    # read as text: importing the app needs the database
+    main_ru = (ROOT / "exporter/webapp/main_ru.py").read_text(encoding="utf-8")
+
+    assert re.search(
+        r'^templates_sbs\.env\.globals\.update\([^)]*"site_json_ld": JSON_LD',
+        main_ru,
+        re.MULTILINE,
+    ), "upstream's home.html cannot render without site_json_ld"

@@ -1023,7 +1023,7 @@
         "`db_search_bd` is a shared function, not a route: `/bd_search` (`db_search_bd_ru`) and `/sbs/bd_search` (`db_search_bd_sbs`) pass it their templates and messages.",
         "Application entry point changed to `main_ru:app`.",
         "`SITE_FACTS_RU` supplies the RU description; SBS uses upstream `SITE_FACTS`.",
-        "`/llms.txt`, JSON-LD, canonical and `og:url` are not ported: they describe dpdict.net."
+        "`/llms.txt`, canonical and `og:url` are not ported: they describe dpdict.net. SBS pages get upstream's `JSON_LD` as `site_json_ld` because upstream's `home.html` requires it."
       ],
       "watch_for": [
         "This file serves as the main entry point for the Russian webapp (port 8081).",
@@ -1181,21 +1181,16 @@
       "upstream": "exporter/webapp/templates/",
       "sync_rule": "PORT",
       "local_changes": [
-        "Holds only `dpd_headword.html`, `home.html` and `welcome.html`; SBS pages take every other template from upstream's folder (`templates_sbs` in `main_ru.py`).",
+        "Holds only `dpd_headword.html` and `welcome.html`; SBS pages take every other template from upstream's folder (`templates_sbs` in `main_ru.py`).",
         "`dpd_headword.html`: SBS class link `(cl.N)` in the summary line.",
         "`dpd_headword.html`: SBS meaning and SBS notes rows in the grammar table.",
         "`dpd_headword.html`: `sbs` button and examples section (SBS, Dhammapada, Patimokkha, Vinaya, class and discourses examples, chant links, correction form link).",
         "`dpd_headword.html`: With `show_ru_data`: Russian summary, meaning, notes and cognate, and the grammar table is always built.",
         "`dpd_headword.html`: Also rendered by `gui2/dps_preview.py`.",
-        "`home.html`: No SBS links or fields: an older copy of upstream's page with fork wording in the Translations tab, kept as it is (owner, 2026-12-31).",
-        "`home.html`: Lacks upstream's canonical link, `og:url`, JSON-LD, RSS button and newer tooltip, tab and footer texts.",
-        "`home.html`: Includes `welcome.html`, which resolves to the SBS file.",
         "`welcome.html`: The website details link points to the SBS page of study-tools."
       ],
       "watch_for": [
         "`dpd_headword.html`: Port every upstream change to this file by hand: it does not fall back to upstream.",
-        "`home.html`: Upstream changes to the page do not reach SBS by themselves.",
-        "`home.html`: Upstream's `home.html` needs `site_json_ld`, which `main_ru.py` does not set.",
         "`welcome.html`: Keep start messages in step with `render` in `exporter/webapp/static/app.js`."
       ]
     },

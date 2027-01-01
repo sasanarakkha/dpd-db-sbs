@@ -43,7 +43,7 @@ from exporter.webapp.preloads import (
     make_roots_count_dict,
 )
 from exporter.webapp.preloads_ru import make_headwords_clean_set_ru
-from exporter.webapp.site_facts import SITE_FACTS
+from exporter.webapp.site_facts import JSON_LD, SITE_FACTS
 from exporter.webapp.toolkit import (
     LICENSE_LINK_HEADER,
     LICENSE_NOTICE,
@@ -172,7 +172,9 @@ template_globals: dict[str, object] = {
 # documented usage.
 templates_ru.env.globals.update({**template_globals, "site": SITE_FACTS_RU})
 # pyrefly: ignore  # see above
-templates_sbs.env.globals.update({**template_globals, "site": SITE_FACTS})
+templates_sbs.env.globals.update(
+    {**template_globals, "site": SITE_FACTS, "site_json_ld": JSON_LD}
+)
 # URLs with this version are cached for a year without revalidating (#285).
 static_files.asset_version = str(template_globals["webapp_asset_version"])
 
