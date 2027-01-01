@@ -25,13 +25,13 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | --- | --- | --- |
 | `20261228_sync_leftovers`, command file, wrong target path, outdated pages | Small sync repairs, best before the next sync | `/kamma:2-do` for these three tasks |
 | `20261116_ru-cognate` | Russian cognates (#10). Waits for the owner's review of the 126 rows with words in `shared_data/ru_cognate/ledger.tsv` | after the review `/kamma:2-do`, start from its `handoff.md` |
-| no thread, never finished: `kamma/improve`, first | How our scripts work together. Six chains are not checked yet: decks, database, gui, web, translation, sync. One chain in each session, see the order below | `/pipeline-improvement project`, on Opus, effort max |
+| draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | `/kamma:1-plan` |
+| no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order below | `/pipeline-improvement project`, on Opus, effort max |
 | no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (except the first five, see the order below), so that no script is polished that is merged or deleted later. Five saved suggestions still need their test. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |
 
 **Order for `/pipeline-improvement`** (decided 2027-01-01: first a small real run of each part, then a check of the skill
-itself, then the rest). Each step in a new session; delete a step when it is done:
+itself, then the rest). Each step in a new session; delete a step when it is done, the numbers stay:
 
-1. `/pipeline-improvement project decks`, on Opus, effort max.
 2. `/pipeline-improvement audit 5`, on Opus, effort max. It also finishes the saved suggestions that still need their test.
 3. `/pipeline-improvement`, on Sonnet, effort medium: apply one or two approved suggestions.
 4. Check of the skill itself, on Opus, effort max. Not with `improve`, which reads only the lessons, but with this prompt:
@@ -43,10 +43,11 @@ itself, then the rest). Each step in a new session; delete a step when it is don
 
 5. A simple version of the skill for `dpd-pali-courses` and study-tools, after the fixes from step 4: `/kamma:1-plan` with
    `kamma/drafts/improve_skill_siblings.md`.
-6. The other five chains, one in each session: database, gui, web, translation, sync. Then the rest of the audit.
+6. The other five chains, one in each session: database, gui, web, translation, sync. Then the rest of the audit,
+   but first part 4 of `kamma/drafts/decks_chain_repairs.md`, which rewrites `anki_csv.py`.
 
-During steps 1 to 3, the owner tells the agent at once what is useless, unclear or too long, so that it is saved in
-`kamma/improve/lessons.md`. If the findings of step 1 are weak, do step 4 directly after it. After step 4, no more full
+During steps 2 and 3, the owner tells the agent at once what is useless, unclear or too long, so that it is saved in
+`kamma/improve/lessons.md`. After step 4, no more full
 checks of the skill: the lessons and `/pipeline-improvement improve` are enough.
 
 **Waiting for something outside** (when to check: `kamma/workflow.md` → Project Rules → Waiting threads):

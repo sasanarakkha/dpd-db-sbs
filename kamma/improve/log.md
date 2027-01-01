@@ -161,3 +161,4 @@
 2026-07-02 | #148 scripts/change_in_db/example_cleanup.py | changed | extract clean_example helper, type hints, add golden master tests
 2026-07-07 | #22 scripts/change_in_db/update_ru_db_from_csv.py | changed | wrapped in main(), console.print→pr, removed dead code, eliminated duplicate diff logic, added type hints, renamed i→csv_row, single-pass CSV read; added 12 characterization tests
 2027-01-01 | project release | checked | 4 findings, by Opus 5.6 | -
+2027-01-01 | project decks | checked | 7 findings, by Opus 5.6 | -
