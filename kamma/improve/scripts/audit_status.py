@@ -17,6 +17,16 @@ IDEAS = "kamma/improve/ideas.md"
 LESSONS = "kamma/improve/lessons.md"
 ENOUGH_LESSONS = 5
 AGAIN = re.compile(r"\bagain \d{4}-\d\d-\d\d")
+# The skill of the same name in the sibling repo. Each commit that changes this skill says in a line
+# "Sibling: ..." what was passed on; a later commit can name a forgotten one in such a line.
+OTHER_LESSONS = "../dpd-pali-courses/kamma/improve/lessons.md"
+SKILL_FILES = [
+    "kamma/improve",
+    ".claude/commands/pipeline-improvement.md",
+    *(f":!{path}" for path in (LOG, IDEAS, LESSONS, SUGGESTIONS)),
+]
+SIBLING_LINE = re.compile(r"^Sibling: .+", flags=re.MULTILINE)
+COMMIT_NAME = re.compile(r"\b[0-9a-f]{7,40}\b")
 # Old files and drafts.
 NOT_REVIEWED = ("archive/", "scripts/archive/", "kamma/archive/", "kamma/threads/")
 # Tests are reviewed together with their script.
@@ -283,6 +293,34 @@ def lesson_line(lessons: list[str]) -> str:
     return line
 
 
+def sibling_lines(root: Path) -> list[str]:
+    """Changes of this skill that the other one was not told about, and what still waits there."""
+    other = root / OTHER_LESSONS
+    sent = [
+        item for item in read_items(other) if re.search(rf", from {root.name} ", item)
+    ]
+    recorded = git_output(root, "log", "--grep=^Sibling: ", "--format=%B")
+    told = COMMIT_NAME.findall(
+        "\n".join([*SIBLING_LINE.findall(recorded), *sent]),
+    )
+    log = git_output(
+        root, "log", "--no-merges", "--format=%H%n%h %s%n%B%x00", "--", *SKILL_FILES
+    )
+    commits = [entry.strip().split("\n", 2) for entry in log.split("\0")[:-1]]
+    has_line = [bool(SIBLING_LINE.search(body)) for _, _, body in commits]
+    # Newest first. What is older than the first commit with such a line is from before this rule.
+    start = len(has_line) - has_line[::-1].index(True) if True in has_line else 0
+    forgotten = [
+        title
+        for (commit, title, _), line in zip(commits[:start], has_line, strict=False)
+        if not line and not commit.startswith(tuple(told))
+    ]
+    lines = [f"Not passed on to the other skill: {title}" for title in forgotten[::-1]]
+    if sent:
+        lines.append(f"Waiting in the other skill: {len(sent)}")
+    return lines
+
+
 def status_lines(state: State) -> list[str]:
     approved = sum(suggestion.group == GROUPS[0] for suggestion in state.saved)
     note = f" ({approved} approved, not applied yet)" if approved else ""
@@ -367,7 +405,7 @@ def main() -> None:
     elif args.suggestions:
         lines = suggestion_lines(state)
     else:
-        lines = status_lines(state)
+        lines = [*status_lines(state), *sibling_lines(REPO_ROOT)]
     print("\n".join(lines))
 
 

@@ -63,6 +63,11 @@ owner: `/pipeline-improvement audit` on Opus, effort max, finishes it.
 A line "Lessons about this skill" that recommends `improve` is only a hint: tell the owner in one
 sentence and go on with what they asked for, without waiting for an answer.
 
+A line "Not passed on to the other skill: <commit>" means that a change of this skill was forgotten. Do
+step 7 of `improve.md` for it before this run ends, without asking, and name it in the next commit
+of the run: `Sibling: sent, also <commit>`, or `Sibling: nothing for <commit>, <why>`. "Waiting in the other
+skill" needs nothing here: the next `improve` there handles it.
+
 In all parts, commands run from the root of the repo. In commits and test runs, write every file name
 out, without variables, wildcards or folders. If a file or an output comes back cut, read it in
 smaller parts, until you have seen every line.
@@ -90,7 +95,8 @@ wrong answer, you had to take a detour, or the owner corrected you. Add one line
   `/pipeline-improvement improve`, by Opus and with the owner's approval. If the owner asks for such a
   change in another run, remind them of this, because the system is easy to forget: first suggest to save it
   for the next `improve`, as `- <date>, wish, <file>: <what the owner wants, and why>`. Only if they then clearly
-  say "do it now", change it at once. Then steps 5 and 7 of `improve.md` count for that change, too.
+  say "do it now", change it at once. Then steps 5 and 7 of `improve.md` count for that change, too,
+  and its commit has the line `Sibling:` of step 6.
 
 ---
 

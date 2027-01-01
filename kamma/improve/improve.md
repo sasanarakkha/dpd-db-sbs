@@ -25,6 +25,9 @@ This part needs a Pro model (Opus); effort medium is only suggested. If you are 
    A line with `from <repo> <commit>` is a proposal of the other skill (`/pipeline-improvement` of `dpd-pali-courses` and
    study-tools): `copy` is taken almost as it is, `adapt` needs thought. Read that commit there
    (`git -C ../dpd-pali-courses show <commit>`), and test the change here like any other.
+   A line with `answer to <commit>` says that the other skill dropped or changed a proposal of ours, and why. Decide
+   whether the reason counts here, too: then it is a change like any other. If not, each skill keeps its own way, and the
+   lesson is done. If both cannot be right, ask the owner in step 4.
 4. **Show the owner** a numbered list and change nothing yet. For each cause: what went wrong, in plain
    English, and how often; the exact change; what gets better. Below it, the lessons that are done or
    that you would drop, each with the reason. Say that an approval covers the changes, their tests and
@@ -37,16 +40,19 @@ This part needs a Pro model (Opus); effort medium is only suggested. If you are 
    `test_pipeline_improvement_smoke.py` in `tests/kamma_tests/improve/`.
    Run them in the repo itself: a copy lacks `.opencode/`, which git ignores.
    If something fails and you cannot repair it, take back this one change and keep its lesson.
-6. **Finish.** Delete the lines of the lessons that are changed, done or dropped. Those without an
+6. **Finish.** Decide first what step 7 will send. Delete the lines of the lessons that are changed, done or dropped. Those without an
    answer stay. Add what went wrong with the skill in this run. Commit, as two commands, `git add <files>` and
-   `git commit -m "pipeline: improve the skill (<n> lessons)" -m "<changes; dropped lessons and why>" -- <files>`.
-   Name only your files.
-7. **Does this help the other skill?** Ask this for each change. If yes, add one line to
+   `git commit -m "pipeline: improve the skill (<n> lessons)" -m "<changes; dropped lessons and why>" -m "<sibling line>" -- <files>`.
+   Name only your files. The sibling line is `Sibling: sent` or `Sibling: nothing, <why>`. Every commit that
+   changes the skill needs it, also outside `improve`: `audit_status.py` names a commit without it in every run.
+7. **Tell the other skill**, without being asked. For each change: does it help there? For each proposal from there
+   (`from <repo> <commit>`) that was dropped or solved in another way: it must learn why. Add one line for each to
    `../dpd-pali-courses/kamma/improve/lessons.md`, with the commit of step 6:
 
    - `- <date>, from <repo> <commit>, copy: <what changed and why>` (take it almost as it is)
    - `- <date>, from <repo> <commit>, adapt: <what changed and why>` (it needs thought)
+   - `- <date>, from <repo> <commit>, answer to <their commit>: dropped, <why>` (or `changed, <how and why>`)
 
-   Change nothing else there, and do not commit it: the next `improve` there tests it and asks the owner. What came from there is
-   not sent back.
+   Change nothing else there, and do not commit it: the next `improve` there tests it and asks the owner. A proposal
+   that was taken as it is needs no line, and an answer gets no answer: so nothing goes in circles.
 8. **Report** in one line for each change, name the lines of step 7, show the output of `audit_status.py`, and stop.

@@ -43,7 +43,7 @@ class Repo:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8")
 
-    def commit(self) -> None:
+    def commit(self, message: str = "x") -> None:
         self.git("add", "-A")
         user = [
             "-c",
@@ -53,7 +53,7 @@ class Repo:
             "-c",
             "commit.gpgsign=false",
         ]
-        self.git(*user, "commit", "-q", "-m", "x")
+        self.git(*user, "commit", "-q", "-m", message)
 
     def change(self, path: str, text: str) -> str:
         """Write and commit a file; return its new version."""
@@ -488,6 +488,62 @@ def test_lessons_stop_nothing(repo: Repo) -> None:
     assert before[0] == ["tools/b.py"]
     repo.write("kamma/improve/lessons.md", "- serious, one\n" * 9)
     assert (repo.waiting(), repo.next(), repo.suggestions()) == before
+
+
+def change_skill(repo: Repo, file: str, message: str) -> str:
+    """Commit a change of this file of the skill; return the short name of the commit."""
+    path = repo.root / file
+    old = path.read_text(encoding="utf-8") if path.is_file() else ""
+    repo.write(file, f"{old}more\n")
+    repo.commit(message)
+    return repo.git("rev-parse", "--short", "HEAD")
+
+
+GUIDE = "kamma/improve/apply.md"
+SENT = "improve\n\nSibling: sent"
+
+
+def test_forgotten_changes_of_the_skill_are_named(repo: Repo) -> None:
+    change_skill(repo, GUIDE, "before the rule")
+    assert audit_status.sibling_lines(repo.root) == []
+    change_skill(repo, GUIDE, SENT)
+    change_skill(repo, GUIDE, "improve\n\nSibling: nothing, only for this repo")
+    change_skill(repo, "kamma/improve/log.md", "no change of the skill")
+    change_skill(repo, "kamma/improve/lessons.md", "no change of the skill")
+    change_skill(repo, "tools/a.py", "no change of the skill")
+    assert audit_status.sibling_lines(repo.root) == []
+    first = change_skill(repo, GUIDE, "forgotten guide")
+    second = change_skill(repo, "kamma/improve/scripts/x.py", "forgotten program")
+    assert audit_status.sibling_lines(repo.root) == [
+        f"Not passed on to the other skill: {first} forgotten guide",
+        f"Not passed on to the other skill: {second} forgotten program",
+    ]
+
+
+def test_forgotten_change_is_settled_by_a_later_commit(repo: Repo) -> None:
+    change_skill(repo, GUIDE, SENT)
+    first = change_skill(repo, GUIDE, "forgotten")
+    change_skill(repo, "kamma/improve/log.md", f"audit\n\nSibling: sent, also {first}")
+    assert audit_status.sibling_lines(repo.root) == []
+
+
+def test_what_waits_in_the_other_skill(tmp_path: Path) -> None:
+    (tmp_path / "dpd-db").mkdir()
+    repo = Repo(tmp_path / "dpd-db")
+    change_skill(repo, GUIDE, SENT)
+    late = change_skill(repo, GUIDE, "passed on, not recorded yet")
+    other = "../dpd-pali-courses/kamma/improve/lessons.md"
+    repo.write(
+        other,
+        "# Lessons\n\n- 2027-01-05, guide.md, Apply: its own, not from dpd-db\n"
+        f"- 2027-01-05, from dpd-db {late}, adapt: one\n"
+        "- 2027-01-05, from dpd-db 1234567, answer to 89abcde: dropped, two\n",
+    )
+    assert audit_status.sibling_lines(repo.root) == ["Waiting in the other skill: 2"]
+    repo.write(other, "# Lessons\n")
+    assert audit_status.sibling_lines(repo.root) == [
+        f"Not passed on to the other skill: {late} passed on, not recorded yet"
+    ]
 
 
 def test_nothing_to_do(repo: Repo) -> None:

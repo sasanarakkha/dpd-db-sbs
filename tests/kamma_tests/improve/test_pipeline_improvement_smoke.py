@@ -214,6 +214,12 @@ class TestLessons:
         assert rule.index("first suggest to save it") < rule.index('"do it now"')
         assert "steps 5 and 7 of `improve.md`" in rule
 
+    def test_rejected_proposals_are_answered(self) -> None:
+        guide = (REPO_ROOT / "kamma/improve/improve.md").read_text(encoding="utf-8")
+        assert "answer to <their commit>: dropped, <why>" in guide
+        assert "`Sibling: sent`" in guide
+        assert "not sent back" not in guide
+
     def test_uncommitted_lesson_does_not_choose_the_part(
         self, pipeline_content: str
     ) -> None:
