@@ -3,6 +3,7 @@
 Version: 478985fd92
 Kind: change
 Summary: The SBS dictionary builds about 17 seconds faster (20 with Russian words, 35 with Tamil words), because the same header is no longer made again for every single word.
+Approved: 2027-01-01
 Behaviour: same
 Live run: none
 Audited by: Opus 5.6, 2026-12-31
