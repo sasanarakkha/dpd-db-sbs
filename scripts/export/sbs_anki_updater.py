@@ -25,7 +25,6 @@ from sqlalchemy.orm import joinedload
 
 from db.db_helpers import get_db_session
 from db.models import DpdHeadword
-from scripts.export.anki_rows_sbs import PARITTA_CHANTS
 from scripts.export.sbs_anki_collection_verifier import verify_sbs_collection
 from scripts.export.sbs_anki_deck_config import (
     DECKS,
@@ -33,6 +32,7 @@ from scripts.export.sbs_anki_deck_config import (
     SUTTAS_PREFIX_MAP,
     VOCAB_CLASS_RANGE,
     DeckSpec,
+    deck_selector,
 )
 from tools.configger import config_read
 from tools.paths import ProjectPaths
@@ -225,56 +225,6 @@ def make_data_dict(
 
     pr.yes(len(data_dict))
     return data_dict, all_data
-
-
-def deck_selector(i: DpdHeadword) -> list[str]:
-    """Return a list of target deck names for this headword."""
-    target_decks = []
-
-    if not i.sbs:
-        return []
-
-    if i.sbs.sbs_index:
-        target_decks.append("SBS Pali-English Vocab")
-    if i.sbs.dhp_source:
-        target_decks.append("Pali DHP vocab")
-    sources = [i.sbs.sbs_chant_pali_1 or "", i.sbs.sbs_chant_pali_2 or ""]
-    if any(chant_name in source for source in sources for chant_name in PARITTA_CHANTS):
-        target_decks.append("Pali Parittas")
-    if i.sbs.vib_source:
-        target_decks.append("Pali Bhikkhu Vibhanga")
-    if i.sbs.class_anki:
-        class_num = i.sbs.class_anki
-        if 1 <= class_num <= 29:
-            target_decks.append(f"Vocab Pali Class::{str(class_num).zfill(2)}.Class")
-        else:
-            target_decks.append("Vocab Pali Class")
-    if i.sbs.class_anki and i.rt:
-        target_decks.append("Roots Pali Class")
-    if i.sbs.class_anki and i.phonetic:
-        target_decks.append("Phonetic Changes Pali Class")
-    if i.sbs.discourses_example:
-        matched_subdeck = None
-        if i.sbs.discourses_source:
-            for line in i.sbs.discourses_source.split("<br>"):
-                for prefix, subdeck in SUTTAS_PREFIX_MAP.items():
-                    if line.startswith(prefix):
-                        matched_subdeck = subdeck
-                        break
-                if matched_subdeck:
-                    break
-        target_decks.append(matched_subdeck or "Suttas Advanced Pali Class")
-    if (
-        i.sbs.class_anki
-        or i.sbs.discourses_example
-        or i.sbs.vib_example
-        or i.sbs.pat_example
-        or i.sbs.dhp_example
-        or i.sbs.sbs_index
-    ):
-        target_decks.append("Пали Словарь")
-
-    return list(dict.fromkeys(target_decks))
 
 
 def normalize_anki_text(value: Any) -> str:

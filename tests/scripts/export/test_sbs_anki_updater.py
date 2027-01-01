@@ -8,10 +8,9 @@ import pytest
 
 from db.models import DpdHeadword
 from scripts.export import sbs_anki_updater
-from scripts.export.sbs_anki_deck_config import DECKS
+from scripts.export.sbs_anki_deck_config import DECKS, deck_selector
 from scripts.export.sbs_anki_updater import (
     _natural_sort_key,
-    deck_selector,
     normalize_anki_text,
     update_deck,
 )

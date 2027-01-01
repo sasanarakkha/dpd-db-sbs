@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -76,7 +77,62 @@ def test_get_feedback(monkeypatch: pytest.MonkeyPatch) -> None:
         assert anki_rows_sbs.get_feedback(hw, deck) == cases[f"{deck}_deck"]
 
 
-def test_get_root_info_with_rt() -> None:
+def _deck_values(slug: str, hw: object, *names: str) -> list[str]:
+    """The values of the named fields of a deck, as its CSV row gets them."""
+    [deck] = [d for d in DECKS if d.slug == slug]
+    return anki_csv.none_to_empty([deck.field_map[name](hw) for name in names])
+
+
+ROOT_FIELDS = (
+    "sanskrit_root",
+    "sanskrit_root_meaning",
+    "sanskrit_root_class",
+    "root",
+    "root_has_verb",
+    "root_group",
+    "root_sign",
+    "root_meaning",
+    "root_base",
+)
+GRAMMAR_FIELDS = (
+    "grammar",
+    "neg",
+    "verb",
+    "trans",
+    "plus_case",
+    "meaning",
+    "meaning_lit",
+)
+CONSTRUCTION_FIELDS = (
+    "construction",
+    "derivative",
+    "suffix",
+    "phonetic",
+    "compound_type",
+    "compound_construction",
+)
+SBS_FIELDS = (
+    "sbs_source_1",
+    "sbs_sutta_1",
+    "sbs_example_1",
+    "sbs_chant_pali_1",
+    "sbs_chant_eng_1",
+    "sbs_chapter_1",
+    "sbs_source_2",
+    "sbs_sutta_2",
+    "sbs_example_2",
+    "sbs_chant_pali_2",
+    "sbs_chant_eng_2",
+    "sbs_chapter_2",
+    "antonym",
+    "synonym",
+    "variant",
+    "commentary",
+    "notes",
+)
+
+
+def test_root_fields_with_rt() -> None:
     expected = FIXTURES["get_root_info"]["with_rt"]
     hw = MagicMock()
     hw.root_key = "√gam 1"
@@ -89,21 +145,22 @@ def test_get_root_info_with_rt() -> None:
     hw.rt.root_meaning = "to go"
     hw.root_sign = "a"
     hw.root_base = "gam"
-    assert list(anki_csv.get_root_info(hw)) == expected
+    assert _deck_values("vocab_pali_class", hw, *ROOT_FIELDS) == expected
 
 
-def test_get_root_info_without_rt() -> None:
-    """Test the branch that triggers NameError in original code."""
+def test_root_fields_without_rt() -> None:
     expected = FIXTURES["get_root_info"]["without_rt"]
     hw = MagicMock()
     hw.root_key = "√kar 1"
     hw.rt = None
     hw.root_sign = ""
     hw.root_base = ""
-    assert list(anki_csv.get_root_info(hw)) == expected
+    assert _deck_values("vocab_pali_class", hw, *ROOT_FIELDS) == anki_csv.none_to_empty(
+        expected
+    )
 
 
-def test_get_grammar_and_meaning() -> None:
+def test_grammar_and_meaning_fields() -> None:
     cases = FIXTURES["get_grammar_and_meaning"]
     hw_m1 = MagicMock()
     hw_m1.grammar = "pr"
@@ -114,7 +171,8 @@ def test_get_grammar_and_meaning() -> None:
     hw_m1.meaning_1 = "to do"
     hw_m1.meaning_2 = "to make"
     hw_m1.meaning_lit = "lit. to carry"
-    assert list(anki_csv.get_grammar_and_meaning(hw_m1)) == cases["with_meaning_1"]
+    values = _deck_values("vocab_pali_class", hw_m1, *GRAMMAR_FIELDS)
+    assert values == cases["with_meaning_1"]
 
     hw_m2 = MagicMock()
     hw_m2.grammar = "pr"
@@ -125,10 +183,11 @@ def test_get_grammar_and_meaning() -> None:
     hw_m2.meaning_1 = None
     hw_m2.meaning_2 = "alternative meaning"
     hw_m2.meaning_lit = None
-    assert list(anki_csv.get_grammar_and_meaning(hw_m2)) == cases["with_meaning_2"]
+    values = _deck_values("vocab_pali_class", hw_m2, *GRAMMAR_FIELDS)
+    assert values == anki_csv.none_to_empty(cases["with_meaning_2"])
 
 
-def test_get_construction() -> None:
+def test_construction_fields() -> None:
     cases = FIXTURES["get_construction"]
 
     hw = MagicMock()
@@ -138,7 +197,8 @@ def test_get_construction() -> None:
     hw.phonetic = "kar + a → kara"
     hw.compound_type = "tappurisa"
     hw.compound_construction = "kamma + dha"
-    assert list(anki_csv.get_construction(hw)) == cases["with_construction"]
+    values = _deck_values("vocab_pali_class", hw, *CONSTRUCTION_FIELDS)
+    assert values == cases["with_construction"]
 
     hw2 = MagicMock()
     hw2.construction = None
@@ -147,10 +207,11 @@ def test_get_construction() -> None:
     hw2.phonetic = None
     hw2.compound_type = ""
     hw2.compound_construction = ""
-    assert list(anki_csv.get_construction(hw2)) == cases["without_construction"]
+    values = _deck_values("vocab_pali_class", hw2, *CONSTRUCTION_FIELDS)
+    assert values == anki_csv.none_to_empty(cases["without_construction"])
 
 
-def test_get_sbs_info() -> None:
+def test_sbs_fields() -> None:
     cases = FIXTURES["get_sbs_info"]
 
     hw = MagicMock()
@@ -172,49 +233,31 @@ def test_get_sbs_info() -> None:
     hw.variant = ""
     hw.commentary = ""
     hw.notes = "Some note\nwith newline"
-    assert list(anki_csv.get_sbs_info(hw)) == cases["with_sbs_chapter"]
+    assert _deck_values(
+        "sbs_pali_english_vocab", hw, *SBS_FIELDS
+    ) == anki_csv.none_to_empty(cases["with_sbs_chapter"])
 
     hw2 = MagicMock()
-    hw2.sbs = MagicMock()
-    hw2.sbs.sbs_source_1 = None
-    hw2.sbs.sbs_sutta_1 = None
-    hw2.sbs.sbs_example_1 = None
-    hw2.sbs.sbs_chant_pali_1 = None
-    hw2.sbs.sbs_chant_eng_1 = None
-    hw2.sbs.sbs_chapter_1 = None
-    hw2.sbs.sbs_source_2 = None
-    hw2.sbs.sbs_sutta_2 = None
-    hw2.sbs.sbs_example_2 = None
-    hw2.sbs.sbs_chant_pali_2 = None
-    hw2.sbs.sbs_chant_eng_2 = None
-    hw2.sbs.sbs_chapter_2 = None
+    hw2.sbs = SBS(**{column.name: "" for column in SBS.__table__.columns})
     hw2.antonym = None
     hw2.synonym = None
     hw2.variant = None
     hw2.commentary = None
     hw2.notes = "Some note\nwith newline"
-    assert list(anki_csv.get_sbs_info(hw2)) == cases["empty_sbs_fields"]
+    assert _deck_values(
+        "sbs_pali_english_vocab", hw2, *SBS_FIELDS
+    ) == anki_csv.none_to_empty(cases["empty_sbs_fields"])
 
     hw3 = MagicMock()
-    hw3.sbs = MagicMock()
-    hw3.sbs.sbs_source_1 = None
-    hw3.sbs.sbs_sutta_1 = None
-    hw3.sbs.sbs_example_1 = None
-    hw3.sbs.sbs_chant_pali_1 = None
-    hw3.sbs.sbs_chant_eng_1 = None
-    hw3.sbs.sbs_chapter_1 = None
-    hw3.sbs.sbs_source_2 = None
-    hw3.sbs.sbs_sutta_2 = None
-    hw3.sbs.sbs_example_2 = None
-    hw3.sbs.sbs_chant_pali_2 = None
-    hw3.sbs.sbs_chant_eng_2 = None
-    hw3.sbs.sbs_chapter_2 = None
+    hw3.sbs = SBS(**{column.name: "" for column in SBS.__table__.columns})
     hw3.antonym = "opposite"
     hw3.synonym = "same"
     hw3.variant = "var"
     hw3.commentary = "com"
     hw3.notes = None
-    assert list(anki_csv.get_sbs_info(hw3)) == cases["no_sbs"]
+    assert _deck_values(
+        "sbs_pali_english_vocab", hw3, *SBS_FIELDS
+    ) == anki_csv.none_to_empty(cases["no_sbs"])
 
 
 def test_get_paritta_source() -> None:
@@ -444,50 +487,19 @@ def test_get_unique_example_2() -> None:
     assert list(anki_rows_sbs.get_unique_example_2(None)) == cases["sbs_is_none"]
 
 
-def _dhp_headword_mock(dhp_source: str) -> MagicMock:
-    hw = MagicMock()
-    hw.id = 1
-    hw.lemma_1 = "kamma"
-    hw.grammar = "nt"
-    hw.neg = ""
-    hw.verb = ""
-    hw.trans = ""
-    hw.plus_case = ""
-    hw.meaning_1 = "action"
-    hw.meaning_2 = ""
-    hw.meaning_lit = ""
-    hw.sanskrit = "karma"
-    hw.rt = None
-    hw.root_sign = ""
-    hw.root_base = ""
-    hw.construction = ""
-    hw.derivative = ""
-    hw.suffix = ""
-    hw.phonetic = ""
-    hw.compound_type = ""
-    hw.compound_construction = ""
-    hw.sbs = MagicMock()
-    hw.sbs.dhp_source = dhp_source
-    hw.sbs.dhp_sutta = "Yamakavaggo"
-    hw.sbs.dhp_example = "manopubbaṅgamā dhammā"
-    hw.link = ""
-    hw.lemma_clean = "kamma"
-    return hw
-
-
 def test_dhp_writes_translation_column(tmp_path: Path) -> None:
-    dpspth = DPSPaths(base_dir=tmp_path)
-    dpd_db = [_dhp_headword_mock("DHP1"), _dhp_headword_mock("DHP2")]
+    headwords = [
+        _blank_headword(dhp_source=source, dhp_example="manopubbaṅgamā dhammā")
+        for source in ("DHP1", "DHP2")
+    ]
 
     with patch(
-        "scripts.export.anki_csv.SBS_table_tools.get_dhp_translation",
+        "tools.sbs_table_functions.SBS_table_tools.get_dhp_translation",
         return_value="Literal: x<br>Figurative: y",
     ):
-        anki_csv.dhp(dpspth, dpd_db)
+        anki_csv.deck_csvs(_csv_paths(tmp_path), headwords, [])
 
-    output_path = dpspth.anki_csvs_dir / "anki_dhp.csv"
-    with open(output_path, encoding="utf-8") as f:
-        rows = list(csv.reader(f, delimiter="\t"))
+    rows = _csv_lines(tmp_path / "anki_dhp.csv")
 
     assert len(rows) == 2
     translation_column_index = 29
@@ -539,13 +551,9 @@ def test_dps_row_takes_source_sutta_and_example_from_one_place(
     sbs.class_source, sbs.class_sutta, sbs.class_example = sbs_set
     headword.sbs = sbs
 
-    dpspth = SimpleNamespace(
-        anki_csvs_dir=tmp_path, sbs_anki_style_dir=tmp_path / "missing"
-    )
-    anki_csv.dps(dpspth, [headword])
+    anki_csv.deck_csvs(_csv_paths(tmp_path), [headword], [])
 
-    with open(tmp_path / "anki_dps.csv", encoding="utf-8", newline="") as f:
-        [row] = csv.reader(f, delimiter="\t")
+    [row] = _csv_lines(tmp_path / "anki_dps.csv")
     source_column_index = 30
     assert tuple(row[source_column_index : source_column_index + 3]) == expected
 
@@ -570,15 +578,16 @@ def _csv_lines(path: Path) -> list[list[str]]:
         return list(csv.reader(f, delimiter="\t"))
 
 
-def _csv_paths(tmp_path: Path) -> SimpleNamespace:
-    return SimpleNamespace(
+def _csv_paths(tmp_path: Path) -> DPSPaths:
+    paths = SimpleNamespace(
         anki_csvs_dir=tmp_path, sbs_anki_style_dir=tmp_path / "missing"
     )
+    return cast(DPSPaths, paths)
 
 
 def test_dps_has_words_with_only_a_dhp_example(tmp_path: Path) -> None:
     headword = _blank_headword(dhp_source="DHP1", dhp_example="mano")
-    anki_csv.dps(_csv_paths(tmp_path), [headword])
+    anki_csv.deck_csvs(_csv_paths(tmp_path), [headword], [])
     assert len(_csv_lines(tmp_path / "anki_dps.csv")) == 1
 
 
@@ -602,8 +611,31 @@ def test_class_ru_has_no_line_without_russian_text(tmp_path: Path) -> None:
         _blank_headword("", class_anki=1),
         _blank_headword("дело", class_anki=1),
     ]
-    anki_csv.classes(_csv_paths(tmp_path), headwords, [1])
+    anki_csv.deck_csvs(_csv_paths(tmp_path), headwords, [1])
     assert _csv_lines(tmp_path / "pali_class" / "class_ru.csv") == [["1", "дело"]]
+
+
+def test_a_class_above_29_is_only_in_the_files_of_upcoming_classes(
+    tmp_path: Path,
+) -> None:
+    headwords = [
+        _blank_headword("дело", class_anki=30),
+        _blank_headword("ум", class_anki=2),
+        _blank_headword("тело", class_anki=1),
+    ]
+    anki_csv.deck_csvs(_csv_paths(tmp_path), headwords, [1, 2, 30])
+
+    def classes_of(name: str) -> list[str]:
+        return [row[2] for row in _csv_lines(tmp_path / "pali_class" / name)]
+
+    assert classes_of("class_all.csv") == ["1", "2"]
+    assert classes_of("classes/class_total.csv") == ["30", "2", "1"]
+    assert classes_of("classes/class_upcoming.csv") == ["30"]
+    assert classes_of("classes/class_30.csv") == ["30"]
+    assert [row[1] for row in _csv_lines(tmp_path / "pali_class" / "class_ru.csv")] == [
+        "тело",
+        "ум",
+    ]
 
 
 def test_recalculation_of_sbs_index_raises_after_a_rollback() -> None:

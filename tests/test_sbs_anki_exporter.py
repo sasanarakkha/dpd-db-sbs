@@ -12,11 +12,9 @@ from scripts.export import sbs_anki_updater, anki_csv
 from scripts.work_with_csv import anki_class_grammar, pat_for_anki
 from tools.paths_dps import DPSPaths
 from db.models import DpdHeadword, SBS
-from scripts.export.sbs_anki_deck_config import GRAMMAR_CSV_MODELS
-from scripts.export.sbs_anki_updater import deck_selector
+from scripts.export.sbs_anki_deck_config import GRAMMAR_CSV_MODELS, deck_selector
 from tools.configger import config_read
 
-dpspth = DPSPaths()
 TEST_DPD_ID = 999999001
 TEST_DPD_ID_STR = str(TEST_DPD_ID)
 
@@ -45,12 +43,18 @@ def patched_sbs_config(collection_path: Path, tmp_path: Path) -> Generator[None]
             return str(tmp_path / "backups")
         return config_read(section, key) or "dummy"
 
+    # not the real temp/anki_csvs/: its files may be missing or being rewritten
+    csv_dir = tmp_path / "anki_csvs"
+    add_other_required_csvs(csv_dir)
+
     with (
+        patch("scripts.export.sbs_anki_updater.DPSPaths") as mock_paths,
         patch("scripts.export.sbs_anki_collection_verifier.config_read") as mock_v,
         patch("scripts.export.sbs_anki_updater.config_read") as mock_u,
         # The mocked database has one word: every real note would be a leftover.
         patch("scripts.export.sbs_anki_updater.find_leftover_notes", return_value=[]),
     ):
+        mock_paths.return_value.anki_csvs_dir = csv_dir
         mock_v.side_effect = mock_config
         mock_u.side_effect = mock_config
         yield
@@ -103,58 +107,55 @@ def prepare_collection_with_note(
     return collection_path
 
 
-def test_pipeline_regenerates_all_csvs():
+def test_pipeline_regenerates_all_csvs(tmp_path):
     """
-    Test that run_pipeline(skip_collection=True) regenerates all expected CSV files.
+    Test that the CSV generators of the update chain write all expected files.
     """
-    # Define expected CSV paths
+    # the real sources, but every output in tmp_path
+    paths = DPSPaths(create_dirs=False)
+    paths.anki_csvs_dir = tmp_path / "anki_csvs"
+    paths.sbs_anki_style_dir = tmp_path / "no_style_dir"
+    (paths.anki_csvs_dir / "pali_class" / "grammar").mkdir(parents=True)
+
     db_csvs = [
-        dpspth.anki_csvs_dir / "anki_dhp.csv",
-        dpspth.anki_csvs_dir / "anki_sbs.csv",
-        dpspth.anki_csvs_dir / "anki_parittas.csv",
-        dpspth.anki_csvs_dir / "anki_dps.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "class_all.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "suttas_class.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "roots_class.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "phonetic_class.csv",
-        dpspth.anki_csvs_dir / "anki_vibhanga.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "common_roots.csv",
+        paths.anki_csvs_dir / "anki_dhp.csv",
+        paths.anki_csvs_dir / "anki_sbs.csv",
+        paths.anki_csvs_dir / "anki_parittas.csv",
+        paths.anki_csvs_dir / "anki_dps.csv",
+        paths.anki_csvs_dir / "pali_class" / "class_all.csv",
+        paths.anki_csvs_dir / "pali_class" / "suttas_class.csv",
+        paths.anki_csvs_dir / "pali_class" / "roots_class.csv",
+        paths.anki_csvs_dir / "pali_class" / "phonetic_class.csv",
+        paths.anki_csvs_dir / "anki_vibhanga.csv",
+        paths.anki_csvs_dir / "pali_class" / "common_roots.csv",
     ]
 
-    pat_csv = dpspth.anki_csvs_dir / "anki_patimokkha.csv"
+    pat_csv = paths.anki_csvs_dir / "anki_patimokkha.csv"
 
-    grammar_csvs = [
-        dpspth.anki_csvs_dir / "pali_class" / "grammar" / "cl_sum_abbr.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "grammar" / "cl_sum_sandhi.csv",
-        dpspth.anki_csvs_dir / "pali_class" / "grammar" / "cl_sum_gramm.csv",
-    ]
-
-    all_expected = db_csvs + [pat_csv] + grammar_csvs
-
-    # Delete existing CSVs if they exist to ensure regeneration
-    for csv_path in all_expected:
-        if csv_path.exists():
-            csv_path.unlink()
-
-    # Call CSV generators directly (formerly handled by run_pipeline)
-    # The test must not write to the real database.
-    with patch("scripts.export.anki_csv.recalculate_all_sbs_indices"):
+    with (
+        patch("scripts.export.anki_csv.DPSPaths", return_value=paths),
+        patch("scripts.work_with_csv.anki_class_grammar.DPSPaths", return_value=paths),
+        patch("scripts.work_with_csv.pat_for_anki.dpspth", paths),
+        # The test must not write to the real database.
+        patch("scripts.export.anki_csv.recalculate_all_sbs_indices"),
+    ):
+        # Call CSV generators directly (formerly handled by run_pipeline)
         anki_csv.main()
-    try:
-        anki_class_grammar.main()
-    except FileNotFoundError:
-        pass  # grammar.xlsx may not exist in test environment
-    try:
-        pat_for_anki.process_patimokkha_csv()
-    except Exception:
-        pass  # patimokkha CSV optional in test environment
+        try:
+            anki_class_grammar.main()
+        except FileNotFoundError:
+            pass  # grammar.xlsx may not exist in test environment
+        try:
+            pat_for_anki.process_patimokkha_csv()
+        except Exception:
+            pass  # patimokkha CSV optional in test environment
 
     # Verify DB CSVs
     for csv_path in db_csvs:
         assert csv_path.exists(), f"DB CSV not found: {csv_path}"
 
     # Verify Patimokkha CSV (requires the study-tools source TSV)
-    if dpspth.pat_source_path.exists():
+    if paths.pat_source_path.exists():
         assert pat_csv.exists(), f"Patimokkha CSV not found: {pat_csv}"
 
 

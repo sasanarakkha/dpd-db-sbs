@@ -15,30 +15,29 @@ Export db into csv for various anki decks
 
 import csv
 import datetime
+import json
 import os
 import re
 from difflib import SequenceMatcher
+from pathlib import Path
 
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from db.db_helpers import get_db_session
 from db.models import SBS, DpdHeadword, DpdRoot
-from scripts.export.anki_rows_sbs import (
-    PARITTA_CHANTS,
-    current_date_year,
-    get_example_for_class,
-    get_example_for_dps,
-    get_feedback,
-    get_paritta_source,
-    get_unique_example_2,
-    sbs_ped_link,
+from scripts.export.anki_rows_sbs import current_date_year, sbs_ped_link
+from scripts.export.sbs_anki_deck_config import (
+    DECKS,
+    VOCAB_CLASS_RANGE,
+    DeckSpec,
+    deck_selector,
 )
 from tools.pali_sort_key import pali_sort_key
 from tools.paths import ProjectPaths
 from tools.paths_dps import DPSPaths
 from tools.printer import printer as pr
-from tools.sbs_table_functions import SBS_table_tools, recalculate_all_sbs_indices
+from tools.sbs_table_functions import recalculate_all_sbs_indices
 
 current_date = datetime.datetime.now(datetime.UTC).date().strftime("%m-%d")
 
@@ -313,1041 +312,164 @@ def none_to_empty(values: list) -> list:
     return ["" if x is None else x for x in values]
 
 
-def get_root_info(i: DpdHeadword):
-    """Get all root data with keys from a DpdHeadword object."""
-    root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
+SCHEMA_PATH = Path(__file__).resolve().parent / "sbs_anki_schema_snapshot.json"
 
-    return [
-        i.rt.sanskrit_root if i.rt is not None else None,
-        i.rt.sanskrit_root_meaning if i.rt is not None else None,
-        i.rt.sanskrit_root_class if i.rt is not None else None,
-        root_key,
-        i.rt.root_has_verb if i.rt is not None else None,
-        i.rt.root_group if i.rt is not None else None,
-        i.root_sign if i.rt is not None else None,
-        i.rt.root_meaning if i.rt is not None else None,
-        i.root_base if i.rt is not None else None,
-    ]
-
-
-def get_grammar_and_meaning(i: DpdHeadword):
-    """Get all grammar data with meanings from a DpdHeadword object."""
-    grammar_and_meaning = [
-        i.grammar,
-        i.neg,
-        i.verb,
-        i.trans,
-        i.plus_case,
-        i.meaning_1 if i.meaning_1 else i.meaning_2,
-        i.meaning_lit,
-    ]
-
-    return grammar_and_meaning
+# deck name: (title, file name) of its field-list page.
+# The Phonetic deck has the columns of the Roots deck.
+FIELD_LIST_PAGES: dict[str, tuple[str, str]] = {
+    "Pali DHP vocab": ("Dhp", "field-list-dhp.md"),
+    "SBS Pali-English Vocab": ("SBS Vocab", "field-list-sbs.md"),
+    "Pali Parittas": ("Parittas", "field-list-parittas.md"),
+    "Пали Словарь": ("Dps", "field-list-dps.md"),
+    "Vocab Pali Class": ("Vocab Class", "field-list-vocab-class.md"),
+    "Suttas Advanced Pali Class": ("Suttas Class", "field-list-suttas-class.md"),
+    "Roots Pali Class": ("Roots Class", "field-list-roots-class.md"),
+    "Pali Bhikkhu Vibhanga": ("Vibhanga", "field-list-vibhanga.md"),
+}
 
 
-def get_construction(i):
-    """Get all construction data from a DpdHeadword object."""
-    construction = [
-        i.construction.replace("\n", "<br>") if i.construction else None,
-        i.derivative,
-        i.suffix,
-        i.phonetic.replace("\n", "<br>") if i.phonetic else None,
-        i.compound_type,
-        i.compound_construction,
-    ]
-
-    return construction
+def deck_columns(deck_name: str) -> list[str]:
+    """The fields of the deck's note type, in their order."""
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    return schema[deck_name]["fields"]
 
 
-def get_sbs_info(i: DpdHeadword):
-    """Get all SBS related data from a DpdHeadword object."""
-    sbs_info = [
-        i.sbs.sbs_source_1.replace("\n", "<br>") if i.sbs.sbs_chapter_1 else None,
-        i.sbs.sbs_sutta_1.replace("\n", "<br>") if i.sbs.sbs_chapter_1 else None,
-        i.sbs.sbs_example_1.replace("\n", "<br>") if i.sbs.sbs_chapter_1 else None,
-        i.sbs.sbs_chant_pali_1 if i.sbs else None,
-        i.sbs.sbs_chant_eng_1 if i.sbs else None,
-        i.sbs.sbs_chapter_1 if i.sbs else None,
-        i.sbs.sbs_source_2.replace("\n", "<br>") if i.sbs.sbs_chapter_2 else None,
-        i.sbs.sbs_sutta_2.replace("\n", "<br>") if i.sbs.sbs_chapter_2 else None,
-        i.sbs.sbs_example_2.replace("\n", "<br>") if i.sbs.sbs_chapter_2 else None,
-        i.sbs.sbs_chant_pali_2 if i.sbs else None,
-        i.sbs.sbs_chant_eng_2 if i.sbs else None,
-        i.sbs.sbs_chapter_2 if i.sbs else None,
-        i.antonym,
-        i.synonym,
-        i.variant,
-        i.commentary.replace("\n", "<br>") if i.commentary else None,
-        i.notes.replace("\n", "<br>") if i.notes else None,
-    ]
-
-    return sbs_info
+def words_of_decks(dpd_db: list[DpdHeadword]) -> dict[str, list[DpdHeadword]]:
+    """{database deck name: its words, in the order of `dpd_db`}."""
+    words: dict[str, list[DpdHeadword]] = {
+        deck.deck_name: [] for deck in DECKS if deck.source == "db"
+    }
+    for i in dpd_db:
+        for target in deck_selector(i):
+            words[target.split("::")[0]].append(i)
+    return words
 
 
-def dhp(dpspth, dpd_db):
-    """Returns a list of rows for dhp csv."""
-    pr.yellow_title("making dhp csv")
-
-    def _is_needed(i: DpdHeadword) -> bool:
-        return bool(i.sbs and i.sbs.dhp_source)
-
-    columns_names = [
-        "id",
-        "pali",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "native",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "source",
-        "sutta",
-        "example",
-        "translation",
-        "link",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def dhp_row(i: DpdHeadword) -> list[str]:
-        fields = [
-            i.id,
-            i.lemma_1,
-            *get_grammar_and_meaning(i),
-            "",
-            i.sanskrit,
-            *get_root_info(i),
-            *get_construction(i),
-            i.sbs.dhp_source.replace("\n", "<br>") if i.sbs else None,
-            i.sbs.dhp_sutta.replace("\n", "<br>") if i.sbs else None,
-            i.sbs.dhp_example.replace("\n", "<br>") if i.sbs else None,
-            SBS_table_tools().get_dhp_translation(i.sbs.dhp_source) if i.sbs else "",
-            i.link.replace("\n", "<br>") if i.link else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "dhp"),
-        ]
-
-        return none_to_empty(fields)
-
-    rows = (dhp_row(i) for i in dpd_db if _is_needed(i))
-    rows_list = list(rows)
-    # Sort rows based on source
-    sorted_rows = sorted(rows_list, key=lambda x: int(re.findall(r"\d+", x[26])[0]))
-
-    # Save anki_dhp to csv file
-    output_path = os.path.join(dpspth.anki_csvs_dir, "anki_dhp.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(sorted_rows)
-    pr.green(f"{len(sorted_rows)} rows has been saved to csv")
-
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-dhp.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Dhp\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
+def deck_row(deck: DeckSpec, columns: list[str], i: DpdHeadword) -> list[str]:
+    """One CSV row. `marks` is written only for a deck with tags."""
+    fields = [deck.field_map[name](i) for name in columns if name != "marks"]
+    if deck.updates_tags:
+        fields.append(join(i.sbs.sbs_chant_pali_1, i.sbs.sbs_chant_pali_2))
+    return none_to_empty(fields)
 
 
-def sbs_per(dpspth, dpd_db):
-    """Returns a list of rows for sbs_per csv."""
-    pr.yellow_title("making sbs per csv")
+def _natural_sort_key(text: str) -> list[int | str]:
+    """Human order: "VIN1.2" before "VIN1.10"."""
+    return [int(c) if c.isdigit() else c.lower() for c in re.split(r"(\d+)", text)]
 
-    def _is_needed(i: DpdHeadword):
-        return bool(i.sbs and i.sbs.sbs_index)
 
-    columns_names = [
-        "id",
-        "pali",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "native",
-        "sbs_meaning",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "sbs_source_1",
-        "sbs_sutta_1",
-        "sbs_example_1",
-        "sbs_chant_pali_1",
-        "sbs_chant_eng_1",
-        "sbs_chapter_1",
-        "sbs_source_2",
-        "sbs_sutta_2",
-        "sbs_example_2",
-        "sbs_chant_pali_2",
-        "sbs_chant_eng_2",
-        "sbs_chapter_2",
-        "antonym",
-        "synonym",
-        "variant",
-        "commentary",
-        "notes",
-        "sbs_notes",
-        "link",
-        "sbs_index",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
+def sort_rows(
+    deck_name: str, columns: list[str], rows: list[list[str]]
+) -> list[list[str]]:
+    """The rows in the order of the deck's file; most decks keep the Pāḷi order.
 
-    def sbs_row(i: DpdHeadword) -> list[str]:
-        tags = join(
-            i.sbs.sbs_chant_pali_1,
-            i.sbs.sbs_chant_pali_2,
+    The class decks also leave out the classes outside VOCAB_CLASS_RANGE.
+    """
+    if "class_anki" in columns:
+        number = columns.index("class_anki")
+        basic = [row for row in rows if int(row[number]) in VOCAB_CLASS_RANGE]
+        return sorted(basic, key=lambda row: int(row[number]))
+
+    if deck_name == "Pali DHP vocab":
+        source = columns.index("source")
+        return sorted(rows, key=lambda row: int(re.findall(r"\d+", row[source])[0]))
+
+    if deck_name == "Pali Parittas":
+        source = columns.index("source")
+        return sorted(rows, key=lambda row: row[source])
+
+    if deck_name == "Pali Bhikkhu Vibhanga":
+        source, example = columns.index("source"), columns.index("example")
+        return sorted(
+            rows,
+            key=lambda row: (
+                _natural_sort_key(row[source]),
+                re.sub(r"</?b>", "", row[example]),
+            ),
         )
 
-        fields = [
-            i.id,
-            i.lemma_1,
-            *get_grammar_and_meaning(i),
-            "",
-            i.sbs.sbs_meaning if i.sbs else None,
-            i.sanskrit,
-            *get_root_info(i),
-            *get_construction(i),
-            *get_sbs_info(i),
-            i.sbs.sbs_notes.replace("\n", "<br>") if i.sbs else None,
-            i.link.replace("\n", "<br>") if i.link else None,
-            i.sbs.sbs_index if i.sbs else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "sbs"),
-            tags,
-        ]
+    return rows
 
-        return none_to_empty(fields)
 
-    rows = (sbs_row(i) for i in dpd_db if _is_needed(i))
-    rows_list = list(rows)
+def write_csv(path: Path, rows: list[list[str]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        csv.writer(f, delimiter="\t").writerows(rows)
+    pr.green(f"{len(rows)} rows has been saved to {path.name}")
 
-    # Save anki_sbs to csv file
-    output_path = os.path.join(dpspth.anki_csvs_dir, "anki_sbs.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_list)
-    pr.green(f"{len(rows_list)} rows has been saved to csv")
 
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-sbs.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: SBS Vocab\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
+def write_field_list(dpspth: DPSPaths, deck_name: str, columns: list[str]) -> None:
+    """Save the list of field names for study-tools."""
+    if not dpspth.sbs_anki_style_dir.exists():
         pr.red("sbs_anki_style_dir not found")
+        return
+    title, file_name = FIELD_LIST_PAGES[deck_name]
+    fields = "\n".join(columns)
+    (dpspth.sbs_anki_style_dir / file_name).write_text(
+        f"# Field List: {title}\n\n```\n{fields}\n```\n", encoding="utf-8"
+    )
 
 
-def parittas(dpspth, dpd_db):
-    """Returns a list of rows for parittas csv."""
-    pr.yellow_title("making parittas csv")
+def write_class_files(
+    dpspth: DPSPaths,
+    words: list[DpdHeadword],
+    rows: list[list[str]],
+    class_numbers: list[int],
+) -> None:
+    """The files for each class, from the words and rows of the Vocab deck."""
+    columns = deck_columns("Vocab Pali Class")
+    number = columns.index("class_anki")
+    class_dir = Path(dpspth.anki_csvs_dir) / "pali_class" / "classes"
 
-    def _is_needed(i: DpdHeadword):
-        if i.sbs:
-            sources = [
-                i.sbs.sbs_chant_pali_1,
-                i.sbs.sbs_chant_pali_2,
-            ]
-            return any(
-                chant_name in source
-                for source in sources
-                for chant_name in PARITTA_CHANTS
-            )
-
-    columns_names = [
-        "id",
-        "pali",
-        "grammar",
-        "meaning",
-        "meaning_lit",
-        "root",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "source",
-        "sutta",
-        "example",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def parittas_row(i: DpdHeadword) -> list[str]:
-        root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
-        fields = [
-            i.id,
-            i.lemma_1,
-            i.grammar,
-            i.meaning_1 if i.meaning_1 else i.meaning_2,
-            i.meaning_lit,
-            root_key,
-            i.rt.root_group if i.rt is not None else None,
-            i.root_sign if i.rt is not None else None,
-            i.rt.root_meaning if i.rt is not None else None,
-            i.root_base if i.rt is not None else None,
-            i.construction.replace("\n", "<br>") if i.construction else None,
-            *get_paritta_source(i),
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "paritta"),
-        ]
-
-        return none_to_empty(fields)
-
-    rows = (parittas_row(i) for i in dpd_db if _is_needed(i))
-    rows_list = list(rows)
-    # Sort rows based on source
-    sorted_rows = sorted(rows_list, key=lambda x: x[11])
-
-    # Save anki_sbs to csv file
-    output_path = os.path.join(dpspth.anki_csvs_dir, "anki_parittas.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(sorted_rows)
-    pr.green(f"{len(sorted_rows)} rows has been saved to csv")
-
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-parittas.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Parittas\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
-
-
-def dps(dpspth, dpd_db):
-    """Returns a list of rows for dps csv."""
-    pr.yellow_title("making dps csv")
-
-    def _is_needed(i: DpdHeadword):
-        return bool(
-            i.sbs
-            and (
-                i.sbs.class_anki
-                or i.sbs.discourses_example
-                or i.sbs.vib_example
-                or i.sbs.pat_example
-                or i.sbs.dhp_example
-                or i.sbs.sbs_index
-            )
+    for class_number in class_numbers:
+        write_csv(
+            class_dir / f"class_{class_number}.csv",
+            [row for row in rows if int(row[number]) == class_number],
         )
 
-    columns_names = [
-        "id",
-        "pali",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "ru_meaning",
-        "ru_meaning_lit",
-        "sbs_meaning",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_ru_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_ru_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "source_1",
-        "sutta_1",
-        "example_1",
-        "source_2",
-        "sutta_2",
-        "example_2",
-        "antonym",
-        "synonym",
-        "variant",
-        "commentary",
-        "notes",
-        "sbs_notes",
-        "ru_notes",
-        "link",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def dps_row(i: DpdHeadword) -> list[str]:
-        source, sutta, example = get_example_for_dps(i)
-
-        root_key = re.sub(r" \d*$", "", i.root_key) if i.rt is not None else None
-
-        fields = [
-            i.id,
-            i.lemma_1,
-            *get_grammar_and_meaning(i),
-            i.ru.ru_meaning if i.ru else None,
-            i.ru.ru_meaning_lit if i.ru else None,
-            i.sbs.sbs_meaning if i.sbs else None,
-            i.sanskrit,
-            i.rt.sanskrit_root if i.rt is not None else None,
-            i.rt.sanskrit_root_meaning if i.rt is not None else None,
-            i.rt.sanskrit_root_ru_meaning if i.rt is not None else None,
-            i.rt.sanskrit_root_class if i.rt is not None else None,
-            root_key if i.rt is not None else None,
-            i.rt.root_has_verb if i.rt is not None else None,
-            i.rt.root_group if i.rt is not None else None,
-            i.root_sign if i.rt is not None else None,
-            i.rt.root_meaning if i.rt is not None else None,
-            i.rt.root_ru_meaning if i.rt is not None else None,
-            i.root_base if i.rt is not None else None,
-            *get_construction(i),
-            source,
-            sutta,
-            example,
-            i.source_2.replace("\n", "<br>") if i.source_2 else None,
-            i.sutta_2.replace("\n", "<br>") if i.sutta_2 else None,
-            i.example_2.replace("\n", "<br>") if i.example_2 else None,
-            i.antonym,
-            i.synonym,
-            i.variant,
-            i.commentary.replace("\n", "<br>") if i.commentary else None,
-            i.notes.replace("\n", "<br>") if i.notes else None,
-            i.sbs.sbs_notes.replace("\n", "<br>") if i.sbs else None,
-            i.ru.ru_notes.replace("\n", "<br>") if i.ru else None,
-            i.link.replace("\n", "<br>") if i.link else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "dps"),
-        ]
-
-        return none_to_empty(fields)
-
-    rows = (dps_row(i) for i in dpd_db if _is_needed(i))
-    rows_list = list(rows)
-
-    # Save anki_sbs to csv file
-    output_path = os.path.join(dpspth.anki_csvs_dir, "anki_dps.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_list)
-    pr.green(f"{len(rows_list)} rows has been saved to csv")
-
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-dps.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Dps\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
-
-
-def classes(dpspth, dpd_db, unique_sbs_class_values):
-    """Returns a list of rows for classes csvs."""
-    pr.yellow_title("making classes csv")
-
-    # Ensure the output directory exists
-    output_dir = os.path.join(dpspth.anki_csvs_dir, "pali_class", "classes")
-    os.makedirs(output_dir, exist_ok=True)
-
-    def _is_needed(i: DpdHeadword):
-        return bool(i.sbs and i.sbs.class_anki)
-
-    columns_names = [
-        "id",
-        "pali",
-        "class_anki",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "native",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "source",
-        "sutta",
-        "example",
-        "translation",
-        "extra",
-        "antonym",
-        "synonym",
-        "variant",
-        "commentary",
-        "notes",
-        "sbs_notes",
-        "link",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def classes_row(i: DpdHeadword) -> list[str]:
-        source, sutta, example = get_example_for_class(i)
-
-        fields = [
-            i.id,
-            i.lemma_1,
-            i.sbs.class_anki if i.sbs else None,
-            *get_grammar_and_meaning(i),
-            "",
-            i.sanskrit,
-            *get_root_info(i),
-            *get_construction(i),
-            source,
-            sutta,
-            example,
-            i.sbs.class_example_translation if i.sbs else None,
-            i.sbs.class_extra if i.sbs else None,
-            i.antonym,
-            i.synonym,
-            i.variant,
-            i.commentary.replace("\n", "<br>") if i.commentary else None,
-            i.notes.replace("\n", "<br>") if i.notes else None,
-            i.sbs.sbs_notes.replace("\n", "<br>")
-            if i.sbs and i.sbs.sbs_notes
-            else None,
-            i.link.replace("\n", "<br>") if i.link else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "class"),
-        ]
-
-        return none_to_empty(fields)
-
-    # Save clases one by one to csvs
-    for sbs_class_value in unique_sbs_class_values:
-        output_path = os.path.join(
-            dpspth.anki_csvs_dir,
-            "pali_class",
-            "classes",
-            f"class_{sbs_class_value}.csv",
-        )
-        with open(output_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f, delimiter="\t")
-            writer.writerows(
-                classes_row(i)
-                for i in dpd_db
-                if _is_needed(i) and i.sbs.class_anki == sbs_class_value
-            )
-    # Save all basic classes to csv
-    all_sbs_class_values = [
-        value for value in unique_sbs_class_values if 1 <= value <= 29
-    ]
-    all_classes = []
-    for sbs_class_value in all_sbs_class_values:
-        rows = (
-            classes_row(i)
-            for i in dpd_db
-            if _is_needed(i) and i.sbs.class_anki == sbs_class_value
-        )
-        all_classes += rows
-    all_classes_list = list(all_classes)
-    output_path = os.path.join(dpspth.anki_csvs_dir, "pali_class", "class_all.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(all_classes_list)
-    pr.green(f"{len(all_classes_list)} rows has been saved to class_all.csv")
-
-    # Save ru for all basic classes to csv
     def ru_classes_row(i: DpdHeadword) -> list[str]:
-        fields = [
-            i.id,
-        ]
-
         if i.ru.ru_meaning_lit:
             ru_meaning = i.ru.ru_meaning + "; досл. " + i.ru.ru_meaning_lit
         else:
             ru_meaning = i.ru.ru_meaning
-        fields.append(ru_meaning)
+        return none_to_empty([i.id, ru_meaning])
 
-        return none_to_empty(fields)
-
-    ru_all_classes = []
-    for sbs_class_value in all_sbs_class_values:
-        rows = (
+    basic = [i for i in words if i.sbs.class_anki in VOCAB_CLASS_RANGE]
+    write_csv(
+        class_dir.parent / "class_ru.csv",
+        [
             ru_classes_row(i)
-            for i in dpd_db
-            if _is_needed(i)
-            and i.sbs.class_anki == sbs_class_value
-            and i.ru
-            and i.ru.ru_meaning
-        )
-        ru_all_classes += rows
-    ru_all_classes_list = list(ru_all_classes)
-    output_path = os.path.join(dpspth.anki_csvs_dir, "pali_class", "class_ru.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(ru_all_classes_list)
-
-    # Save all classes including upcoming
-    rows_total = (classes_row(i) for i in dpd_db if _is_needed(i))
-    rows_total_list = list(rows_total)
-    output_path = os.path.join(output_dir, "class_total.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_total_list)
-
-    # Save class_upcoming to a CSV file
-    all_classes_set = {tuple(row) for row in all_classes_list}
-    rows_upcoming = [
-        row for row in rows_total_list if tuple(row) not in all_classes_set
-    ]
-    output_path = os.path.join(output_dir, "class_upcoming.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_upcoming)
-
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-vocab-class.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Vocab Class\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
-
-
-def suttas(dpspth, dpd_db):
-    """Returns a list of rows for suttas csv."""
-    pr.yellow_title("making suttas csv")
-
-    def _is_needed(i: DpdHeadword):
-        return bool(i.sbs and i.sbs.discourses_example)
-
-    columns_names = [
-        "id",
-        "pali",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "native",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "source",
-        "sutta",
-        "example",
-        "antonym",
-        "synonym",
-        "variant",
-        "commentary",
-        "notes",
-        "sbs_notes",
-        "link",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def suttas_row(i: DpdHeadword) -> list[str]:
-        fields = [
-            i.id,
-            i.lemma_1,
-            *get_grammar_and_meaning(i),
-            "",
-            i.sanskrit,
-            *get_root_info(i),
-            *get_construction(i),
-            i.sbs.discourses_source.replace("\n", "<br>") if i.sbs else None,
-            i.sbs.discourses_sutta.replace("\n", "<br>") if i.sbs else None,
-            i.sbs.discourses_example.replace("\n", "<br>") if i.sbs else None,
-            i.antonym,
-            i.synonym,
-            i.variant,
-            i.commentary.replace("\n", "<br>") if i.commentary else None,
-            i.notes.replace("\n", "<br>") if i.notes else None,
-            i.sbs.sbs_notes.replace("\n", "<br>")
-            if i.sbs and i.sbs.sbs_notes
-            else None,
-            i.link.replace("\n", "<br>") if i.link else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "suttas"),
-        ]
-
-        return none_to_empty(fields)
-
-    # Save all suttas
-    rows_total = (suttas_row(i) for i in dpd_db if _is_needed(i))
-    rows_total_list = list(rows_total)
-    output_path = os.path.join(dpspth.anki_csvs_dir, "pali_class", "suttas_class.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_total_list)
-    pr.green(f"{len(rows_total_list)} rows has been saved to csv")
-
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-suttas-class.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Suttas Class\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
-
-
-def root_phonetic_class(dpspth, dpd_db, unique_sbs_class_values):
-    """Returns a list of rows for root and phonetic csvs."""
-    pr.yellow_title("making root and phonetic csvs")
-
-    def root_is_needed(i: DpdHeadword):
-        return bool(i.sbs and i.sbs.class_anki and i.rt)
-
-    def phonetic_is_needed(i: DpdHeadword):
-        return bool(i.sbs and i.sbs.class_anki and i.phonetic)
-
-    columns_names = [
-        "id",
-        "pali",
-        "class_anki",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "native",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "source_1",
-        "sutta_1",
-        "example_1",
-        "source_2",
-        "sutta_2",
-        "example_2",
-        "antonym",
-        "synonym",
-        "variant",
-        "commentary",
-        "notes",
-        "sbs_notes",
-        "link",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def root_phonetic_row(i: DpdHeadword) -> list[str]:
-        source, sutta, example = get_example_for_class(i)
-        source_2, sutta_2, example_2 = get_unique_example_2(i.sbs)
-        fields = [
-            i.id,
-            i.lemma_1,
-            i.sbs.class_anki if i.sbs else None,
-            *get_grammar_and_meaning(i),
-            "",
-            i.sanskrit,
-            *get_root_info(i),
-            *get_construction(i),
-            source,
-            sutta,
-            example,
-            source_2,
-            sutta_2,
-            example_2,
-            i.antonym,
-            i.synonym,
-            i.variant,
-            i.commentary.replace("\n", "<br>") if i.commentary else None,
-            i.notes.replace("\n", "<br>") if i.notes else None,
-            i.sbs.sbs_notes.replace("\n", "<br>") if i.sbs else None,
-            i.link.replace("\n", "<br>") if i.link else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "root-phonetic"),
-        ]
-
-        return none_to_empty(fields)
-
-    all_sbs_class_values = [
-        value for value in unique_sbs_class_values if 1 <= value <= 29
-    ]
-
-    # Save all root for basic classes to csv
-    rows_total = []
-    for sbs_class_value in all_sbs_class_values:
-        rows = (
-            root_phonetic_row(i)
-            for i in dpd_db
-            if root_is_needed(i) and i.sbs.class_anki == sbs_class_value
-        )
-        rows_total += rows
-    rows_total_list = list(rows_total)
-    output_path = os.path.join(dpspth.anki_csvs_dir, "pali_class", "roots_class.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_total_list)
-    pr.green(f"{len(rows_total_list)} rows has been saved to roots_class.csv")
-
-    # Save all phonetic for basic classes to csv
-    rows_total = []
-    for sbs_class_value in all_sbs_class_values:
-        rows = (
-            root_phonetic_row(i)
-            for i in dpd_db
-            if phonetic_is_needed(i) and i.sbs.class_anki == sbs_class_value
-        )
-        rows_total += rows
-    rows_total_list = list(rows_total)
-    # sorted_rows = sorted(rows_total_list, key=lambda x: x[2]) # Sort rows based on class number
-    output_path = os.path.join(dpspth.anki_csvs_dir, "pali_class", "phonetic_class.csv")
-    with open(output_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(rows_total_list)
-    pr.green(f"{len(rows_total_list)} rows has been saved to phonetic_class.csv")
-
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-roots-class.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Roots Class\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
-
-
-def vibhanga(dpspth, dpd_db):
-    """Returns a list of rows for vibhanga csv."""
-    pr.yellow_title("making vibhanga csv")
-
-    # sources_names = ["VIN1", "VIN2"]
-
-    def _is_needed(i: DpdHeadword):
-        return bool(i.sbs and i.sbs.vib_source)
-
-    columns_names = [
-        "id",
-        "pali",
-        "grammar",
-        "neg",
-        "verb",
-        "trans",
-        "plus_case",
-        "meaning",
-        "meaning_lit",
-        "native",
-        "sanskrit",
-        "sanskrit_root",
-        "sanskrit_root_meaning",
-        "sanskrit_root_class",
-        "root",
-        "root_has_verb",
-        "root_group",
-        "root_sign",
-        "root_meaning",
-        "root_base",
-        "construction",
-        "derivative",
-        "suffix",
-        "phonetic",
-        "compound_type",
-        "compound_construction",
-        "source",
-        "sutta",
-        "example",
-        "antonym",
-        "synonym",
-        "variant",
-        "commentary",
-        "notes",
-        "link",
-        "audio",
-        "test",
-        "feedback",
-        "marks",
-    ]
-
-    def vibhanga_row(i: DpdHeadword) -> list[str]:
-        fields = [
-            i.id,
-            i.lemma_1,
-            *get_grammar_and_meaning(i),
-            "",
-            i.sanskrit,
-            *get_root_info(i),
-            *get_construction(i),
-            i.sbs.vib_source.replace("\n", "<br>") if i.sbs else None,
-            i.sbs.vib_sutta.replace("\n", "<br>") if i.sbs else None,
-            i.sbs.vib_example.replace("\n", "<br>") if i.sbs else None,
-            i.antonym,
-            i.synonym,
-            i.variant,
-            i.commentary.replace("\n", "<br>") if i.commentary else None,
-            i.notes.replace("\n", "<br>") if i.notes else None,
-            i.link.replace("\n", "<br>") if i.link else None,
-            SBS_table_tools().generate_sbs_audio(i.lemma_clean),
-            current_date,
-            get_feedback(i, "vibhanga"),
-        ]
-        return none_to_empty(fields)
-
-    rows_total = [vibhanga_row(i) for i in dpd_db if _is_needed(i)]
-
-    # Verify the column index for "source" and "example"
-    source_column_index = columns_names.index("source")
-    example_column_index = columns_names.index("example")
-
-    # Sort rows based on the source column
-    def natural_sort_key(text_to_sort):
-        """
-        Sorts strings in human order (natural sort).
-        E.g., "file1.md", "file2.md", "file10.md"
-        """
-
-        def atoi(text_chunk):
-            return int(text_chunk) if text_chunk.isdigit() else text_chunk.lower()
-
-        return [atoi(c) for c in re.split(r"(\d+)", text_to_sort)]
-
-    def clean_html_tags(text):
-        if text:
-            return re.sub(r"<\/?b>", "", text)
-        return text
-
-    sorted_rows_total_list = sorted(
-        rows_total,
-        key=lambda x: (
-            natural_sort_key(x[source_column_index]),
-            clean_html_tags(x[example_column_index]),
-        ),
+            for i in sorted(basic, key=lambda i: i.sbs.class_anki)
+            if i.ru and i.ru.ru_meaning
+        ],
     )
 
-    # Write sorted rows to CSV
-    file_path = os.path.join(dpspth.anki_csvs_dir, "anki_vibhanga.csv")
-    with open(file_path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(sorted_rows_total_list)
-    pr.green(f"{len(sorted_rows_total_list)} rows have been saved to csv")
+    write_csv(class_dir / "class_total.csv", rows)
+    write_csv(
+        class_dir / "class_upcoming.csv",
+        [row for row in rows if int(row[number]) not in VOCAB_CLASS_RANGE],
+    )
 
-    # Save the list of field names to a text file
-    if dpspth.sbs_anki_style_dir.exists():
-        pr.green("Saving field list to sbs directory.")
-        field_list_path = dpspth.sbs_anki_style_dir / "field-list-vibhanga.md"
-        with open(field_list_path, "w", encoding="utf-8") as file:
-            file.write("# Field List: Vibhanga\n\n```\n")
-            file.write("\n".join(columns_names))
-            file.write("\n```\n")
-    else:
-        pr.red("sbs_anki_style_dir not found")
+
+def deck_csvs(
+    dpspth: DPSPaths, dpd_db: list[DpdHeadword], class_numbers: list[int]
+) -> None:
+    """Write the CSV of every database deck, the class files and the field lists."""
+    words = words_of_decks(dpd_db)
+    for deck in DECKS:
+        if deck.source != "db":
+            continue
+        pr.yellow_title(f"making {deck.deck_name} csv")
+        columns = deck_columns(deck.deck_name)
+        rows = [deck_row(deck, columns, i) for i in words[deck.deck_name]]
+        write_csv(
+            Path(dpspth.anki_csvs_dir) / deck.csv_path_attr,
+            sort_rows(deck.deck_name, columns, rows),
+        )
+        if deck.deck_name in FIELD_LIST_PAGES:
+            write_field_list(dpspth, deck.deck_name, columns)
+        if deck.deck_name == "Vocab Pali Class":
+            write_class_files(dpspth, words[deck.deck_name], rows, class_numbers)
 
 
 def native(dpspth, dpd_db):
@@ -1427,14 +549,7 @@ def main():
     dpd_db = sorted(dpd_db, key=lambda x: pali_sort_key(x.lemma_1))
     pr.green("db has been set up and sorted successfully")
 
-    dhp(dpspth, dpd_db)
-    sbs_per(dpspth, dpd_db)
-    parittas(dpspth, dpd_db)
-    dps(dpspth, dpd_db)
-    classes(dpspth, dpd_db, unique_sbs_class_values)
-    suttas(dpspth, dpd_db)
-    root_phonetic_class(dpspth, dpd_db, unique_sbs_class_values)
-    vibhanga(dpspth, dpd_db)
+    deck_csvs(dpspth, dpd_db, unique_sbs_class_values)
     native(dpspth, dpd_db)
     common_roots(db_session, dpspth)
     pr.toc()
