@@ -17,7 +17,7 @@
   },
   "bold_markdown": {
     "input": "**монахи**",
-    "output": "*монахи"
+    "output": "монахи"
   },
   "bold_inline": {
     "input": "слово **жизнь**",
@@ -37,11 +37,11 @@
   },
   "combined_numbered_bold": {
     "input": "2. **монахи**",
-    "output": "*монахи"
+    "output": "монахи"
   },
   "combined_dash_bold": {
     "input": "- **слово**",
-    "output": "*слово"
+    "output": "слово"
   },
   "combined_star_bold": {
     "input": "* **жизнь**",
@@ -58,5 +58,9 @@
   "unicode_pali": {
     "input": "1. ниббāна",
     "output": "ниббāна"
+  },
+  "bold_around_number": {
+    "input": "**1. монахи**",
+    "output": "монахи"
   }
 }

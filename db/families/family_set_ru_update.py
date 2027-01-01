@@ -22,10 +22,11 @@ def _clean_translated_lines(lines: list[str]) -> list[str]:
     """Strip numbering, bullet prefixes, and markdown bold added by AI models."""
     cleaned = []
     for line in lines:
+        # First the bold: otherwise _RE_STAR takes one star of "**слово**" and the other one stays.
+        line = line.replace("**", "")
         line = _RE_NUMBERED.sub("", line)
         line = _RE_DASH.sub("", line)
         line = _RE_STAR.sub("", line)
-        line = line.replace("**", "")
         cleaned.append(line.strip())
     return cleaned
 
@@ -90,14 +91,15 @@ def main() -> None:
         set_ru_dict[en_set] = ru_set
         pr.green(f"Translated: {en_set} -> {ru_set}")
 
+    pr.green_tmr("saving sets_ru.tsv")
     tmp_path = rupth.sets_ru_path.with_suffix(".tsv.tmp")
-    with tmp_path.open("w", newline="") as file:
+    with tmp_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, delimiter="\t")
         for key in sorted(set_ru_dict.keys()):
             writer.writerow([key, set_ru_dict[key]])
     tmp_path.rename(rupth.sets_ru_path)
 
-    pr.yes("TSV updated successfully")
+    pr.yes("ok")
     pr.toc()
 
 
