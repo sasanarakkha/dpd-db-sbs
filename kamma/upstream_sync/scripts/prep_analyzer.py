@@ -9,6 +9,7 @@ import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 from kamma.upstream_sync.scripts.registry_helper import (
     REPO_ROOT,
@@ -26,8 +27,17 @@ from kamma.upstream_sync.scripts.validate_registry import validate_registry_core
 from tools.printer import printer as pr
 
 type GitChange = tuple[str, str]
-type MappedAction = dict[str, str]
 type SourceAction = dict[str, str]
+
+
+class MappedAction(TypedDict):
+    """One manifest action; `target_exists` is present only when it is False."""
+
+    category: str
+    local_path: str
+    local_target_path: NotRequired[str]
+    target_exists: NotRequired[bool]
+
 
 DEFAULT_DOCS_QUEUE_PATH = Path("kamma/upstream_sync/docs_translation_queue.md")
 DOCS_QUEUE_PENDING_HEADING = "## Pending"
@@ -358,6 +368,8 @@ class PrepAnalyzer:
             action["local_target_path"] = f"{local_path}{relative_path}"
         else:
             action["local_target_path"] = local_path
+        if not self._path_exists(action["local_target_path"]):
+            action["target_exists"] = False
         return action
 
     def build_mapped_actions(

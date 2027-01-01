@@ -214,8 +214,7 @@ Separately, the kamma spec-gate hook blocks all non-kamma edits whenever any `ka
 ## 31. Fewer Sessions and Commits: the sync-pro Flow (December 2026)
 **Issue:** The November sync took 10 sessions plus docs, and 11 related commits (backup, three pre-pull, sync, accept, two docs, archive, and two follow-ups). Forced restarts at every stage and sub-stage lost facts between sessions (§28), and the 2,040-line plan was written by Opus and then retyped by Sonnet. The shadow health check also kept July as its baseline, because November's commit title did not match its search.
 **Change:** One Opus orchestrator per session dispatches `sync-pro` and `sync-fast`; sessions are main, close and docs; there are at most five commits; the pull uses the analysed SHA; past owner rulings live in `decision_history.md`. Details and evidence: `kamma/archive/20261222_sync_pro_flow/`.
-**Not yet proven:** resuming a `sync-pro`, one session covering Stages 1–3 on a large sync, and the cost.
-**Next review:** after 5 syncs with this flow, compare the "Sync figures" in their retrospectives. Look at upstream commits and files changed, sessions and why any were extra, commits, dispatches and any that could not be resumed, questions asked, objections to `DECIDED` items, problems found in manual testing, and problems found since the previous sync closed.
+**Still open:** see `next_sync.md`.
 
 ## 32. A Workaround Must Not Close the Note Before Its Cause Is Checked (December 2026)
 **Issue:** `git fetch upstream` failed in Stage 1, and one reason was a missing `resources/other-dictionaries` commit. `--no-recurse-submodules` silenced the error and the note was closed. The pinned commit no longer existed on GitHub, and the Russian release failed the same day (fixed in `02c8254c4`).

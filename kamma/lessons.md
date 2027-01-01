@@ -81,3 +81,6 @@
 - 2027-01-01 [BEHAVIOR] Updated the registry entry of the deleted folder but left a line in the `main_ru.py` entry saying JSON-LD is not ported; the reviewer caught it.
 - 2027-01-01 [BEHAVIOR] Ran four full dictionary builds without saying how long they would take, and the owner waited 40 minutes; before a long run, give the expected time and the quicker option.
 - 2027-01-01 [POSITIVE] Building every locale dictionary plus the old way as a control proved that each content marker matches only its own dictionary.
+- 2027-01-01 [BEHAVIOR] Queued pages for translation with notes taken from the English diff alone; the Russian pages have their own screenshots, which the notes invited a translator to replace.
+- 2027-01-01 [WORKFLOW] "Older than the English page" by last commit date missed two outdated Russian pages that had a later small edit; compare the content, not only the dates.
+- 2027-01-01 [POSITIVE] An independent reviewer that read the target pages found three major faults that tests and commit hooks could not see.

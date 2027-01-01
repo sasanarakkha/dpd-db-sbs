@@ -298,6 +298,22 @@ no-translate redirect). Items are checked off as translations land.
 - [x] docs/technical/local_server_setup.md
 - [x] docs/technical/quick_start.md
 - [x] docs/technical/use_db.md
+- [ ] docs/features/features.md — light/dark screenshots only; keep the Russian screenshots (the Russian headings name no colour). English diff: `git diff cade4ec85 HEAD -- docs/features/features.md`
+- [ ] docs/integrations/dhamma_gift.md — new links, tools and dictionary modes. English diff: `git diff 897d5c332 HEAD -- docs/integrations/dhamma_gift.md`
+- [ ] docs/install/kindle.md — Send to Kindle section and new screenshots (the English `ariyasacca_entry` image line is broken, do not copy it). English diff: `git diff 897d5c332 HEAD -- docs/install/kindle.md`
+- [ ] docs/technical/build_db.md — new Python step, changed commands. English diff: `git diff d8212a051 HEAD -- docs/technical/build_db.md`
+- [ ] docs/abbreviations.md — English spelling fixes only, probably no Russian change. English diff: `git diff 8768ec119 HEAD -- docs/abbreviations.md`
+- [ ] docs/feedback/correct_mistake.md — only the light/dark screenshot change; keep the Russian screenshots, there may be nothing to do. English diff: `git diff 452054d45 HEAD -- docs/feedback/correct_mistake.md`
+- [ ] docs/features/deconstructor.md — only the `#only-dark`/`#only-light` fragments; keep the Russian screenshots. English diff: `git diff e972c756f HEAD -- docs/features/deconstructor.md`
+- [ ] docs/contact.md — link to the contribution form; keep the Russian email address and extra bullet. English diff: `git diff 3cee0dccf HEAD -- docs/contact.md`
+- [ ] docs/webapp/summary.md — only the light/dark screenshot change; keep the Russian screenshots, there may be nothing to do. English diff: `git diff cade4ec85 HEAD -- docs/webapp/summary.md`
+- [ ] docs/features/grammardict.md — only the light/dark screenshot change; keep the Russian screenshots, there may be nothing to do. English diff: `git diff 897d5c332 HEAD -- docs/features/grammardict.md`
+- [ ] docs/thanks.md — new names (keep the ones already there). English diff: `git diff 452054d45 HEAD -- docs/thanks.md`
+- [ ] docs/webapp/index.md — only the light/dark screenshot change; keep the Russian screenshots, there may be nothing to do. English diff: `git diff cade4ec85 HEAD -- docs/webapp/index.md`
+- [ ] docs/integrations/tbw.md — link address changed. English diff: `git diff 897d5c332 HEAD -- docs/integrations/tbw.md`
+- [ ] docs/install/dpd_app.md — English typo only, probably no Russian change. English diff: `git diff 7cfad24d0 HEAD -- docs/install/dpd_app.md`
+- [ ] docs/technical/use_db.md — clone depth, Python/uv paragraph, minimal and full dependency sections. English diff: `git diff 452054d45 HEAD -- docs/technical/use_db.md`
+- [ ] docs/contributing/code.md — English page largely rewritten; the Russian page is adapted for SBS, ask the owner before rewriting. English diff: `git diff 452054d45 HEAD -- docs/contributing/code.md`
 <!-- Stage 1 prep appends items here, e.g.:
 - [x] docs/changelog.md  (no-translate — mostly Pali data; use redirect pattern)
 - [x] docs/technical/dpd_headwords_table.md  (full translation needed)

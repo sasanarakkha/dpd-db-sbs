@@ -28,7 +28,7 @@ Git commit/push policy is inherited from the global rules. A sync has at most fi
    together. The title must start with `#sync: upstream `, because `check_shadow_modifications.py`
    finds its baseline that way. No other commit title may start with it.
 4. **Close commit**: `#sync: accept <to>`. Test fixes, no-op ledger, retrospective,
-   `accepted_sync.json`, and the archived thread.
+   `accepted_sync.json`, `next_sync.md`, and the archived thread.
 5. **Docs commit**: `#docs: translate/update docs_rus/ for sync <from>..<to>`.
 
 Each commit except the Backup commit is a ⛔ USER GATE: finish the work, update `handoff.md` as if
@@ -147,8 +147,8 @@ the whole guide.
 **Goal**: Establish a baseline, validate the environment, and identify what changed upstream.
 **Runs**: the orchestrator, directly.
 
-**First**, read the table "Waiting for something outside" in `kamma/roadmap.md` and add every item that
-waits for the next sync to this thread's `plan.md`, with a link to its own thread.
+**First**, read `kamma/upstream_sync/next_sync.md`. Add ONE task to this thread's `plan.md`, under Stage 4: "do all checks in
+`kamma/upstream_sync/next_sync.md`". Do not copy the list, but watch for its checks of Stages 1–3 on the way.
 
 ```
 uv run python3 kamma/upstream_sync/scripts/stage1.py <thread_dir>
@@ -195,7 +195,9 @@ if a step fails or if `blocker_paths`/`discuss_paths` need Stage 2. It never pul
 1. **Analyse.** Dispatch areas (mode: analyse), at most 2 at the same time. Every changed path gets one class: port /
    mirror / preserve / discuss / inspired / skip / docs. The analysis must also cover:
    - The actual upstream diff of every path mapped to a shadow or `inspired_by_upstream` copy. Use
-     `mapped_actions[].local_target_path` when present, `local_path` otherwise.
+     `mapped_actions[].local_target_path` when present, `local_path` otherwise. `"target_exists": false`
+     means that the derived file does not exist: the shadow is renamed (`_ru`/`_sbs` suffix) or there is none.
+     Check which.
    - `git diff --name-status <from>..<to> -- tests/`, and local `tests/` that import upstream symbols
      changed in range. Record upstream-test watch items in the source file's registry `watch_for`
      (`tests/` is skip_sync and cannot hold registry entries).
@@ -373,17 +375,21 @@ candidate — never open a discuss item for an unregistered path.
    ledger entry with that commit's full SHA and the plan's reason. Fix anything else it reports.
 2. **Manual verification** (⛔ USER GATE). Say exactly what to run and check: build via
    `dpd-makedict` or `scripts/cl_dps/dpd-build-db`, spot-check RU and SBS output in GoldenDict and the
-   webapp, plus the plan's watch items. Fix what the user reports, in this session. Only **"all is
+   webapp, plus the plan's watch items and the open checks in `next_sync.md`. Fix what the user reports, in this session. Only **"all is
    good, proceed"** releases the gate; until then, no retrospective and no finalize.
 3. **Retrospective.** Copy `kamma/upstream_sync/templates/retrospective.md` to
    `<thread_dir>/retrospective.md` and sort every friction note into:
    - **landed**: fixed in code this sync.
    - **promote**: apply the rule or code change now, or record it in `archive_improvements.md` AND
-     create a follow-up thread in `kamma/drafts/`, named under "Open after finalize".
+     create a follow-up thread in `kamma/drafts/`, named under "Open after finalize". An item that only
+     waits for the next sync goes into `kamma/upstream_sync/next_sync.md` instead, and nowhere else.
    - **drop**: a one-off, with the reason.
    Add recurring decisions and the user's objections to `decision_history.md`, and fill in the
    "Sync figures" table. Once 5 archived retrospectives have that table, suggest the improvement
-   review described in `archive_improvements.md` §31 to the user; do not start it unasked.
+   review described in `next_sync.md`, "Decide at the five-sync review", to the user; do not start it unasked.
+   Delete each finished item from `next_sync.md` and write its result in the retrospective. Leave the
+   unfinished ones, and add new checks there. A check that is possible only after the push (releases, server
+   update) stays in the file: tell the user what to run, and the session that sees the result deletes the item.
 4. **Finalize.** If accepted, run `uv run python3 kamma/upstream_sync/scripts/finalize_accepted_sync.py <thread_dir>`.
    It refuses to run without `retrospective.md`.
 5. **Archive** the thread with `git mv <thread_dir> kamma/archive/`, then prepare the Close commit

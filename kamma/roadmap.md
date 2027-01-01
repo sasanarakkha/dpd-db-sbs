@@ -23,7 +23,6 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 
 | Thread | What | Skill |
 | --- | --- | --- |
-| `20261228_sync_leftovers`, command file, wrong target path, outdated pages | Small sync repairs, best before the next sync | `/kamma:2-do` for these three tasks |
 | `20261116_ru-cognate` | Russian cognates (#10). Waits for the owner's review of the 126 rows with words in `shared_data/ru_cognate/ledger.tsv` | after the review `/kamma:2-do`, start from its `handoff.md` |
 | draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | `/kamma:1-plan` |
 | no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order below | `/pipeline-improvement project`, on Opus, effort max |
@@ -55,13 +54,10 @@ checks of the skill: the lessons and `/pipeline-improvement improve` are enough.
 | Thread | Waits for | Last checked | Then |
 | --- | --- | --- | --- |
 | `20261229_db_audit`, main part | Replies in upstream discussion 310 | 2027-01-01: none | `/kamma:1-plan` to put the answers into the spec and plan the skill |
-| `20261228_sync_leftovers`, checks | The next upstream sync | the sync guide, Stage 1, reads this table | `/update-upstream`, and note the checks in its retrospective |
-| Russian release (`ru_release.yml`) | The next upstream sync | 2027-01-01 | check that the disk cleanup step is green (#63), and that `ru-dpd-goldendict.zip` holds `ru-dpd-deconstructor2`; that the three DPD + locale export steps are green, and `dpd+rus-goldendict.zip` shows Russian meanings |
-| Database rebuild | The next upstream sync | 2027-01-01 | `scripts/cl_dps/dpd-build-db`, answer "y" to the backup question (deletes the 2,121 empty SBS rows); then `uv run python scripts/change_in_db/delete_empty_sbs_rows.py --dry-run` must report 0, and #61 can be closed if nothing else in it is open |
-| Server update (#65) | The next upstream sync | 2027-01-01 | SBS searches fail from the `git pull` until the restart at the end of `update-dpd-sbs.sh`; check that the script reached "DONE", then search `dhamma` on the SBS page |
-| `20261228_sync_leftovers`, shorter template | The five-sync review | the sync guide, Stage 4, suggests the review | decide there |
 | `20261223_auto_bold_examples` | A reply in upstream issue #249 | 2027-01-01: none | `/kamma:2-do` |
 | `20261223_analyzer-examples` | A reply in upstream issue #250 (it is a proposal) | 2027-01-01: none | `/kamma:1-plan` |
+
+Work that waits for the next upstream sync is only in `kamma/upstream_sync/next_sync.md`.
 
 **Small steps outside a thread** (delete a line when it is done):
 

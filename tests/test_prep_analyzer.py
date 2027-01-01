@@ -11,6 +11,7 @@ from kamma.upstream_sync.scripts.prep_analyzer import PrepAnalyzer, get_upstream
 from kamma.upstream_sync.scripts.sync_schema import (
     AcceptedSyncState,
     InspiredByUpstreamEntry,
+    MappedAction,
     ModifiedUpstreamEntry,
     RegistryData,
     ShadowCopyEntry,
@@ -272,6 +273,37 @@ def test_get_upstream_changes_uses_nul_delimited_name_status(
         text=True,
         check=True,
     )
+
+
+def test_mapped_action_flags_missing_target_of_renamed_shadow(
+    mock_registry: RegistryData,
+    accepted_sync_state: AcceptedSyncState,
+    tmp_path: Path,
+) -> None:
+    with (
+        patch(
+            "kamma.upstream_sync.scripts.prep_analyzer.load_registry",
+            return_value=mock_registry,
+        ),
+        patch(
+            "kamma.upstream_sync.scripts.prep_analyzer.load_accepted_sync_state",
+            return_value=accepted_sync_state,
+        ),
+    ):
+        analyzer = PrepAnalyzer(tmp_path)
+
+    existing = {"ru_templates/card.jinja"}
+    with patch.object(analyzer, "_path_exists", side_effect=existing.__contains__):
+        renamed = analyzer.build_mapped_action(
+            "russian_copies", "ru_templates/", "templates/", "templates/row.jinja"
+        )
+        present = analyzer.build_mapped_action(
+            "russian_copies", "ru_templates/", "templates/", "templates/card.jinja"
+        )
+
+    assert renamed.get("target_exists") is False
+    assert "target_exists" not in present
+    assert MappedAction.from_raw(renamed).local_target_path == "ru_templates/row.jinja"
 
 
 def test_is_skipped(mock_registry, accepted_sync_state, tmp_path: Path) -> None:

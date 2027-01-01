@@ -26,10 +26,12 @@ For the full protocol, sessions and agents, registry categories, and the Iron Ru
 | File | Purpose |
 |---|---|
 | `guide.md` | Canonical protocol: Iron Rule, sessions and agents, registry categories. See **[guide.md § Registry Categories](./guide.md#registry-categories)**. |
+| `update-upstream.md` | The `/update-upstream` command. `~/.claude/commands/update-upstream.md` is a symlink to this file. |
 | `registry.json` | Source of truth for file mappings, categories, and per-file merge guidance. |
 | `accepted_sync.json` | Last accepted upstream SHA/date/ref. |
 | `reviewed_shadow_noops.json` | Reviewed no-op ledger for upstream shadow-source changes that intentionally need no local edit. |
 | `docs_translation_queue.md` | Pending `docs/` paths for the async Docs Translation Track. |
+| `next_sync.md` | The only list of work that waits for the next sync or the five-sync review. |
 | `decision_history.md` | Owner rulings from past syncs: what to decide without asking, and what to discuss. |
 | `archive_improvements.md` | Accumulated lessons from past sync runs. |
 | `templates/` | `plan.md` / `spec.md` starters for new sync Kamma threads, and the retrospective with its per-sync figures. |
