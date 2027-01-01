@@ -144,10 +144,16 @@ breaks our chain, suggest what we can do on our side.
    ran, and how many drafts a `yes` makes, normally one. Then ask, in one line, with the answers that
    the list allows: "`yes` to all suggestions · `1 3` · `drop 2, <reason>` · `later 4`". Wait.
 9. **Record the answers.**
+   - **approved, before the draft:** you know the files now, a later planner has to read them again. So
+     settle every open point of the approved findings that can be checked without changing anything, and ask the
+     owner the questions that only they can answer, all at once, each with your suggestion. Wait for the answers.
    - **approved:** as few drafts as reasonable, because a short list of threads gets done sooner: one file
      `kamma/drafts/<short-name>.md` for the chain, in parts that can be committed one by one. Only unrelated work, or
      work that would run for days, gets a draft of its own. A draft holds the need, the proof with its lines, the
-     change, and what is not checked; a small one is for `/kamma:quick`, a larger one for `/kamma:1-plan`. Add a row
+     change, the owner's decisions, and what is still not checked, each with the reason (needs a live run, needs the
+     owner's eyes); no tasks or phases, they are the planner's work. A small one is for `/kamma:quick`, a larger one for
+     `/kamma:1-plan`. Its first lines name the model and effort for that step: Opus, medium, if causes and
+     decisions are settled; Opus, high, if a design choice is still open. Add a row
      to the table below "At any time, they block nothing" in `kamma/roadmap.md`, with the path of the draft in
      the first column. Delete the line in `ideas.md`. Build nothing in this run.
    - **`drop`:** the line `<date> | project <name> | dropped | <the finding>: <reason> | -` in `log.md`. Delete the
