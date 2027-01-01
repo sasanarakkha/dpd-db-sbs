@@ -1,8 +1,6 @@
 """Compile HTML data for Roots dictionary."""
 
-import re
 from collections import defaultdict
-from typing import Dict, List, Tuple
 
 from minify_html import minify
 from sqlalchemy.orm import Session
@@ -26,34 +24,29 @@ from exporter.goldendict.data_classes_dps import RootsData
 def generate_root_html(
     db_session: Session,
     pth: ProjectPaths,
-    roots_count_dict: Dict[str, int],
+    roots_count_dict: dict[str, int],
     rupth: RuPaths,
-) -> Tuple[List[DictEntry], RenderedSizes]:
+) -> tuple[list[DictEntry], RenderedSizes]:
     """compile html components for each pali root"""
 
     pr.green_tmr("generating roots html")
     size_dict = default_rendered_sizes()
-    root_data_list: List[DictEntry] = []
+    root_data_list: list[DictEntry] = []
 
     jinja_env = get_jinja2_env("exporter/goldendict/ru_components/templates")
+    template = jinja_env.get_template("root_headword_ru.jinja")
 
     roots_db = db_session.query(DpdRoot).all()
     frs_by_root: dict[str, list[FamilyRoot]] = defaultdict(list)
     for fr in db_session.query(FamilyRoot).all():
         frs_by_root[fr.root_key].append(fr)
 
-    for counter, r in enumerate(roots_db):
+    for r in roots_db:
         frs = frs_by_root.get(r.root, [])
 
-        data = RootsData(
-            r=r,
-            roots_count_dict=roots_count_dict,
-            pth=pth,
-            jinja_env=jinja_env,
-            frs=frs,
-        )
+        # Use ViewModel
+        data = RootsData(r, roots_count_dict, pth, jinja_env, frs)
 
-        template = jinja_env.get_template("root_headword_ru.jinja")
         html = template.render(d=data)
 
         # Re-calculate parts for parity
@@ -64,14 +57,14 @@ def generate_root_html(
 
         size_dict["root_definition"] += len(final_html)
 
-        synonyms: set = set()
+        synonyms: set[str] = set()
         synonyms.add(r.root_clean)
-        synonyms.add(re.sub("√", "", r.root))
-        synonyms.add(re.sub("√", "", r.root_clean))
+        synonyms.add(r.root.replace("√", ""))
+        synonyms.add(r.root_clean.replace("√", ""))
 
         for fr in frs:
             synonyms.add(fr.root_family)
-            synonyms.add(re.sub("√", "", fr.root_family))
+            synonyms.add(fr.root_family.replace("√", ""))
 
         synonyms = set(add_niggahitas(list(synonyms)))
         size_dict["root_synonyms"] += len(str(synonyms))
