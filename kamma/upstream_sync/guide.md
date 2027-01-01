@@ -328,6 +328,12 @@ candidate — never open a discuss item for an unregistered path.
      submodule commit exists on GitHub, and no upstream or `.gitmodules` path lacks a pointer. It
      needs network and only reports. If a pin is missing, stop and ask the user which commit to use; do not copy
      upstream's pin without checking that it exists too.
+   - **Who starts a changed script?** For every script that this sync changed and that is started on its own
+     (`main.py`, exporters, build steps), run
+     `git grep -n -F '<script>' -- .github/workflows scripts/bash scripts/cl_dps scripts/server_dpdict`.
+     If the script lost local content (Russian, SBS, Tamil), every workflow of ours that needs it must start
+     our shadow instead. (The sync of 2025-12-17 took it out of `exporter/goldendict/main.py`; "DPD + RUS" was
+     released without Russian for a year.)
    - The checks in § Stage 3 gotchas.
 3. **Clean up:**
    - `uv run python3 tests/test_shadow_cleanup.py --folder <folder>` lists orphans; ask the user

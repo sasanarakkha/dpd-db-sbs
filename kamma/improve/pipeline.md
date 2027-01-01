@@ -27,7 +27,7 @@ argument with this table, as it stands here:
 | `/pipeline-improvement`, difficult changes | the same, for a saved suggestion that shows a line "Option", "Behaviour" or "Live run" | Opus, medium |
 | `/pipeline-improvement`, nothing saved | reviews the next script together with you | Opus, max |
 | `/pipeline-improvement audit 5` | reviews five scripts alone, without questions, and saves suggestions; without a number, all that wait | Opus, max |
-| `/pipeline-improvement project` | checks how our scripts work together, one chain of work in each run (Russian release, decks, ...), and gives you a short list; changes nothing | Opus, max |
+| `/pipeline-improvement project` | checks how our scripts work together: asks which chain of work (release, decks, database, gui, web, translation, sync) or the whole project, and gives you a short list; changes nothing | Opus, max |
 | `/pipeline-improvement improve` | improves this skill from its collected lessons, with your approval | Opus, medium |
 
 Below it, say briefly what `audit_status.py` shows now, which row you recommend, and
@@ -50,12 +50,12 @@ git status --short -- kamma/improve/log.md kamma/improve/ideas.md kamma/improve/
 | The owner types | What the two commands show | Read and follow |
 | --- | --- | --- |
 | `/pipeline-improvement audit`, or `audit 10` for ten scripts | does not matter | `kamma/improve/audit.md` |
-| `/pipeline-improvement project`, or `project release` for one chain | does not matter | `kamma/improve/project.md` |
+| `/pipeline-improvement project`, or with a chain or own words: `project release` | does not matter | `kamma/improve/project.md` |
 | `/pipeline-improvement improve` | does not matter | `kamma/improve/improve.md` |
 | `/pipeline-improvement` | saved suggestions, a line "Leftover", or a file from the second command | `kamma/improve/apply.md`, and nothing below |
 | `/pipeline-improvement` | none of these | "One by one", steps 1 to 6 below |
 
-A line "Not tested yet" means that an audit was interrupted. It blocks nothing here, but tell the
+A line "Not tested yet" means that an audit was interrupted. It blocks nothing here, but (not with `project`) tell the
 owner: `/pipeline-improvement audit` on Opus, effort max, finishes it.
 
 A line "Lessons about this skill" that recommends `improve` is only a hint: tell the owner in one

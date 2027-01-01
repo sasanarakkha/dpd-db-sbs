@@ -113,11 +113,25 @@ class TestPipelineReferences:
 
 class TestChains:
     def test_first_files_exist(self, project_content: str) -> None:
-        table = project_content.split("\n## The chains\n")[1].split("\n\nWithout")[0]
+        table = project_content.split("\n## The chains\n")[1].split("\n## ")[0]
         rows = [line for line in table.splitlines() if line.startswith("| `")]
         files = [file for row in rows for file in row.split("`")[3].split()]
         assert len(rows) == 7
         assert [file for file in files if not (REPO_ROOT / file).exists()] == []
+
+    def test_overview_names_every_chain(
+        self, project_content: str, pipeline_content: str
+    ) -> None:
+        table = project_content.split("\n## The chains\n")[1].split("\n## ")[0]
+        names = [
+            line.split("`")[1] for line in table.splitlines() if line.startswith("| `")
+        ]
+        overview = pipeline_content.split("\n## Which part to follow\n")[0]
+        assert f"({', '.join(names)})" in overview
+
+    def test_question_stands_before_the_steps(self, project_content: str) -> None:
+        question = project_content.index("\n## Ask first: which part?\n")
+        assert question < project_content.index("\n## The steps\n")
 
 
 class TestHelpers:

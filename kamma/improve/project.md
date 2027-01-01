@@ -1,12 +1,49 @@
 # Check of the fork as a whole
 
-Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`), started with `project`, or with the
-name of a chain: `project release`. It looks at how the parts work together, one chain of work in each run,
-and changes no script. The result is a short list for the owner.
+Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`), started with `project`.
+It looks at how the parts work together, one chain of work after the other, and changes no script. The result is a short list for the owner.
 
 This part needs Opus, effort max. Begin with one line to the owner: which model you are, your effort if you
-can see it, and which chain you take. If you are a weaker model, say so and stop. If only the effort is
+can see it. If you are a weaker model, say so and stop. If only the effort is
 lower, or you cannot see it, recommend max in the same line and go on.
+
+## Ask first: which part?
+
+If the owner has typed only `project`, ask after the two commands in `pipeline.md`, before any other work, and
+wait. Show this list, with the date
+of the last line from `grep -E 'project [a-z]+ \| checked' kamma/improve/log.md` for each chain, or "not yet":
+
+> Which part shall I check?
+>
+> | | Chain | What it makes | Checked |
+> | --- | --- | --- | --- |
+> | 1 to 7 | <the name> | <from the table "The chains"> | <date, or "not yet"> |
+> | 8 | the whole project | all that were not checked in the last 30 days, one after the other | |
+>
+> Answer with a number or a name, or describe a part in your own words. One chain takes about 500,000
+> tokens of the helpers, the whole project about seven times as much. I suggest <number>: <why>.
+
+Suggest the chain that is not checked yet or was checked the longest ago, or the one that has changed most
+since then. If the owner has typed more than `project`, that is the answer: do not ask again.
+
+- **A name or a number:** this chain.
+- **Own words:** say in one line what you will check, with its first files, and go on.
+  - They mean a whole chain: take it.
+  - They mean a part of a chain: the first files are those of the part. Leave out of the map what the part
+    does not need. Read in step 1 what is known about the whole chain, too.
+  - They fit no chain: look for the first files yourself.
+
+  In the last two cases the lines in `log.md` and `ideas.md` get a short new name, such as
+  `project release-kindle` or `project class-files`, so that they do not count as a check of the whole chain.
+- **The whole project** ("whole", "all", 8): steps 1 to 7 for each chain that was not checked in the last 30
+  days. Tell the owner which ones you leave out for this reason; if they want these, too, take them last.
+  A chain is finished, with its lines in `ideas.md` and `log.md`, before the next one starts. So the run may be
+  interrupted, and the same answer continues it.
+  After a summary of the conversation, read this file again. Then look at what lies between the
+  chains: what one makes and another needs, and the same work in two chains; and at the scripts that
+  belong to no chain (at the end of this file). These findings get the name `project whole`. Then
+  steps 8 to 10 once, for everything: one list, the most useful first, at most fifteen; name
+  the number of the others, which stay in `ideas.md`.
 
 ## What belongs here, and what does not
 
@@ -38,9 +75,6 @@ breaks our chain, suggest what we can do on our side.
 | `translation` | Russian and Tamil texts | `kamma/translate/scripts scripts/ru_cognate` |
 | `sync` | taking over the work of upstream | `kamma/upstream_sync/scripts .github/workflows/sync_upstream.yml tests/smoke_test_sync.py` |
 
-Without a name, take the first chain that has no line `project <name>` in `log.md`. If all have one, take
-the one whose last line is the oldest.
-
 ## Who does what
 
 | Who | What |
@@ -68,7 +102,7 @@ the one whose last line is the oldest.
 
    It shows each file with its owner, its length and who names it. It does not see what is put
    together while a script runs, templates, and files outside git. Read also the lines about this chain
-   in `kamma/improve/ideas.md`, `grep -F 'project <name>' kamma/improve/log.md`, `kamma/roadmap.md` and the
+   in `kamma/improve/ideas.md` (the file exists only while it holds ideas), `grep -F 'project <name> |' kamma/improve/log.md`, `kamma/roadmap.md` and the
    names in `kamma/drafts/`: what is known, planned or rejected there is not found again.
    `git status --short` shows what another session is changing now: name it, and do not judge it.
 2. **Read the first files yourself**, to know the order of the steps. Nothing else yet.
@@ -121,11 +155,11 @@ the one whose last line is the oldest.
    Check that `kamma/improve/lessons.md` has what went wrong with the skill itself ("Lessons about this
    skill" in `pipeline.md`). Then commit what you have changed, every file by name: `git add <files>`, and
    as a command of its own `git commit -m "pipeline: check the chain <name>" -- <files>`. Nothing is pushed.
-10. **End** with the chains that have not been checked yet. One chain is enough for one session.
+10. **End** with the chains that have not been checked yet. For the next one, recommend a new session.
 
 ## Scripts that belong to no chain
 
-When all chains have been checked once, or when the owner asks: the same program with `--rest` and the
+For the whole project, or when the owner asks: the same program with `--rest` and the
 first files of all chains lists our scripts that none of them reaches. Copies and workflows are not in
 this list.
 
