@@ -4,6 +4,7 @@
 
 from pathlib import Path
 import argparse
+import sys
 from anki.collection import Collection
 from tools.configger import config_read
 from tools.printer import printer as pr
@@ -31,7 +32,9 @@ def main(output_dir: str | None = None, with_scheduling: bool = False) -> None:
 
     col = get_anki_collection()
     if not col:
-        return
+        sys.exit(1)
+
+    missing_decks: list[str] = []
 
     try:
         # Import exporter here to avoid circular import issues in some environments
@@ -60,12 +63,16 @@ def main(output_dir: str | None = None, with_scheduling: bool = False) -> None:
                 exporter.exportInto(str(output_path))
                 pr.yes(f"saved to {output_path}")
             else:
-                pr.amber(f"Deck '{deck_name}' not found in collection")
+                pr.red(f"Deck '{deck_name}' not found in collection")
+                missing_decks.append(deck_name)
 
     finally:
         col.close()
 
     pr.toc()
+
+    if missing_decks:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

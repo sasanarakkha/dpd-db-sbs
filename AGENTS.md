@@ -121,7 +121,7 @@ Existing tables have extra `*_ru` columns (e.g., `root_ru_meaning`, `html_ru`).
 
 ## Connection With study-tools
 `scripts/bash/update_decks.sh` builds the Anki decks and CSVs and copies them for release into the sibling repo `../sasanarakkha/study-tools`. Before renaming an output file, or changing a path or a script named here, search both repos for the old name and change them together:
-- `scripts/bash/move_class.sh` and `move_decks.sh` copy and rename release files into study-tools `temp-push/`. The release names are also in study-tools `tools/for_release.py` and in the download links in study-tools `docs/`. No script copies `patimokkha-learning.apkg` and `sbs-daily-chanting.apkg`: replace them in `temp-push/` by hand.
+- `scripts/bash/move_class.sh` and `move_decks.sh` copy and rename release files into study-tools `temp-push/`. The released CSVs have no header line: the two scripts remove it from the seven files that have one, and the files in `temp/` keep theirs. The release names are also in study-tools `tools/for_release.py` and in the download links in study-tools `docs/`. No script copies `patimokkha-learning.apkg` and `sbs-daily-chanting.apkg`: replace them in `temp-push/` by hand.
 - `anki_csv.py`, `anki_class_grammar.py` and `pat_for_anki.py` write study-tools `docs/5-anki/field-lists/field-list-*.md`; `sbs_anki_fields_check.py` reads them.
 - `sbs_anki_templates.py` writes the pages in study-tools `docs/5-anki/templates/`.
 - `pat_for_anki.py` reads study-tools `data/patimokkha_word_by_word.tsv`, which is edited there.

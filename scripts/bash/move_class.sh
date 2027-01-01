@@ -32,7 +32,8 @@ safe_copy_file() {
 
     if [ ! -f "$src_file" ]; then
         uv run "$ASK_PY" -p -c yellow "Warning: Source file '$src_file' not found. Skipping copy."
-        return 0 # Continue script execution
+        FAILURES+=("$src_file → $dest_file")
+        return 1
     fi
     
     local dest_dir
@@ -70,7 +71,8 @@ safe_copy_dir_contents() {
 
     if [ ! -d "$src_dir" ]; then
         uv run "$ASK_PY" -p -c yellow "Warning: Source directory '$src_dir' not found. Skipping copy of its contents."
-        return 0 # Continue script execution
+        FAILURES+=("$src_dir/ → $dest_dir/")
+        return 1
     fi
     
     if [ -z "$(ls -A "$src_dir" 2>/dev/null)" ]; then
@@ -152,4 +154,5 @@ else
     for f in "${FAILURES[@]}"; do
         uv run "$ASK_PY" -p -c red "  - $f"
     done
+    exit 1
 fi

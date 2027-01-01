@@ -30,7 +30,8 @@ safe_copy_file() {
 
     if [ ! -f "$src_file" ]; then
         uv run "$ASK_PY" -p -c yellow "Warning: Source file '$src_file' not found. Skipping copy."
-        return 0
+        FAILURES+=("$src_file → $dest_file")
+        return 1
     fi
     
     local dest_dir
@@ -107,4 +108,5 @@ else
     for f in "${FAILURES[@]}"; do
         uv run "$ASK_PY" -p -c red "  - $f"
     done
+    exit 1
 fi

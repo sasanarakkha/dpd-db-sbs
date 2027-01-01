@@ -159,6 +159,7 @@ jobs:
           tests/test_registry_helper.py \
           tests/test_root_example_checker.py \
           tests/test_sbs_anki_backup.py \
+          tests/test_sbs_anki_exit_codes.py \
           tests/test_sbs_anki_move_grammar.py \
           tests/test_sbs_anki_updater_values.py \
           tests/test_sbs_chants_fix.py \

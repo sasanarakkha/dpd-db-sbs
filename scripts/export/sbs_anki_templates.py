@@ -2,6 +2,7 @@
 """Extract Anki note type card templates and CSS to Markdown files."""
 
 import argparse
+import sys
 from pathlib import Path
 from anki.collection import Collection
 from tools.configger import config_read
@@ -60,7 +61,7 @@ def main(output_dir: Path | None = None) -> None:
 
     col = get_anki_collection()
     if not col:
-        return
+        sys.exit(1)
 
     try:
         all_models = col.models.all()

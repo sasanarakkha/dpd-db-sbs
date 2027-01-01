@@ -11,11 +11,11 @@ uv run python "$PROJECT_DIR/tools/ask.py" "!IMPORTANT! did you apply all suggest
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to make latest csv for anki?") || exit 1
 if [[ $response == "y" ]]; then
-    uv run python scripts/change_in_db/source_cleanup.py
-    uv run python scripts/change_in_db/example_cleanup.py
-    uv run python scripts/change_in_db/update_sbs_chants_in_db.py
-    uv run python scripts/change_in_db/dhp_examples_copy.py
-    uv run python scripts/change_in_db/sbs_example_shift.py
+    uv run python scripts/change_in_db/source_cleanup.py || exit 1
+    uv run python scripts/change_in_db/example_cleanup.py || exit 1
+    uv run python scripts/change_in_db/update_sbs_chants_in_db.py || exit 1
+    uv run python scripts/change_in_db/dhp_examples_copy.py || exit 1
+    uv run python scripts/change_in_db/sbs_example_shift.py || exit 1
     if ! uv run python db_tests/sbs_consistency_tests.py; then
         uv run "$PROJECT_DIR/tools/ask.py" --print -c red "SBS consistency tests FAILED. Aborting before anki_csv.py."
         exit 1
@@ -26,8 +26,8 @@ fi
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to push vocab for classes?") || exit 1
 if [[ $response == "y" ]]; then
-    uv run python scripts/change_in_db/class_relation.py
-    uv run python scripts/export/vocab_abbrev_pali_course.py
+    uv run python scripts/change_in_db/class_relation.py || exit 1
+    uv run python scripts/export/vocab_abbrev_pali_course.py || exit 1
     bash "$PROJECT_DIR/scripts/bash/pali_vocab_push.sh" || exit 1
     cd "$PROJECT_DIR"
 fi
@@ -58,7 +58,7 @@ uv run python "$PROJECT_DIR/tools/ask.py" "open Anki Desktop to review the chang
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "satisfied? --!close Anki before!--  (N = revert) (Y = save apkg)") || exit 1
 case $response in
     y)
-        uv run python scripts/export/sbs_anki_apkg.py
+        uv run python scripts/export/sbs_anki_apkg.py || exit 1
         ;;
     n)
         if uv run python scripts/export/sbs_anki_revert.py; then
@@ -73,7 +73,7 @@ esac
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to move all classes?") || exit 1
 if [[ $response == "y" ]]; then
-    uv run bash scripts/bash/move_class.sh
+    uv run bash scripts/bash/move_class.sh || exit 1
 fi
 
 # response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to update offline materials for classes?") || exit 1
@@ -84,7 +84,7 @@ fi
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to move all other decks?") || exit 1
 if [[ $response == "y" ]]; then
-    uv run bash scripts/bash/move_decks.sh
+    uv run bash scripts/bash/move_decks.sh || exit 1
 fi
 
 STUDY_TOOLS_DIR="$HOME/Documents/sasanarakkha/study-tools"
