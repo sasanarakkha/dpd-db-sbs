@@ -3,6 +3,7 @@
 Version: 41628714c8
 Kind: change
 Summary: A Russian set name that the AI returns in bold is no longer saved with a star in front of it (`*монахи`).
+Approved: 2027-01-01
 Behaviour: a name that the AI returns in bold is saved without a star; everything else stays the same.
 Live run: ask, if a set has no Russian name yet, it sends the set names to the AI and rewrites shared_data/rus/sets_ru.tsv; at present none is missing, so it only reads
 Audited by: Claude Opus 5.6, effort max, 2027-01-01
