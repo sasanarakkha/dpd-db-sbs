@@ -79,3 +79,5 @@
 - 2027-01-01 [POSITIVE] Equal file sizes of two release files that should differ proved in seconds that both lacked their content; compare published results before reading more code.
 - 2027-01-01 [WORKFLOW] A sync took content out of `main.py` while the release workflow still started it, and nobody noticed for a year; after a sync, check every workflow that starts a changed entry script.
 - 2027-01-01 [BEHAVIOR] Updated the registry entry of the deleted folder but left a line in the `main_ru.py` entry saying JSON-LD is not ported; the reviewer caught it.
+- 2027-01-01 [BEHAVIOR] Ran four full dictionary builds without saying how long they would take, and the owner waited 40 minutes; before a long run, give the expected time and the quicker option.
+- 2027-01-01 [POSITIVE] Building every locale dictionary plus the old way as a control proved that each content marker matches only its own dictionary.

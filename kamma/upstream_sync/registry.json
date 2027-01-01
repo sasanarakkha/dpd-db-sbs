@@ -176,28 +176,13 @@
         "Release targets RU goldendict/mdict outputs; upload destinations are RU-specific GitHub release.",
         "\"Add TPD to Lookup Table\" step added after the RPD step (`uv run python db/tpd/tpd_to_lookup.py`).",
         "\"Install kindling\" step (pinned v0.45.6, sha256-checked, linux asset) runs before the Kindle export step, copied from `draft_release.yml`; kindling replaces the retired kindlegen.",
-        "`jlumbroso/free-disk-space` is pinned to commit cf1e78c50ca91e757bab3edc229027eebfc07871 (`main` of 2026-11-04)."
+        "`jlumbroso/free-disk-space` is pinned to commit cf1e78c50ca91e757bab3edc229027eebfc07871 (`main` of 2026-11-04).",
+        "DPD + RUS, DPD + SBS and DPD + TA are built by `exporter/goldendict/main_sbs.py`, the only exporter that reads `show_ru_data`, `show_sbs_data` and `show_ta_data`; `scripts/rus_exporter/zip_dpd.py` stops the release if a dictionary lacks its content."
       ],
       "watch_for": [
+        "After a sync, keep the three DPD + locale steps on `main_sbs.py`; upstream's `main.py` gives plain English DPD (`tests/scripts/rus_exporter/test_zip_dpd.py`).",
         "Upstream changes to release workflow steps (artifact names, upload actions) need mirroring here.",
         "The TPD step must remain after RPD and before dealbreakers.",
-        "Keep the kindling version/sha256 in step with `draft_release.yml`.",
-        "Keep `free-disk-space` pinned to a commit, not `@main`; `draft_release.yml` has no such step."
-      ]
-    },
-    ".github/workflows/ru_release_kindle.yml": {
-      "upstream": ".github/workflows/draft_release.yml",
-      "divergence_reason": "RU Kindle/ePub release variant — builds the Russian Kindle & ePub outputs, not the goldendict/mdict draft release.",
-      "sync_rule": "inspired_only",
-      "local_changes": [
-        "Adapted from `draft_release.yml` to build and release the Russian Kindle & ePub artifacts via `uv run python exporter/kindle/kindle_exporter_ru.py`.",
-        "Lookup-table build steps (Suttas, EPD, RPD) run before the Kindle export step.",
-        "\"Install kindling\" step (pinned v0.45.6, sha256-checked, linux asset) runs before the Kindle export step, copied from `draft_release.yml`; kindling replaces the retired kindlegen.",
-        "`jlumbroso/free-disk-space` is pinned to commit cf1e78c50ca91e757bab3edc229027eebfc07871 (`main` of 2026-11-04)."
-      ],
-      "watch_for": [
-        "Upstream changes to release workflow steps (artifact names, upload actions, lookup-build order) need mirroring here.",
-        "Keep the Kindle export step consuming the RU exporter output; do not adopt the draft_release goldendict/mdict upload targets.",
         "Keep the kindling version/sha256 in step with `draft_release.yml`.",
         "Keep `free-disk-space` pinned to a commit, not `@main`; `draft_release.yml` has no such step."
       ]
@@ -252,7 +237,7 @@
       "sync_rule": "inspired_only",
       "local_changes": [
         "Interactive config selector: (1) RUS-DPD server, (2) RUS-DPD local.",
-        "Conditional component generation: if skipped, it runs `families_to_json_ru.py` directly.",
+        "Component generation is optional; `families_to_json_ru.py` runs after it in both cases, because `generate_components.sh` does not start it.",
         "Exporter sequence: uses `grammar_dict_ru.py`, `main_ru.py`, `deconstructor_exporter_ru.py`, `kindle_exporter_ru.py`, `tbw_exporter_ru.py`.",
         "Moves Russian mdict files and tarballs the DB."
       ],
@@ -1165,7 +1150,7 @@
       "local_changes": [
         "All HTML/Jinja2 templates use `sbs_` prefixed IDs and CSS classes.",
         "Specific templates added: `dpd_headword_sbs.jinja`, `root_headword_sbs.jinja`, `epd_sbs.jinja`, `help_abbrev_sbs.jinja`, `help_help_sbs.jinja`.",
-        "`dpd_headword_sbs.jinja`: Russian block renders when `show_ru_data`; SBS block when `show_sbs_data`; Tamil \"தமிழ்\" row after SBS block when `show_ta_data and d.ta and d.ta.ta_meaning`.",
+        "`dpd_headword_sbs.jinja`: Russian block renders when `show_ru_data`; SBS block, class link, \"sbs\" button and SBS examples only when `show_sbs_data`; Tamil \"தமிழ்\" row after SBS block when `show_ta_data and d.ta and d.ta.ta_meaning`.",
         "`main.js` click listener: filters on `target_id.startsWith(\"sbs_\")` and calls `sbs_button_click` — plus `event.stopImmediatePropagation()` to prevent the upstream DPD click handler from double-toggling the same element.",
         "`sbs_loadButtonContent()`: `family_root` block wraps `sbs_makeFamilyRootHtml` in `if (fr !== undefined)` guard — prevents a TypeError crash when the JSON data has no entry for a given key."
       ],

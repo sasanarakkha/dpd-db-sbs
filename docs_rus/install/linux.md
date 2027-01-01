@@ -40,8 +40,8 @@ mkdir /home/ваше_имя_пользователя/Documents/GoldenDict
 
 Или в терминале:
 ```
-cd home/ваше_имя_пользователя/Загрузки
-unzip /home/ваше_имя_пользователя/Загрузки/ru-dpd.zip -d /home/ваше_имя_пользователя/Documents/GoldenDict
+cd /home/ваше_имя_пользователя/Загрузки
+unzip /home/ваше_имя_пользователя/Загрузки/ru-dpd-goldendict.zip -d /home/ваше_имя_пользователя/Documents/GoldenDict
 ```
 
 ## Установите GoldenDict

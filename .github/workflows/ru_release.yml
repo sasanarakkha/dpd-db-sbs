@@ -390,7 +390,7 @@ jobs:
 
     - name: Export GoldenDict & MDict for DPD + RUS
       run: |
-        uv run python exporter/goldendict/main.py
+        uv run python exporter/goldendict/main_sbs.py
         echo "=== After GoldenDict for DPD + RUS export ==="
         $HOME/check_disk.sh
 
@@ -408,7 +408,7 @@ jobs:
 
     - name: Export GoldenDict & MDict for DPD + SBS
       run: |
-        uv run python exporter/goldendict/main.py
+        uv run python exporter/goldendict/main_sbs.py
         echo "=== After GoldenDict for DPD + SBS export ==="
         $HOME/check_disk.sh
 

@@ -3,6 +3,10 @@
 """Zip DPD+<locale> GoldenDict and MDict archives for CI release."""
 
 import argparse
+import gzip
+import re
+from pathlib import Path
+from typing import NoReturn
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from tools.paths import ProjectPaths
@@ -10,14 +14,41 @@ from tools.printer import printer as pr
 
 LOCALES = ("rus", "sbs", "ta")
 
+# text that only a dictionary with the locale's own headword content holds
+MARKERS: dict[str, re.Pattern[bytes]] = {
+    "rus": re.compile("(Русский|Перевод ИИ)</a>".encode()),  # meaning row
+    "sbs": re.compile(rb"sbs_sbs_example_"),  # SBS examples
+    "ta": re.compile("<th>தமிழ்".encode()),  # meaning row
+}
+
+
+def has_content(goldendict_dir: Path, locale: str) -> bool:
+    """Search the dictionary text for the locale's own content."""
+    for path in goldendict_dir.glob("*.dict.dz"):
+        with gzip.open(path, "rb") as file:
+            tail = b""
+            while chunk := file.read(1 << 20):
+                if MARKERS[locale].search(tail + chunk):
+                    return True
+                tail = chunk[-32:]
+    return False
+
+
+def stop(message: str) -> NoReturn:
+    """End with an error, so that the release stops."""
+    pr.no("error")
+    pr.red(message)
+    raise SystemExit(1)
+
 
 def zip_goldendict(pth: ProjectPaths, locale: str) -> None:
     pr.green_title(f"zipping {locale} goldendict")
 
     if not pth.dpd_goldendict_dir.exists():
-        pr.no("error")
-        pr.red("no dpd goldendict dir found")
-        return
+        stop("no dpd goldendict dir found")
+
+    if not has_content(pth.dpd_goldendict_dir, locale):
+        stop(f"dictionary has no {locale} content")
 
     output_zip = pth.share_dir / f"dpd+{locale}-goldendict.zip"
     with ZipFile(output_zip, "w", compression=ZIP_DEFLATED, compresslevel=5) as zf:
@@ -35,9 +66,7 @@ def zip_mdict(pth: ProjectPaths, locale: str) -> None:
 
     for file in mdict_files:
         if not file.exists():
-            pr.no("error")
-            pr.red(f"mdict file not found: {file}")
-            return
+            stop(f"mdict file not found: {file}")
 
     output_zip = pth.share_dir / f"dpd+{locale}-mdict.zip"
     with ZipFile(output_zip, "w", compression=ZIP_DEFLATED, compresslevel=5) as zf:

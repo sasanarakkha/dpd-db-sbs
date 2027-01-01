@@ -7,7 +7,7 @@
 <body>
 <div class="dpd">
     <p>
-        {% if d.sbs and d.sbs.class_anki %}
+        {% if d.show_sbs_data and d.sbs and d.sbs.class_anki %}
         <a class="link" href="{{ d.sbs_class_link }}">
             <i>(cl.{{ d.sbs.class_anki }}{{ '*' if d.sbs.class_extra else '' }})</i>
         </a>
@@ -41,7 +41,7 @@
     {% if d.i.needs_grammar_button or d.show_grammar %}
     <a class="dpd-button" href="#" data-target="sbs_grammar_{{ d.i.lemma_1_ }}">grammar</a>
     {% endif %}
-    {% if d.needs_sbs_example_button %}
+    {% if d.show_sbs_data and d.needs_sbs_example_button %}
     <a class="dpd-button" href="#" data-target="sbs_sbs_example_{{ d.i.lemma_1_ }}">sbs</a>
     {% endif %}
     {% if d.i.needs_example_button %}
@@ -1275,7 +1275,7 @@
 </div>
 {% endif %}
 
-{% if d.needs_sbs_example_button %}
+{% if d.show_sbs_data and d.needs_sbs_example_button %}
 <div id="sbs_sbs_example_{{ d.i.lemma_1_ }}" class="dpd content hidden">
     {% if d.needs_sbs_example %}
         {% if d.sbs.sbs_example_1 %}

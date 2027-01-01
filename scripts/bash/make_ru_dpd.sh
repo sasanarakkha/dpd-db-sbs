@@ -32,10 +32,11 @@ while true; do
             uv run bash scripts/bash/generate_components.sh
             break;;
         * )
-            uv run python scripts/build/families_to_json_ru.py
             break;;
     esac
 done
+
+uv run python scripts/build/families_to_json_ru.py
 
 echo "exporting RU DPD"
 

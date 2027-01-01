@@ -67,7 +67,7 @@ breaks our chain, suggest what we can do on our side.
 
 | Name | What it makes | First files |
 | --- | --- | --- |
-| `release` | the Russian release | `.github/workflows/ru_release.yml .github/workflows/ru_release_kindle.yml scripts/bash/make_ru_dpd.sh` |
+| `release` | the Russian release | `.github/workflows/ru_release.yml scripts/bash/make_ru_dpd.sh` |
 | `decks` | Anki decks and CSVs for study-tools | `scripts/bash/update_decks.sh scripts/bash/move_class.sh scripts/bash/move_decks.sh scripts/bash/download_pali_classes.sh scripts/bash/pali_vocab_push.sh scripts/export` |
 | `database` | daily work with the database | `scripts/cl_dps scripts/bash/rebuild_db.sh scripts/change_in_db scripts/work_with_csv db_tests` |
 | `gui` | the DPS tab of gui2 | `gui2` |
