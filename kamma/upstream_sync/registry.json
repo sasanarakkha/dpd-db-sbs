@@ -112,7 +112,8 @@
         "`kamma/upstream_sync/registry.json` references replace any upstream paths.",
         "Clean Root Folder Protocol and Shadow Files & Sync Templates sections are fork-specific.",
         "\"Connection With study-tools\" section is fork-specific: files that update_decks.sh and its scripts share with the study-tools repo.",
-        "\"Corrections Of Database Content\" section is fork-specific: points to the skill edit-db (`kamma/edits/guide.md`)."
+        "\"Corrections Of Database Content\" section is fork-specific: points to the skill edit-db (`kamma/edits/guide.md`).",
+        "\"Roadmap\" section is fork-specific: every draft and thread has a row in `kamma/roadmap.md`."
       ],
       "watch_for": [
         "After any upstream AGENTS.md update, review the diff, identify genuinely new rules/tools/workflows, and add a concise summary to the \"Project Rules (from original upstream)\" section of CLAUDE.md.",
@@ -139,16 +140,17 @@
     {
       "path": ".pre-commit-config.yaml",
       "discuss": true,
-      "discuss_reason": "Carries a local-only pyrefly hook appended after the upstream pyright hook. Must be re-appended after every upstream pull that overwrites this file.",
+      "discuss_reason": "Carries local-only hooks (pyrefly, roadmap) appended after the upstream pyright hook. Must be re-appended after every upstream pull that overwrites this file.",
       "sync_rule": "DISCUSS",
       "local_changes": [
-        "`pyrefly` hook added: `uv run --with pyrefly pyrefly check` (errors only), runs on staged Python files with `pass_filenames: true`; hook-level `exclude:` mirrors `[tool.pyrefly] project-excludes` (gui2, tools/cst_source, scripts/suttas, exporter/anki, resources, temp, kamma, conductor) because pyrefly ignores project-excludes for explicitly passed files (user decision 2026-11-05)."
+        "`pyrefly` hook added: `uv run --with pyrefly pyrefly check` (errors only), runs on staged Python files with `pass_filenames: true`; hook-level `exclude:` mirrors `[tool.pyrefly] project-excludes` (gui2, tools/cst_source, scripts/suttas, exporter/anki, resources, temp, kamma, conductor) because pyrefly ignores project-excludes for explicitly passed files (user decision 2026-11-05).",
+        "`roadmap` hook added after `pyrefly`: `kamma/scripts/roadmap_check.py --hook` stops a commit when `kamma/roadmap.md` does not match `kamma/drafts/` and `kamma/threads/`."
       ],
       "watch_for": [
-        "After each upstream pull, re-append the `pyrefly` hook block after `pyright` if the file was overwritten.",
-        "If upstream adds new hooks, integrate them alongside the local `pyrefly` entry — do not replace wholesale."
+        "After each upstream pull, re-append the `pyrefly` and `roadmap` hook blocks after `pyright` if the file was overwritten.",
+        "If upstream adds new hooks, integrate them alongside the local `pyrefly` and `roadmap` entries — do not replace wholesale."
       ],
-      "why_discuss": "Carries a local-only `pyrefly` hook appended after the upstream `pyright` hook. Blind porting would drop this addition."
+      "why_discuss": "Carries local-only `pyrefly` and `roadmap` hooks appended after the upstream `pyright` hook. Blind porting would drop these additions."
     },
     {
       "path": "tools/ai_models.json",

@@ -72,6 +72,7 @@ jobs:
           tests/kamma_tests/improve/test_audit_status.py \
           tests/kamma_tests/improve/test_chain_map.py \
           tests/kamma_tests/improve/test_precommit_gate.py \
+          tests/kamma_tests/test_roadmap_check.py \
           tests/kamma_tests/translate/test_ai_check_russian_meanings.py \
           tests/kamma_tests/translate/test_ai_meaning_checker_limit.py \
           tests/kamma_tests/translate/test_ai_meaning_checker_list_chunks.py \

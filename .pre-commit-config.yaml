@@ -30,3 +30,11 @@ repos:
         pass_filenames: true
         # mirror [tool.pyrefly] project-excludes (ignored when filenames are passed)
         exclude: ^(gui2|tools/cst_source|scripts/suttas|exporter/anki|resources|temp|kamma|conductor)/
+
+      - id: roadmap
+        name: roadmap matches drafts and threads
+        entry: uv run python kamma/scripts/roadmap_check.py --hook
+        language: system
+        # a commit that only deletes files passes no file names, so the script looks at the staged changes itself
+        always_run: true
+        pass_filenames: false

@@ -41,7 +41,7 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | --- | --- | --- |
 | `20261116_ru-cognate` | Russian cognates (#10). Waits for the owner's review of the 126 rows with words in `shared_data/ru_cognate/ledger.tsv` | after the review `/kamma:2-do` on Sonnet (phase 8, which writes to the database, on Opus); start from its `handoff.md` |
 | draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | Level 6: `/kamma:1-plan`, on Opus high or xhigh. A miss puts missing or wrong cards into a release, unnoticed |
-| draft `kamma/drafts/docs_rus_parity_audit.md` | Read the 27 Russian pages that may lack content of the English page (#64), and queue the real gaps for translation. Doubtful cases are listed for the owner, not queued | Level 1: `/kamma:quick`, on Sonnet. A miss leaves a page incomplete, easy to fix later |
+| draft `kamma/drafts/apple_dict_ru_download.md` | The Russian Apple Dictionary page offers a file that no release has. Waits for the owner's choice: change the page, or build and release the file | Change the page: level 1, `/kamma:quick`, on Sonnet. Build the file: level 5, `/kamma:1-plan`, on Opus medium. Until then the download link on the page does not work |
 | no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order below | `/pipeline-improvement project`, on Opus, effort max |
 | no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (except the first five, see the order below), so that no script is polished that is merged or deleted later. Five saved suggestions still need their test. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |
 
@@ -86,6 +86,10 @@ on Opus.
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (level 1: `/kamma:quick`, on
   Sonnet; a miss shows at once) (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.
+- When `.git/roadmap_check.log` has about 10 lines (started 2027-01-01): count how often a commit was stopped because a draft
+  or thread was not updated here, and whether the levels helped. Then suggest to the owner a comment for
+  https://github.com/bdhrs/kamma/issues/32: one line in the commands is enough, or `4-finalize` must compare the folders with
+  the roadmap. Before the rule existed, one session forgot both of its rows. No skill, on Opus.
 
 **New ideas:** ask an agent to add them to the thread that fits. Make a new draft only when none fits (`/kamma:draft`, on
 Sonnet). A single approved correction of a database entry needs no thread: use `/edit-db`, on Sonnet.
