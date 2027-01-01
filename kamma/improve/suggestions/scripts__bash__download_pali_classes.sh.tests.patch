@@ -1,0 +1,78 @@
+diff --git a/tests/scripts/bash/test_download_pali_classes.py b/tests/scripts/bash/test_download_pali_classes.py
+new file mode 100644
+index 000000000..8e16ca5dd
+--- /dev/null
++++ b/tests/scripts/bash/test_download_pali_classes.py
+@@ -0,0 +1,72 @@
++"""Tests for download_pali_classes.sh: its download loop, run against a small local web server.
++
++The script itself is never started: only the part from the loop to the end runs, in a temporary
++folder and with local addresses instead of the real links.
++"""
++
++import subprocess
++import threading
++from collections.abc import Iterator
++from functools import partial
++from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++
++import pytest
++
++REPO_ROOT = Path(__file__).resolve().parents[3]
++SCRIPT = REPO_ROOT / "scripts" / "bash" / "download_pali_classes.sh"
++LOOP_START = "# Loop through the list of links and download them"
++
++
++@pytest.fixture
++def server(tmp_path: Path) -> Iterator[str]:
++    """Serve one good file from a local address."""
++    folder = tmp_path / "server"
++    folder.mkdir()
++    (folder / "good.zip").write_bytes(b"new content")
++    handler = partial(SimpleHTTPRequestHandler, directory=str(folder))
++    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as httpd:
++        threading.Thread(target=httpd.serve_forever, daemon=True).start()
++        yield f"http://127.0.0.1:{httpd.server_port}"
++        httpd.shutdown()
++
++
++def run_loop(links: list[str], folder: Path) -> subprocess.CompletedProcess[str]:
++    """Run the end of the script, from the loop on, in `folder` with `links`."""
++    folder.mkdir()
++    script = SCRIPT.read_text(encoding="utf-8")
++    loop = script[script.index(LOOP_START) :]
++    quoted = " ".join(f'"{link}"' for link in links)
++    head = f'ASK_PY="{REPO_ROOT / "tools" / "ask.py"}"\nClass_links=({quoted})\n'
++    (folder / "good.zip").write_bytes(b"old content")
++    (folder / "missing.zip").write_bytes(b"old content")
++    return subprocess.run(
++        ["bash", "-c", head + loop],
++        cwd=folder,
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++
++
++def test_the_five_class_files_are_listed() -> None:
++    script = SCRIPT.read_text(encoding="utf-8")
++    assert script.count("dpd-pali-courses/releases/latest/download/") == 5
++
++
++def test_good_link_replaces_the_old_file(server: str, tmp_path: Path) -> None:
++    folder = tmp_path / "downloads"
++    result = run_loop([f"{server}/good.zip"], folder)
++    assert result.returncode == 0
++    assert (folder / "good.zip").read_bytes() == b"new content"
++    assert "All files downloaded successfully." in result.stderr
++
++
++def test_missing_file_on_the_server(server: str, tmp_path: Path) -> None:
++    """The error page replaces the old file, and the script still reports success."""
++    folder = tmp_path / "downloads"
++    result = run_loop([f"{server}/missing.zip", f"{server}/good.zip"], folder)
++    assert result.returncode == 0
++    assert b"404" in (folder / "missing.zip").read_bytes()
++    assert (folder / "good.zip").read_bytes() == b"new content"
++    assert "All files downloaded successfully." in result.stderr

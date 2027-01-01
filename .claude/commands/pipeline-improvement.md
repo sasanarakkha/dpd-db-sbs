@@ -1,7 +1,7 @@
 ---
 name: pipeline-improvement
-description: Code review of local unique scripts. Reviews scripts forward from the queue pointer, passes clean ones, and stops at the first genuine improvement — presenting one concrete change for approve / skip / defer.
+description: Review of our own scripts. With "audit", Opus (effort max) goes through all new and changed scripts alone and saves finished suggestions. Without an argument, it shows an overview of all options and the recommended models, then the saved suggestions, and applies the approved ones (Sonnet, effort medium). With "improve", Opus (effort medium) improves this skill from the lessons of earlier runs.
 trigger: /pipeline-improvement
 ---
 
-Read and follow the instructions in kamma/improve/pipeline.md.
+Read kamma/improve/pipeline.md up to the heading "One by one", then follow the part that its table names. If a file comes back cut, read it in smaller parts, until you have seen every line of the part that you need.

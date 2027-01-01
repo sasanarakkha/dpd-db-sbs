@@ -9,6 +9,16 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 REGISTRY_PATH = REPO_ROOT / "kamma" / "upstream_sync" / "registry.json"
+# Files that name scripts without using them: histories, lists and drafts.
+NO_CALLERS = (
+    "kamma/archive/",
+    "kamma/threads/",
+    "kamma/improve/log.md",
+    "kamma/improve/ideas.md",
+    "kamma/improve/lessons.md",
+    "kamma/improve/suggestions/",
+    "kamma/upstream_sync/registry.json",
+)
 
 
 def _relative_path(file_path: Path) -> Path:
@@ -36,6 +46,7 @@ def _find_callers(file_path: Path) -> list[str]:
 
     Covers both Python imports (from X import / import X) and bare-path
     invocations (shell scripts, subprocess calls, CI configs, Makefiles, etc.).
+    A failed search is named in the answer: an empty list would mean "nobody uses it".
     """
     rel = str(_relative_path(file_path))
     stem = file_path.stem
@@ -49,17 +60,18 @@ def _find_callers(file_path: Path) -> list[str]:
                 capture_output=True,
                 text=True,
                 cwd=REPO_ROOT,
+                stdin=subprocess.DEVNULL,  # rg would search a pipe instead of the repo
                 timeout=15,
                 check=False,
             )
-            if result.returncode in (0, 1) and result.stdout.strip():
-                callers.update(result.stdout.strip().split("\n"))
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return []
+            if result.returncode > 1:  # 1 only means that nothing was found
+                return [f"UNKNOWN, the search failed: {result.stderr.strip()}"]
+            callers.update(result.stdout.splitlines())
+    except (FileNotFoundError, subprocess.TimeoutExpired) as error:
+        return [f"UNKNOWN, the search failed: {error}"]
     callers.discard(str(_relative_path(file_path)))
     callers.discard(str(file_path))
-    callers = {c for c in callers if not c.startswith("kamma/")}
-    return sorted(callers)
+    return sorted(c for c in callers if not c.startswith(NO_CALLERS))
 
 
 def _imports_from_repo(file_path: Path) -> list[str]:
@@ -96,24 +108,14 @@ def _check_registry(file_path: Path) -> dict[str, str | bool]:
                 entry_path = entry if isinstance(entry, str) else entry.get("path", "")
                 if entry_path == rel:
                     return {"in_registry": True, "registry_category": category}
-        elif isinstance(entries, dict):
-            for value in entries.values():
-                entry_path = value if isinstance(value, str) else value.get("path", "")
-                if entry_path == rel:
-                    return {"in_registry": True, "registry_category": category}
+        elif isinstance(entries, dict) and rel in entries:
+            return {"in_registry": True, "registry_category": category}
     return {"in_registry": False, "registry_category": ""}
 
 
 def _check_test(file_path: Path) -> bool:
-    """Check if a corresponding test file exists under tests/."""
-    rel_path = _relative_path(file_path)
-    stem = file_path.stem
-    test_dir = REPO_ROOT / "tests" / rel_path.parent
-    candidates = [
-        test_dir / f"test_{stem}.py",
-        REPO_ROOT / "tests" / f"test_{stem}.py",
-    ]
-    return any(c.exists() for c in candidates)
+    """Check if a test file with the name of the script exists anywhere under tests/."""
+    return any((REPO_ROOT / "tests").rglob(f"test_{file_path.stem}.py"))
 
 
 def _has_entrypoint(file_path: Path) -> bool:

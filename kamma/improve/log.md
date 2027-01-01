@@ -1,10 +1,13 @@
 # Pipeline Improvement — Decisions Log
 
-> Append-only history of every script decision. This file is NOT read at step 1 of the
-> skill — it is kept out of the per-run context. Read it only on demand (e.g. to check a
-> prior precedent). One terse line per decision; full rationale lives in commit messages.
+> Append-only history of every script decision. Agents do not read it as a whole, they search it for
+> one script: `grep -F '<path>' kamma/improve/log.md`. `audit_status.py` reads the versions at the
+> end of the lines: they decide which scripts wait for the audit. One terse line per decision; full
+> rationale lives in commit messages.
 
-<!-- Format: YYYY-MM-DD | #N script | passed / changed / skipped / deferred | note -->
+<!-- Format: YYYY-MM-DD | <path> | <result> | <note> | <version>. Results and versions: step 5 in pipeline.md -->
+<!-- Lines with "#N" are from the first cycle, June and July 2026. They have no version. -->
+
 2026-07-01 | #127 scripts/export/anki_csv.py | changed | fixed root_key NameError in 3 functions, removed dead-code loop in classes(), simplified none_to_empty, modernised type hints; added 14 golden-master tests
 2026-06-28 | #31 scripts/moving/copy_dpd_for_classes.py | merged into distribute.py | safe_copy() promoted to public helper, _task_copy_dpd_for_classes() added to TASKS, dpd-makedict caller updated, 5 safe_copy tests + 3 task tests merged into test_distribute.py (32 total), test_copy_dpd_for_classes.py deleted
 2026-06-28 | #94 db/backup_tsv/backup_all.py | archived | only caller (check_new_words.sh) is already archived; no active usage

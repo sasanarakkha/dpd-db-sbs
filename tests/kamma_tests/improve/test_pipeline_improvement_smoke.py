@@ -13,6 +13,7 @@ SCRIPT_COMMANDS = [
     "second_opinion.py",
     "precommit_gate.py",
 ]
+PARTS = ["audit.md", "apply.md", "improve.md", "scripts/audit_status.py"]
 
 
 @pytest.fixture
@@ -32,6 +33,16 @@ def opencode_redirect() -> str:
 @pytest.fixture
 def pipeline_content() -> str:
     return (REPO_ROOT / "kamma/improve/pipeline.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def audit_content() -> str:
+    return (REPO_ROOT / "kamma/improve/audit.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def apply_content() -> str:
+    return (REPO_ROOT / "kamma/improve/apply.md").read_text(encoding="utf-8")
 
 
 class TestThinRedirects:
@@ -57,8 +68,12 @@ class TestThinRedirects:
 
 
 class TestCanonicalPathsExist:
-    def test_queue_exists(self) -> None:
-        assert (REPO_ROOT / "kamma/improve/queue.md").exists()
+    def test_queue_is_gone(self) -> None:
+        assert not (REPO_ROOT / "kamma/improve/queue.md").exists()
+
+    @pytest.mark.parametrize("part", PARTS)
+    def test_part_exists(self, part: str) -> None:
+        assert (REPO_ROOT / "kamma/improve" / part).exists()
 
     def test_log_exists(self) -> None:
         assert (REPO_ROOT / "kamma/improve/log.md").exists()
@@ -68,8 +83,9 @@ class TestCanonicalPathsExist:
 
 
 class TestPipelineReferences:
-    def test_references_queue_path(self, pipeline_content: str) -> None:
-        assert "kamma/improve/queue.md" in pipeline_content
+    @pytest.mark.parametrize("part", PARTS)
+    def test_references_part(self, pipeline_content: str, part: str) -> None:
+        assert f"kamma/improve/{part}" in pipeline_content
 
     def test_references_log_path(self, pipeline_content: str) -> None:
         assert "kamma/improve/log.md" in pipeline_content
@@ -84,21 +100,98 @@ class TestPipelineReferences:
         assert "precommit_gate.py" in pipeline_content
 
 
-class TestNoBannedTerms:
-    def test_no_subagent(self, pipeline_content: str) -> None:
-        assert "subagent" not in pipeline_content.lower()
+class TestHelpers:
+    """Only the audit gives work to helpers. For small steps they cost more than they save."""
 
-    def test_no_haiku(self, pipeline_content: str) -> None:
-        assert "haiku" not in pipeline_content.lower()
+    @pytest.mark.parametrize("term", ["subagent", "haiku", "model:", "delegate"])
+    def test_other_parts_have_none(
+        self, pipeline_content: str, apply_content: str, term: str
+    ) -> None:
+        assert term not in f"{pipeline_content}\n{apply_content}".lower()
 
-    def test_no_model_colon(self, pipeline_content: str) -> None:
-        assert "model:" not in pipeline_content.lower()
+    @pytest.mark.parametrize("helper", ["Sonnet", "Opus"])
+    def test_audit_sets_their_effort(self, audit_content: str, helper: str) -> None:
+        assert f"| {helper}, effort medium |" in audit_content
 
-    def test_no_delegate(self, pipeline_content: str) -> None:
-        assert "delegate" not in pipeline_content.lower()
+
+class TestOverview:
+    """The owner does not have to remember the options or which model fits."""
+
+    @pytest.fixture
+    def overview(self, pipeline_content: str) -> str:
+        return pipeline_content.split("\n## Overview for the owner\n")[1].split(
+            "\n## "
+        )[0]
+
+    @pytest.mark.parametrize(
+        ("option", "recommended"),
+        [
+            ("`/pipeline-improvement`", "Sonnet, medium"),
+            ("`/pipeline-improvement`, difficult changes", "Opus, medium"),
+            ("`/pipeline-improvement`, nothing saved", "Opus, max"),
+            ("`/pipeline-improvement audit 5`", "Opus, max"),
+            ("`/pipeline-improvement improve`", "Opus, medium"),
+        ],
+    )
+    def test_each_option_names_its_model(
+        self, overview: str, option: str, recommended: str
+    ) -> None:
+        rows = [line for line in overview.splitlines() if f"| {option} |" in line]
+        assert len(rows) == 1
+        assert rows[0].endswith(f"| {recommended} |")
+
+    def test_stands_before_the_choice_of_the_part(self, pipeline_content: str) -> None:
+        assert pipeline_content.index(
+            "\n## Overview for the owner\n"
+        ) < pipeline_content.index("\n## Which part to follow\n")
+
+    def test_unavailable_model_is_only_named_to_forbid_it(self) -> None:
+        guides = [REPO_ROOT / "kamma/improve/pipeline.md"]
+        guides += [
+            REPO_ROOT / "kamma/improve" / part for part in PARTS if part.endswith(".md")
+        ]
+        lines = [
+            line
+            for guide in guides
+            for line in guide.read_text(encoding="utf-8").splitlines()
+            if "fable" in line.lower()
+        ]
+        assert lines == ["Never recommend Fable: the owner does not have it."]
+
+
+class TestLessons:
+    """Every way of using the skill records what went wrong with the skill itself."""
+
+    def test_rule_stands_in_the_part_that_everybody_reads(
+        self, pipeline_content: str
+    ) -> None:
+        for_all = pipeline_content.split("\n## One by one", maxsplit=1)[0]
+        assert "\n## Lessons about this skill\n" in for_all
+
+    def test_uncommitted_lesson_does_not_choose_the_part(
+        self, pipeline_content: str
+    ) -> None:
+        commands = [
+            line for line in pipeline_content.splitlines() if "git status" in line
+        ]
+        assert commands
+        assert not any("lessons.md" in command for command in commands)
+
+    def test_each_run_ends_with_it(
+        self, pipeline_content: str, audit_content: str, apply_content: str
+    ) -> None:
+        one_by_one = pipeline_content.split("\n## One by one", maxsplit=1)[1]
+        for part in (one_by_one, audit_content, apply_content):
+            assert "lessons.md" in part
 
 
 class TestNoOldPaths:
+    @pytest.mark.parametrize("term", ["queue.md", "Pointer"])
+    def test_no_queue_left(
+        self, pipeline_content: str, audit_content: str, apply_content: str, term: str
+    ) -> None:
+        assert term not in f"{pipeline_content}\n{audit_content}\n{apply_content}"
+
     def test_pipeline_no_old_queue_path(self, pipeline_content: str) -> None:
         assert ".claude/pipeline-improvement-queue.md" not in pipeline_content
 

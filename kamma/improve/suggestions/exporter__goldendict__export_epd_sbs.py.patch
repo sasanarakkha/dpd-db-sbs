@@ -1,0 +1,157 @@
+diff --git a/exporter/goldendict/export_epd_sbs.py b/exporter/goldendict/export_epd_sbs.py
+index 478985fd928dacd91cf5902be9a74706f0aeb1e6..12b3e0811ae292be5f394b22e7a7256bddfd5156 100644
+--- a/exporter/goldendict/export_epd_sbs.py
++++ b/exporter/goldendict/export_epd_sbs.py
+@@ -1,8 +1,10 @@
+ """Compile HTML data for English to Pāḷi dictionary."""
+ 
++from collections.abc import Iterable
++
++from jinja2 import Environment
+ from minify_html import minify
+ from sqlalchemy.orm import Session
+-from typing import List, Tuple
+ 
+ from db.models import Lookup
+ from tools.goldendict_exporter import DictEntry
+@@ -19,20 +21,33 @@ from exporter.goldendict.data_classes_dps import EpdData
+ 
+ 
+ class EpdDataSBS(EpdData):
+-    def __init__(self, lookup_key, html_entries, pth, jinja_env):
++    """One word with its English, Russian and Tamil lines."""
++
++    def __init__(
++        self, lookup_key: str, html_entries: list[str], jinja_env: Environment
++    ) -> None:
+         self.lookup_key = lookup_key
+         self.html_string = "<br>".join(html_entries)
+-        self.pth = pth
+         self.jinja_env = jinja_env
+         self.header = self._generate_header()
+ 
+ 
++def _add_entries(
++    epd_dict: dict[str, list[str]], word: str, entries: Iterable[Iterable[str]]
++) -> None:
++    """Add one line of HTML for each entry to the lines that the word already has."""
++    epd_dict.setdefault(word, []).extend(
++        f"<b class='epd'>{lemma_clean}</b> {pos}. {meaning_plus_case}"
++        for lemma_clean, pos, meaning_plus_case in entries
++    )
++
++
+ def generate_epd_html(
+     db_session: Session,
+     pth: DPSPaths,
+-    show_ru_data=False,
+-    show_ta_data=False,
+-) -> Tuple[List[DictEntry], RenderedSizes]:
++    show_ru_data: bool = False,
++    show_ta_data: bool = False,
++) -> tuple[list[DictEntry], RenderedSizes]:
+     """generate html for english to pali dictionary using lookup table data"""
+ 
+     size_dict = default_rendered_sizes()
+@@ -42,57 +57,20 @@ def generate_epd_html(
+     jinja_env = get_jinja2_env("exporter/goldendict/sbs_templates")
+     template = jinja_env.get_template("epd_sbs.jinja")
+ 
+-    # Final data dictionary
+-    epd_dict: dict = {}
+-
+-    # 1. Process English EPD
+-    lookup_db = db_session.query(Lookup).filter(Lookup.epd != "").all()
+-    for lookup_entry in lookup_db:
+-        word = lookup_entry.lookup_key
+-        epd_entries = lookup_entry.epd_unpack
+-        html_entries = []
+-        for lemma_clean, pos, meaning_plus_case in epd_entries:
+-            entry_html = f"<b class='epd'>{lemma_clean}</b> {pos}. {meaning_plus_case}"
+-            html_entries.append(entry_html)
++    # The keys keep the order of the database: English, then Russian, then Tamil.
++    epd_dict: dict[str, list[str]] = {}
++    for lookup_entry in db_session.query(Lookup).filter(Lookup.epd != "").all():
++        _add_entries(epd_dict, lookup_entry.lookup_key, lookup_entry.epd_unpack)
+ 
+-        epd_dict[word] = html_entries
+-
+-    # 2. Process Russian RPD if enabled
+     if show_ru_data:
+-        rpd_lookup_db = db_session.query(Lookup).filter(Lookup.rpd != "").all()
+-        for lookup_entry in rpd_lookup_db:
+-            word = lookup_entry.lookup_key
+-            rpd_entries = lookup_entry.rpd_unpack
+-            html_entries = []
+-            for lemma_clean, pos, meaning_plus_case in rpd_entries:
+-                entry_html = (
+-                    f"<b class='epd'>{lemma_clean}</b> {pos}. {meaning_plus_case}"
+-                )
+-                html_entries.append(entry_html)
+-
+-            if word in epd_dict:
+-                epd_dict[word].extend(html_entries)
+-            else:
+-                epd_dict[word] = html_entries
+-
+-    # 3. Process Tamil TPD if enabled
++        for lookup_entry in db_session.query(Lookup).filter(Lookup.rpd != "").all():
++            _add_entries(epd_dict, lookup_entry.lookup_key, lookup_entry.rpd_unpack)
++
+     if show_ta_data:
+-        tpd_lookup_db = db_session.query(Lookup).filter(Lookup.tpd != "").all()
+-        for lookup_entry in tpd_lookup_db:
+-            word = lookup_entry.lookup_key
+-            tpd_entries = lookup_entry.tpd_unpack
+-            html_entries = []
+-            for lemma_clean, pos, meaning_plus_case in tpd_entries:
+-                entry_html = (
+-                    f"<b class='epd'>{lemma_clean}</b> {pos}. {meaning_plus_case}"
+-                )
+-                html_entries.append(entry_html)
+-            if word in epd_dict:
+-                epd_dict[word].extend(html_entries)
+-            else:
+-                epd_dict[word] = html_entries
+-
+-    epd_data_list: List[DictEntry] = []
++        for lookup_entry in db_session.query(Lookup).filter(Lookup.tpd != "").all():
++            _add_entries(epd_dict, lookup_entry.lookup_key, lookup_entry.tpd_unpack)
++
++    epd_data_list: list[DictEntry] = []
+ 
+     if not epd_dict:
+         pr.yes(0)
+@@ -101,14 +79,13 @@ def generate_epd_html(
+     # The header has no per-entry variables, so it is identical for every
+     # entry — generate it once instead of per row.
+     first_word, first_html_entries = next(iter(epd_dict.items()))
+-    header_squashed = squash_whitespaces(
+-        EpdDataSBS(first_word, first_html_entries, pth, jinja_env).header
+-    )
++    header = EpdDataSBS(first_word, first_html_entries, jinja_env).header
++    header_squashed = squash_whitespaces(header)
+ 
+     for word, html_entries in epd_dict.items():
+-        data = EpdDataSBS(word, html_entries, pth, jinja_env)
+-
+-        html_rendered = template.render(d=data)
++        html_rendered = template.render(
++            d={"header": header, "html_string": "<br>".join(html_entries)}
++        )
+ 
+         # Re-calculate parts for parity
+         body = extract_body(html_rendered)
+diff --git a/kamma/upstream_sync/registry.json b/kamma/upstream_sync/registry.json
+index 871144703cd2a51f177977995dd19f32415943df..921916cf4d258b79a00b160ff3657b1fe53f295c 100644
+--- a/kamma/upstream_sync/registry.json
++++ b/kamma/upstream_sync/registry.json
+@@ -418,7 +418,7 @@
+       "divergence_reason": "SBS-specific output logic diverges from upstream.",
+       "sync_rule": "inspired_only",
+       "local_changes": [
+-        "`EpdDataSBS` subclass added to handle combined English + Russian + Tamil EPD entries.",
++        "`EpdDataSBS` subclass added to handle combined English + Russian + Tamil EPD entries. It is created only once, for the header; every entry is rendered from a plain dictionary, as in `export_rpd.py`.",
+         "`generate_epd_html` accepts `show_ru_data` and `show_ta_data` flags.",
+         "If `show_ru_data` is true, queries `Lookup.rpd` and merges into the EPD dict.",
+         "If `show_ta_data` is true, queries `Lookup.tpd` and merges into the EPD dict.",

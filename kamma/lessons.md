@@ -70,3 +70,7 @@
 - 2026-12-31 [POSITIVE] A name search called two path names unused, but `create_dirs` used them to make folders that other scripts write into; before deleting a path name, check what its folder creation gives to others.
 - 2026-12-31 [POSITIVE] Saving the output of all Anki CSVs and decks before merging duplicate functions turned "the copies differ" into exact numbers, and the owner could decide at once.
 - 2026-12-31 [WORKFLOW] A fault trial in a copied folder first gave false results (missing data files, stale bytecode, or the repo's own modules imported); run the copy without a fault first and expect green.
+- 2027-01-01 [CONFUSION] The owner asked about collecting ideas for the new skill, and the answer was about kamma's own lessons; ask which system is meant, or name it, before answering.
+- 2027-01-01 [BEHAVIOR] A skill with several options was finished without an overview of them and the fitting models; the owner does not remember options, so a skill shows them when it is started bare.
+- 2027-01-01 [WORKFLOW] Open work and its patches were left to go into the archive with a pointer from the roadmap; the owner wants open work as a draft, with its files, and nothing open in the archive.
+- 2027-01-01 [POSITIVE] A fresh agent that used the skill in a clone found that one uncommitted lesson would stop other work, which no test had shown.

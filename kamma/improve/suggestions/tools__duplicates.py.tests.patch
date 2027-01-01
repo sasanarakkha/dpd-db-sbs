@@ -1,0 +1,28 @@
+diff --git a/tests/tools/test_duplicates.py b/tests/tools/test_duplicates.py
+index 7031689b8..fde8e5e11 100644
+--- a/tests/tools/test_duplicates.py
++++ b/tests/tools/test_duplicates.py
+@@ -1,5 +1,7 @@
+ """Golden-master tests for tools/duplicates.has_duplicate_values_in_column."""
+ 
++from pathlib import Path
++
+ import pytest
+ 
+ from tools.duplicates import has_duplicate_values_in_column
+@@ -74,3 +76,15 @@ def test_missing_file_raises_file_not_found_error(tmp_path):
+ 
+     with pytest.raises(FileNotFoundError, match="TSV file not found"):
+         has_duplicate_values_in_column(tsv_path=tsv_path)
++
++
++def test_line_numbers_with_line_breaks_in_cells(tmp_path: Path) -> None:
++    tsv_path = tmp_path / "f6.tsv"
++    tsv_path.write_text(
++        'id\tnotes\n1\t"two\nlines"\n2\t"three\nmore\nlines"\n1\tb\n2\tc\n',
++        encoding="utf-8",
++    )
++
++    result = has_duplicate_values_in_column(tsv_path=tsv_path, column_name="id")
++
++    assert result == (True, ["1", "2"], {"1": [2, 4], "2": [3, 5]})

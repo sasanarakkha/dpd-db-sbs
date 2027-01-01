@@ -2,19 +2,101 @@
 
 ## Purpose
 
-Slowly and continuously improve the DPS fork's unique scripts — one honest change at a time.
+Slowly and continuously improve our own scripts — one honest change at a time.
 Review everything; change only what genuinely needs it. Coverage over churn.
 
-**Scope**: local unique Python scripts — files listed in the `unique_paths` section of
-`kamma/upstream_sync/registry.json`. The queue is in `kamma/improve/queue.md`.
+**Scope**: all Python and shell scripts of this fork, wherever they lie. `audit_status.py` finds them.
+Not ours, and so left out: every file that upstream has (in the commit that
+`kamma/upstream_sync/accepted_sync.json` names, or in its last fetched state), even with lines of our
+own in it, and the copies of upstream scripts (the `*_copies` in `kamma/upstream_sync/registry.json`),
+because they have to stay like their model. Tests are reviewed together with their script. Archives
+and the drafts of threads are left out.
 
-## Procedure
+**Never finished, nothing to reset**: there is no queue to keep. The lines in
+`kamma/improve/log.md` end with a version of the script. A script waits for a review as long as its
+present version stands in none of its lines. So new scripts and later changes come up by themselves.
+
+## Overview for the owner
+
+The owner does not have to remember the options. Begin every run of `/pipeline-improvement` without an
+argument with this table, as it stands here:
+
+| You type | What happens | Model and effort |
+| --- | --- | --- |
+| `/pipeline-improvement` | shows the saved suggestions and applies the ones you approve | Sonnet, medium |
+| `/pipeline-improvement`, difficult changes | the same, for a saved suggestion that shows a line "Option", "Behaviour" or "Live run" | Opus, medium |
+| `/pipeline-improvement`, nothing saved | reviews the next script together with you | Opus, max |
+| `/pipeline-improvement audit 5` | reviews five scripts alone, without questions, and saves suggestions; without a number, all that wait | Opus, max |
+| `/pipeline-improvement improve` | improves this skill from its collected lessons, with your approval | Opus, medium |
+
+Below it, say briefly what `audit_status.py` shows now, which row you recommend, and
+which model you are. If another model or effort fits better, name it; the owner changes it with
+`/model` and `/effort`. If you cannot see your own effort, say only which one is recommended. Then go
+on with the part that fits. With `audit` or `improve`, leave the table out.
+
+Never recommend Fable: the owner does not have it.
+
+## Which part to follow
+
+Start every run with:
+
+```bash
+uv run python3 kamma/improve/scripts/audit_status.py
+git status --short -- kamma/improve/log.md kamma/improve/ideas.md kamma/improve/suggestions
+```
+
+| The owner types | What the two commands show | Read and follow |
+| --- | --- | --- |
+| `/pipeline-improvement audit`, or `audit 10` for ten scripts | does not matter | `kamma/improve/audit.md` |
+| `/pipeline-improvement improve` | does not matter | `kamma/improve/improve.md` |
+| `/pipeline-improvement` | saved suggestions, a line "Leftover", or a file from the second command | `kamma/improve/apply.md`, and nothing below |
+| `/pipeline-improvement` | none of these | "One by one", steps 1 to 6 below |
+
+A line "Not tested yet" means that an audit was interrupted. It blocks nothing here, but tell the
+owner: `/pipeline-improvement audit` on Opus, effort max, finishes it.
+
+A line "Lessons about this skill" that recommends `improve` is only a hint: tell the owner in one
+sentence and go on with what they asked for, without waiting for an answer.
+
+In all parts, commands run from the root of the repo. In commits and test runs, write every file name
+out, without variables, wildcards or folders. If a file or an output comes back cut, read it in
+smaller parts, until you have seen every line.
+
+## Lessons about this skill
+
+As soon as something goes wrong because of the skill itself, write it down, then go on with the run:
+it may be interrupted later. At its end, check that nothing is missing. Something went wrong if a step
+was unclear or wrong, a command failed as it is written, a program in `kamma/improve/scripts/` gave a
+wrong answer, you had to take a detour, or the owner corrected you. Add one line for each to
+`kamma/improve/lessons.md`, which appears with the first one:
+
+`- <date>, <file>, <step>: <what happened>. Better: <what should change>`
+
+- Write only what really happened in this run, no wishes. If nothing went wrong, write nothing.
+- If it gave a wrong result or could destroy work, begin with `- serious, <date>, ...`, and tell the
+  owner at once.
+- If the same lesson stands there already, add `, again <date>` at its end. It counts once more.
+- If `audit_status.py` recommends `improve` after you have added a line, say so in your report, in one
+  sentence. An uncommitted `lessons.md` stops nothing: it goes into the next commit of the skill.
+- A fault in a script under review is no lesson: it belongs to its review or to `ideas.md`.
+- Never change the guides or the programs of the skill during a run. That is done with
+  `/pipeline-improvement improve`, by Opus and with the owner's approval.
+
+---
+
+## One by one
+
+The same review, but together with the owner, one script at a time. A script that was reviewed here
+counts as audited. So this part, too, needs Opus, effort max. If you are a weaker
+model, tell the owner how many scripts wait for the audit, and stop. If they want to go on anyway,
+take only one script and end its log line with `-`: then the audit still sees it.
 
 ### 1. Read state
 
-Read `kamma/improve/queue.md` (lean — Pointer + checklist only).
-Find the current **Pointer** value. That is the next script to review. The verbose
-decision history lives in `kamma/improve/log.md`; read it only on
+`audit_status.py --next` names the script to review. Before you start, tell the owner how many
+scripts wait, and that `/pipeline-improvement audit` could go through them without questions.
+
+The verbose decision history lives in `kamma/improve/log.md`; read it only on
 demand (e.g. to check a prior precedent), never by default.
 
 ### 2. Archive check
@@ -29,8 +111,9 @@ This outputs compact JSON covering:
 - **What it does** — docstring / purpose.
 - **Where it fits** — what calls it, what it imports. `_find_callers()` already greps
   both the basename and the rel-path repo-wide with `rg` (no language filter), so this
-  already covers shell scripts, CI configs, and Makefiles — no separate manual
-  cross-check grep is needed.
+  already covers shell scripts, CI configs, Makefiles and the guides in `kamma/` — no
+  separate manual cross-check grep is needed. `UNKNOWN` means that the search failed: then
+  search yourself.
 - **Current status** — size, registry membership, test presence, entrypoint.
 
 This summary is **reused verbatim** as the "What it does" block in the step 4 output
@@ -42,7 +125,7 @@ or `archive`:
 
 > **Proceed with improvement, or retire the file?**
 > - **Improve** — continue with the full review below.
-> - **Archive** — delete the file (git keeps it), update the queue, end session.
+> - **Archive** — delete the file (git keeps it), update the log, end session.
 
 Do not run the second-opinion review until the user has chosen Improve — on Archive,
 no API call is made.
@@ -51,27 +134,26 @@ no API call is made.
 
 1. Search the repo for the file name once more. Any live use: stop and tell the user.
 2. Run `git rm <source>`. Git history keeps the file; there is no archive folder.
-3. Remove the file's old path from `unique_paths` in `kamma/upstream_sync/registry.json`.
+3. If the file has its own entry in `kamma/upstream_sync/registry.json`, remove it.
    Then run `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`: it reports a
    listed path that no longer exists.
-4. Mark the script `[x] archived` in the queue and advance the Pointer.
-5. Append a terse decision line to `kamma/improve/log.md`:
-   `YYYY-MM-DD | #N path | archived | <one-line reason>`.
-6. Stage the deletion, the registry update, the queue update, and the log update:
-   `git add kamma/upstream_sync/registry.json kamma/improve/queue.md kamma/improve/log.md`
+4. Append the log line `archived` (format: step 5).
+5. Stage the registry update and the log update:
+   `git add kamma/upstream_sync/registry.json kamma/improve/log.md`
    (`git rm` in step 2 has already staged the deletion).
-7. Show the proposed commit message:
+6. Show the proposed commit message:
    ```
-   pipeline: archive <file> (#N)
+   pipeline: archive <file>
 
    - <one-line reason>
    ```
    State the recommendation to commit and ask the user to reply `yes` or `no`.
-8. If **yes**: run `git commit -m` with that message (no heredoc — user runs Fish shell).
-9. Output exactly:
-   > **Retired.** `<source>` is deleted; git history keeps it. Queue pointer advanced to #N.
+7. If **yes**: run `git commit -m "<message>" -- <the changed and deleted files>` (no heredoc —
+   user runs Fish shell). The file names keep out what other sessions have staged.
+8. Output exactly:
+   > **Retired.** `<source>` is deleted; git history keeps it. <n> scripts still wait.
    > Start a fresh session and run `/pipeline-improvement` to continue.
-10. **Stop. Do not proceed to the review steps.**
+9. **Stop. Do not proceed to the review steps.**
 
 **If the user chooses Improve:** continue to step 3.
 
@@ -79,10 +161,12 @@ no API call is made.
 
 ### 3. Review forward
 
-Starting from the Pointer, review each pending `[ ]` script in order.
+Review the scripts in the order in which `audit_status.py --next` names them.
 For each script:
 
-**a. Read the file** (and any files it imports from this repo).
+**a. Read the file** (and any files it imports from this repo). If `--next` shows a version that was
+audited before, start with `git diff <that version> <version>`: only these changes and what they
+touch need a review.
 
 **b. Review across all five angles:**
 
@@ -126,8 +210,7 @@ For each script:
 - `uv run -m` entrypoints and CLI main blocks
 
 **d. Decide:**
-- **Clean** → log it as `passed` in the decisions log. Advance the Pointer. Continue
-  to the next script.
+- **Clean** → log it as `passed` (step 5). Continue to the next script.
 - **Needs a change** → stop. Do not review further. Go to step 4.
 
 ### 4. Present all changes for this file
@@ -150,15 +233,13 @@ uv run python3 kamma/improve/scripts/second_opinion.py <file>
 ```
 
 The review goes through `tools/ai_manager.py`'s `AIManager`, not a direct `agy` CLI
-call. `AIManager.request()` walks the model list in `tools/ai_models.json` (antigravity_cli,
-openrouter, deepseek, etc., in the order listed there) and automatically
-falls through to the next model on failure — no model names need to be hardcoded or
-updated in this skill file. To change the fallback order or add/remove models, edit
-`tools/ai_models.json` directly.
+call. It asks only the models under `grounded_models` in `tools/ai_models.json`, in the
+order listed there. With one model in that list there is no fallback. To add or change
+models, edit that list.
 
-If `response.content` is `None` (every model in `tools/ai_models.json` failed):
+If the output ends with "All AI providers failed" (the exit code is 0 all the same):
 - **Stop and report loudly to the user:**
-  `🚨 AUTOMATED REVIEW UNAVAILABLE — all models in tools/ai_models.json failed: <status_message>`
+  `🚨 AUTOMATED REVIEW UNAVAILABLE — all grounded models in tools/ai_models.json failed: <status_message>`
 - **DO NOT proceed without a review.** Wait for the user to fix the model/network issue
   or explicitly instruct you to skip the review for this file. Never silently omit the
   reviewer cross-check.
@@ -179,7 +260,7 @@ Lead with conclusions the user can act on. The reviewer cross-check is an audit
 footnote at the very bottom, never the opening.
 
 ```
-## #N <path>
+## <path>
 
 **What it does:** <reuse the summary written in step 2 — do not rewrite it.>
 
@@ -216,8 +297,10 @@ not apply — <one compressed clause each>.*
 
 **`1` / `approve`** — apply the proposed changes only (no approach rewrite). Tests first, then edits, then commit.
 **`2` / `approve all`** — apply proposed changes AND the approach suggestion (if one was listed above). Tests first, then edits, then commit.
-**`3` / `skip`** — log `skipped`, advance Pointer.
-**`4` / `defer`** — mark `[>]`, log `deferred`, move Pointer past it.
+**`3` / `skip`** — log `skipped` with the reason.
+**`4` / `defer`** — save it as a suggestion for later: set up the workbench of
+  `kamma/improve/audit.md`, follow its steps 2 and 7, its part "Tests and gate" and step 9 yourself,
+  and propose the commit of its files.
 ```
 
 #### Highlighting decisions — make choices impossible to miss
@@ -289,10 +372,11 @@ Rules:
 - After writing, run the pre-commit gate against the test file:
 
   ```bash
-  uv run python3 kamma/improve/scripts/precommit_gate.py <source file> --test <test file>
+  uv run python3 kamma/improve/scripts/precommit_gate.py <test file> --test <test file>
   ```
 
-  Confirm all pass **against the unedited source**.
+  Confirm all pass **against the unedited source**. Do not give the source to the gate yet:
+  the gate also repairs the files that it is given.
 - Include both the test file and the fixture file in the commit.
 
 #### Step 3 — Apply the approved source edits (only now)
@@ -304,7 +388,7 @@ The test is green against the current code. Now apply the changes from step 4.
 Run the pre-commit gate again on BOTH the edited source and the test file:
 
 ```bash
-uv run python3 kamma/improve/scripts/precommit_gate.py <source file> --test <test file>
+uv run python3 kamma/improve/scripts/precommit_gate.py <source file> <test file> --test <test file>
 ```
 
 For a behaviour-preserving refactor the test must still pass unchanged. For a
@@ -335,58 +419,65 @@ and wait for confirmation before executing.
 
 After a successful live run (or a confirmed skip):
 
-1. Stage all changed files:
+1. Add the log line `changed` (step 5) and stage all changed files:
    ```bash
-   git add <source file> <test file> <fixture file>
+   git add <source file> <test file> <fixture file> kamma/improve/log.md
    ```
 
 2. Show the proposed commit message:
    ```
-   refactor: <short description> (#157)
+   refactor: <short description>
 
    - <bullet per distinct change>
    - add test: tests/<mirror-path>/test_<name>.py
    ```
    State the recommendation to commit and ask the user to reply `yes` or `no`.
 
-3. If **yes**: run `git commit -m` with that message (no heredoc — user runs Fish shell).
+3. If **yes**: run `git commit -m "<message>" -- <the changed and deleted files>` (no heredoc —
+   user runs Fish shell). The file names keep out what other sessions have staged.
 
 4. After the commit (or if declined), **stop immediately.** Do NOT ask about the next script.
    Output exactly:
-   > **Done.** Queue updated — pointer is at #N (`path/to/next/script.py`). Start a fresh session and run `/pipeline-improvement` to continue.
+   > **Done.** <n> scripts still wait. Start a fresh session and run `/pipeline-improvement` to continue.
 
-### 5. Update the queue and log
+### 5. Update the log
 
-After every run (whether a change was made or not):
+If something went wrong with the skill itself, add it to `kamma/improve/lessons.md` now ("Lessons about
+this skill" above), and name this file in the commit, too.
 
-In `kamma/improve/queue.md` (kept lean — Pointer + checklist only, read
-in full at step 1):
-- Update the Pointer to the next pending script.
-- Mark reviewed-clean scripts `[x] passed`.
-- Mark changed scripts `[x] changed`.
-- Mark deferred scripts `[>]`.
+After every decision, append ONE terse line to `kamma/improve/log.md`:
 
-In `kamma/improve/log.md` (append-only history, NOT read at step 1):
-- Append ONE terse decision line: `YYYY-MM-DD | #N path | passed / changed / skipped /
-  deferred / archived | one concise clause`. The full rationale already lives in the
-  commit message — do not duplicate it here. Keep the log a thin index, not a second
-  changelog.
+`YYYY-MM-DD | <path> | <result> | <one concise clause> | <version>`
 
-### 6. End-of-queue
+| Result | When | Version |
+| --- | --- | --- |
+| `passed` | reviewed, nothing to change | the reviewed one |
+| `suggested` | the audit saved a suggestion, one line for each patch | the one that the patch leads to; `-` for an archive |
+| `changed` | changed one by one | the new one: `git hash-object <path>`, 10 characters |
+| `skipped` | the owner does not want the change | the reviewed one |
+| `kept` | the owner does not want to archive the script; it now waits for a normal review | `-` |
+| `dropped` | the owner does not want an idea from `ideas.md` | `-` |
+| `archived` | archived one by one | `-` |
 
-If the Pointer reaches the end with no change needed (and no deferred items remain),
-report: **"Pipeline review complete — all scripts passed."**
+- The clause of `passed`, `suggested` and `changed` ends with the reviewer: `..., by <your model name>`.
+- **Never write a version that Opus has not reviewed or made.** A script is not
+  offered again as long as its present version stands in one of its lines.
+- The full rationale already lives in the commit message — do not duplicate it here. Keep the log a
+  thin index, not a second changelog.
 
-Do NOT reset the queue. The pipeline is finished. A fresh cycle is only started
-by explicit user request (e.g., a new feature or convention sweep lands and the
-user decides to re-review from the top).
+### 6. Nothing left
+
+If `audit_status.py --next` prints "Nothing waits.", report: **"All our scripts are reviewed in their
+present version."** Name those that the status shows as "In work": they come up after their next
+commit. There is nothing to reset: a script comes back by itself when it is new or has changed.
 
 ---
 
 ## Scope rules
 
 - All genuine changes to a file in one pass. This file won't be seen again for months.
-- Never touch files outside the script being reviewed.
+- Never touch files outside the script being reviewed, its tests and its description in
+  `registry.json`.
 - Never refactor for its own sake. The bar for a change is: a reader would pause here,
   or the code actively violates a project convention.
 - Clean files get a one-line log entry and nothing else. That is a good outcome.

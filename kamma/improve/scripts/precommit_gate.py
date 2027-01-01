@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -34,6 +35,28 @@ def _run(cmd: list[str], desc: str) -> tuple[int, str, list[str]]:
                 if line.startswith("Fixed "):
                     fixed.append(line.removeprefix("Fixed ").strip())
     return (result.returncode, output, fixed)
+
+
+def _pyright(files: list[str]) -> tuple[int, str]:
+    """Check all files, also those in folders that the project settings leave out."""
+    settings = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    folders = [REPO_ROOT / name for name in settings["tool"]["pyright"]["exclude"]]
+    left_out = [
+        file
+        for file in files
+        if any((REPO_ROOT / file).is_relative_to(folder) for folder in folders)
+    ]
+    others = [file for file in files if file not in left_out]
+    for options, group in (([], others), (["--project", "/dev/null"], left_out)):
+        if group:
+            rc, out, _ = _run(["uv", "run", "pyright", *options, *group], "pyright")
+            if rc != 0:
+                # The first line names only the file.
+                errors = [
+                    line.strip() for line in out.split("\n") if " - error: " in line
+                ]
+                return rc, errors[0] if errors else out
+    return 0, ""
 
 
 def main() -> None:
@@ -84,10 +107,7 @@ def main() -> None:
     )
 
     # pyright
-    rc3, out3, _ = _run(
-        ["uv", "run", "pyright"] + source_files,
-        "pyright",
-    )
+    rc3, out3 = _pyright(source_files)
 
     # pyrefly
     rc4, out4, _ = _run(
@@ -100,6 +120,9 @@ def main() -> None:
             "check",
             "--min-severity",
             "warn",
+            # A package without type stubs is no fault of the file that imports it.
+            "--ignore",
+            "untyped-import",
         ]
         + source_files,
         "pyrefly",
