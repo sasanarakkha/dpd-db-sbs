@@ -29,7 +29,6 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 | --- | --- | --- |
 | `20261229_db_audit`, separate part | Russian of the grammar TSVs | `/kamma:quick`, after you approve the suggestions |
 | `20261228_sync_leftovers`, command file, wrong target path, outdated pages | Small sync repairs, best before the next sync | `/kamma:2-do` for these three tasks |
-| draft `kamma/drafts/ru_deconstructor2_packing/` | Russian readers get only half of the word splits in GoldenDict. Before the next Russian release | `/kamma:quick` |
 | `20261116_ru-cognate` | Russian cognates (#10), already running | `/kamma:2-do`, start from its `handoff.md` |
 | no thread, never finished: `kamma/improve` | Audit of our own scripts. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement` shows the options and the models |
 

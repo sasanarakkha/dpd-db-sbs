@@ -74,3 +74,5 @@
 - 2027-01-01 [BEHAVIOR] A skill with several options was finished without an overview of them and the fitting models; the owner does not remember options, so a skill shows them when it is started bare.
 - 2027-01-01 [WORKFLOW] Open work and its patches were left to go into the archive with a pointer from the roadmap; the owner wants open work as a draft, with its files, and nothing open in the archive.
 - 2027-01-01 [POSITIVE] A fresh agent that used the skill in a clone found that one uncommitted lesson would stop other work, which no test had shown.
+- 2027-01-01 [WORKFLOW] A file list kept in a shell variable reached ruff, pyrefly and pre-commit as one argument in zsh; the hooks said "no files to check" and nothing was checked.
+- 2027-01-01 [POSITIVE] A draft that carried a ready patch and its tests made a quick run short and safe.

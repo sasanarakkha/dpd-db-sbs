@@ -106,6 +106,9 @@ class RuPaths(ProjectPaths):
         self.dpd_deconstructor_goldendict_dir = (
             base_dir / "exporter/share/ru-dpd-deconstructor/"
         )
+        self.dpd_deconstructor_goldendict_dir2 = (
+            base_dir / "exporter/share/ru-dpd-deconstructor2/"
+        )
         self.dpd_epub_path = base_dir / "exporter/share/ru-dpd-kindle.epub"
         self.dpd_goldendict_dir = base_dir / "exporter/share/ru-dpd/"
         self.dpd_goldendict_zip_path = base_dir / "exporter/share/ru-dpd-goldendict.zip"

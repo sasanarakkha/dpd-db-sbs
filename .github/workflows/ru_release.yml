@@ -297,6 +297,7 @@ jobs:
         rm -rf exporter/share/ru-dpd/
         rm -rf exporter/share/ru-dpd-grammar/
         rm -rf exporter/share/ru-dpd-deconstructor/
+        rm -rf exporter/share/ru-dpd-deconstructor2/
         rm -rf exporter/share/dpd-variants/
         rm -f exporter/share/*.mdx
         rm -f exporter/share/*.mdd

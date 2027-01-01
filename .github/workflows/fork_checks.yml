@@ -119,6 +119,7 @@ jobs:
           tests/scripts/ru_cognate/test_ru_cognate_ledger.py \
           tests/scripts/ru_cognate/test_ru_cognate_sound.py \
           tests/scripts/rus_exporter/test_docs_check_ru.py \
+          tests/scripts/rus_exporter/test_ru_zip_goldendict_mdict.py \
           tests/scripts/work_with_csv/test_additions_processor.py \
           tests/scripts/work_with_csv/test_anki_class_grammar.py \
           tests/scripts/work_with_csv/test_pat_for_anki.py \

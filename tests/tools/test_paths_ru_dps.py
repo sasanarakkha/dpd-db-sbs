@@ -21,6 +21,7 @@ RUSSIAN_VALUES = {
     "docs_dir",
     "docs_thanks_md_path",
     "dpd_deconstructor_goldendict_dir",
+    "dpd_deconstructor_goldendict_dir2",
     "dpd_deconstructor_mdd_path",
     "dpd_deconstructor_mdx_path",
     "dpd_epub_path",
