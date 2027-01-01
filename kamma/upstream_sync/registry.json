@@ -405,7 +405,7 @@
       "divergence_reason": "SBS-specific output logic diverges from upstream.",
       "sync_rule": "inspired_only",
       "local_changes": [
-        "`EpdDataSBS` subclass added to handle combined English + Russian + Tamil EPD entries.",
+        "`EpdDataSBS` subclass added to handle combined English + Russian + Tamil EPD entries. It is created only once, for the header; every entry is rendered from a plain dictionary, as in `export_rpd.py`.",
         "`generate_epd_html` accepts `show_ru_data` and `show_ta_data` flags.",
         "If `show_ru_data` is true, queries `Lookup.rpd` and merges into the EPD dict.",
         "If `show_ta_data` is true, queries `Lookup.tpd` and merges into the EPD dict.",
