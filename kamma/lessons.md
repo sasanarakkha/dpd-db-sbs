@@ -87,3 +87,4 @@
 - 2027-01-01 [BEHAVIOR] A translation queue note told the translator to change a Russian label that was already right; read the Russian lines each note changes.
 - 2027-01-01 [POSITIVE] An independent reviewer that read the target pages caught a wrong queue note after the implementer's own check passed it.
 - 2027-01-01 [BEHAVIOR] Ran CodeRabbit without --uncommitted in a quick run, so it also reviewed committed work and raised findings unrelated to the change.
+- 2027-01-01 [WORKFLOW] [KAMMA] 1-plan: the planned session tests left out one behaviour of the spec (creating the roadmap on request), and that one failed when tried; plan one check for each behaviour in the spec.

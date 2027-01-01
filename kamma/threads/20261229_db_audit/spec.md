@@ -1,5 +1,7 @@
 > **Not approved:** waiting for answers. Do not build anything before the owner of DPD has replied in the discussion and the user has approved this spec.
 
+> **Waits for:** main part only: replies in https://github.com/digitalpalidictionary/dpd-db/discussions/310 (last checked: 2027-01-01)
+
 # Spec: audit of the database by comparing related entries
 
 - **Discussion:** https://github.com/digitalpalidictionary/dpd-db/discussions/310 (upstream, Ideas, opened 2026-12-29). No GitHub issue yet.

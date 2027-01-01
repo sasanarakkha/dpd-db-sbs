@@ -1,3 +1,5 @@
+> **Waits for:** the owner's review of the rows with words in `shared_data/ru_cognate/ledger.tsv` (last checked: not recorded)
+
 # spec.md — Populate `russian.ru_cognate` with Russian cognates
 
 **Issue:** local issue #10 — https://github.com/sasanarakkha/dpd-db-sbs/issues/10 ("add ru_cognate to db")

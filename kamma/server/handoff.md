@@ -134,7 +134,7 @@ bit. Delete the `.bak` once one full run succeeds.
   templates. From the `git pull` (step 2) until the restart (step 7), the old process still looks for them, so SBS
   searches with a result give error 500. The Russian pages keep working. If the script stops in between, also with
   `Ctrl+C` at step 3 (§3), the old process stays broken: run the script again until it prints "DONE". Then search
-  `dhamma` on the SBS page. After that, delete this note and its line in `kamma/roadmap.md`.
+  `dhamma` on the SBS page. After that, delete this note and its line in `kamma/upstream_sync/next_sync.md`.
 - **The same happens whenever a pull deletes a template that the running webapp loads.**
 
 ---

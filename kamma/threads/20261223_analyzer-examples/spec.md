@@ -1,3 +1,5 @@
+> **Waits for:** a reply to the proposal in https://github.com/digitalpalidictionary/dpd-db/issues/250 (last checked: 2027-01-01)
+
 # Spec: find examples for missing words with the analyzer
 
 GitHub issue: https://github.com/digitalpalidictionary/dpd-db/issues/250

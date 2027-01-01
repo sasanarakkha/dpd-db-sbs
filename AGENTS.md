@@ -135,9 +135,9 @@ A correction of a headword, Russian or SBS row that the owner names, or that a r
 decisions of the owner are in `kamma/audit/decisions.md`.
 
 ## Roadmap
-`kamma/roadmap.md` names every draft in `kamma/drafts/` and every thread in `kamma/threads/`. Whoever adds, finishes, renames
-or removes one updates its row in the same commit, as "Rule for this file" at the top of the roadmap says. The pre-commit hook
-`roadmap` stops a commit that forgets it, and counts this in `.git/roadmap_check.log`.
+`kamma/roadmap.md`: before you report work as done, update it as the rules at its top say. Asked what is next, follow them too.
+It names every draft in `kamma/drafts/` and every thread in `kamma/threads/`. The pre-commit hook `roadmap` stops a commit
+where the two do not match, and counts this in `.git/roadmap_check.log`.
 
 ## Shadow Files & Sync Templates
 - "Shadow" (`*_ru.py`, `*_sbs.py`, `*_dps.py`, `*_ta.py`) or "unique" files MUST have corresponding sync documentation in `kamma/upstream_sync/`.

@@ -113,7 +113,7 @@
         "Clean Root Folder Protocol and Shadow Files & Sync Templates sections are fork-specific.",
         "\"Connection With study-tools\" section is fork-specific: files that update_decks.sh and its scripts share with the study-tools repo.",
         "\"Corrections Of Database Content\" section is fork-specific: points to the skill edit-db (`kamma/edits/guide.md`).",
-        "\"Roadmap\" section is fork-specific: every draft and thread has a row in `kamma/roadmap.md`."
+        "\"Roadmap\" section is fork-specific: agents update `kamma/roadmap.md` by the rules at its top before they report work as done, and follow them when asked what is next; the file names every draft and thread, checked by the pre-commit hook `roadmap`."
       ],
       "watch_for": [
         "After any upstream AGENTS.md update, review the diff, identify genuinely new rules/tools/workflows, and add a concise summary to the \"Project Rules (from original upstream)\" section of CLAUDE.md.",

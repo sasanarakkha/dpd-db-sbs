@@ -1,3 +1,5 @@
+> **Waits for:** a reply in https://github.com/digitalpalidictionary/dpd-db/issues/249 (last checked: 2027-01-01)
+
 # Spec: Auto-bold the headword when an example is chosen
 
 GitHub issue: https://github.com/digitalpalidictionary/dpd-db/issues/249 (upstream #249)
