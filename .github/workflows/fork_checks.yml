@@ -126,6 +126,7 @@ jobs:
           tests/scripts/ru_cognate/test_ru_cognate_etyma.py \
           tests/scripts/ru_cognate/test_ru_cognate_ledger.py \
           tests/scripts/ru_cognate/test_ru_cognate_sound.py \
+          tests/scripts/ru_cognate/test_ru_cognate_write.py \
           tests/scripts/rus_exporter/test_docs_check_ru.py \
           tests/scripts/rus_exporter/test_ru_zip_goldendict_mdict.py \
           tests/scripts/rus_exporter/test_zip_dpd.py \

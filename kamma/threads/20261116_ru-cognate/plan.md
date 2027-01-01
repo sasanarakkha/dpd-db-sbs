@@ -717,7 +717,7 @@ Off-peak only (no `--allow-peak`).
   loan (`карма|будда|нирвана|шаман`) in any `ru_final`.
 
 ## Phase 7 — User review
-- [ ] 7.1 **STOP: ask the user to review `shared_data/ru_cognate/ledger.tsv`** — set `decision` `y`/`n` on
+- [x] 7.1 **STOP: ask the user to review `shared_data/ru_cognate/ledger.tsv`** — set `decision` `y`/`n` on
   `verified` and `disputed` rows, edit `ru_final` where needed; move any `ru_flagged` word the user accepts
   into `ru_final` (flagged words are never written unless moved). Wait for confirmation.
   **Amended 2026-11-18 (spec 10, review sentinel):** ledger pre-filled — every verified/disputed row has
@@ -727,20 +727,34 @@ Off-peak only (no `--allow-peak`).
   Cyrillic-only check; `ru_final` is either `non`/empty or all-Cyrillic words (anything else is reported, not
   fixed); `y` on a no-word row is only reported as a warning.
 
+  **Done 2027-01-01:** the agent proposed a decision for all 236 rows with a word, the user ruled "only cognates
+  which have similar meanings", and the agent applied that: 16 proposed rows rejected, 11 corrected, 36 flagged-only
+  rows accepted (incl. ahaṃ я), `parā` set to `none`. 146 units to write; all rows pass the checks.
+
 ## Phase 8 — Write to the DB (`scripts/ru_cognate/ru_cognate_write.py`)
-- [ ] 8.1 Tests first, then code per spec 11 (in-memory SQLite with `DpdHeadword` / `Russian` rows).
+- [x] 8.1 Tests first, then code per spec 11 (in-memory SQLite with `DpdHeadword` / `Russian` rows).
   → verify: `uv run pytest tests/scripts/ru_cognate/test_ru_cognate_write.py -v` passes: dry-run writes
   nothing; existing `ru_cognate` kept; missing `russian` row skipped and reported; a Latin value aborts
   before any write; second apply writes 0; `undo.tsv` lines match the changes; only `decision = y` units
   written.
-- [ ] 8.2 Phase check → verify: quality gates clean on module and test.
-- [ ] 8.3 Read the `db/backup_tsv/backup_dps.py` entrypoint, state its side effects, run it; run
+- [x] 8.2 Phase check → verify: quality gates clean on module and test.
+- [x] 8.3 Read the `db/backup_tsv/backup_dps.py` entrypoint, state its side effects, run it; run
   `ru_cognate_write.py` (dry-run) and show its totals. **STOP: ask the user for the go-ahead.**
   → verify: backup ran without error; dry-run totals reported; user said go.
-- [ ] 8.4 Run `ru_cognate_write.py --apply`, then `backup_dps.py` again.
+  Dry-run 2027-01-01: would write 9,031, already set 3, no russian row 115, invalid 0. The user said go; backup ran.
+- [x] 8.4 Run `ru_cognate_write.py --apply`, then `backup_dps.py` again.
   → verify: `sqlite3 dpd.db "select count(*) from russian where ru_cognate != ''"` = 3 + "would write";
   `sqlite3 dpd.db "select ru_cognate from russian where id in (34348, 34349, 78698)"` = `дверь` ×3; second
   `--apply` reports 0 writes; `undo.tsv` row count = writes.
+
+  **Done 2027-01-01:** 9,031 written, 9,034 filled in total, `дверь` ×3 unchanged, second `--apply` wrote 0,
+  `undo.tsv` has 9,031 rows, only the `ru_cognate` column changed, backup refreshed.
+
+  **Amended 2027-01-01 (user, spec 10 visible likeness):** 44 of the 146 units rejected afterwards and the values this
+  thread had written for them cleared; each clearing is logged in `undo.tsv` (`id, old, empty`). Then √bhar and palāpa were rejected too and go, rudh and ka changed: 100 units stay.
+
+  **By hand (user, 2027-01-01):** `бремя` on bhāra 1 (49722), bhāra 2 (49723) and bhāraka (85130) only; √bhar itself has no
+  cognate. Not in the ledger, which records whole units; logged in `undo.tsv`. 6,910 headwords filled.
 
 ## Phase 9 — Translate-skill integration
 - [ ] 9.0 **Precondition:** thread `20261116_translate-skill-overhaul` is finalized. If
@@ -751,7 +765,8 @@ Off-peak only (no `--allow-peak`).
   `pending`, existing rows byte-identical, no dumps required.
   → verify: `uv run pytest tests/scripts/ru_cognate/test_ru_cognate_ledger.py -v` passes: a new root → 1
   new `pending` row; existing rows unchanged; a second run adds 0.
-- [ ] 9.2 Add "Op 7 — Cognates for new words" to `kamma/translate/pipeline.md` (menu entry + procedure:
+- [ ] 9.2 Add "Op 7 — Cognates for new words" to `kamma/translate/pipeline.md` (with the visible-likeness rule of
+  spec 10; menu entry + procedure:
   `--add-new` → `propose` → `verify`, off-peak → STOP for user review → backup → dry-run → STOP for
   go-ahead → `--apply`). Add one line about it to the descriptions in `.claude/commands/translate.md` and
   `.agents/skills/translate/SKILL.md`.

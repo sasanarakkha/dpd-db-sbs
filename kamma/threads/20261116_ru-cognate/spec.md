@@ -201,6 +201,10 @@ per unit is copied to its headwords. Stages, all in this thread:
     (`y` on it is a warning, not an error); a row with words is written only with `decision = y`; any `ru_final`
     that is neither the sentinel nor all Cyrillic words is an error (the review check and the writer both fail).
     `non` is Latin, so it can never pass as a Russian word.
+    Amended 2027-01-01 (user): **visible likeness.** A word is accepted only if its meaning is similar AND a reader who
+    knows no etymology sees the likeness between the Pāḷi and the Russian word. True but invisible cognates are
+    rejected (ahaṃ – я, cha – шесть, aṭṭha – восемь), and so are Russian words that readers do not know or would
+    misread (пелесый, волна "wool"). This overrides the gold set below. It also applies to new words (12).
 11. **Write** `scripts/ru_cognate/ru_cognate_write.py` — dry-run by default, `--apply` to write:
     - Targets: `root` unit → headwords with that `root_key`; `family` unit → headwords with empty
       `root_key` and that `family_word`.
