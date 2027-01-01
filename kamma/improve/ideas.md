@@ -1,0 +1,1 @@
+- 2027-01-01, db_tests/single/add_phonetic_changes.tsv and db_tests/archived_tests.tsv: delete both. Upstream moved the first one to `tools/phonetic_changes.tsv` in February 2026 (our programs read it there, too) and deleted the second one in January 2026. Nothing names them any more. Gain: nobody edits the wrong copy.

@@ -5,7 +5,6 @@ Kind: change
 Summary: The Russian root export is written like its upstream model again, so the next sync has less to compare.
 Behaviour: same
 Live run: none
-Tested: no
 Audited by: Opus 5.6, 2026-12-31
 
 ## What it does

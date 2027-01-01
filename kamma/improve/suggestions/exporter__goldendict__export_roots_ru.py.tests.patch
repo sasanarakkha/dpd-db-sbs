@@ -1,9 +1,9 @@
 diff --git a/tests/exporter/goldendict/test_export_roots_ru.py b/tests/exporter/goldendict/test_export_roots_ru.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..b07035f9d96a9c9c07cfd7c379f184097ce7c9df
+index 0000000000000000000000000000000000000000..221ef774a356ffc04a4522f78d1433246f12b557
 --- /dev/null
 +++ b/tests/exporter/goldendict/test_export_roots_ru.py
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,63 @@
 +"""Tests for the Russian GoldenDict root export."""
 +
 +from sqlalchemy import create_engine
@@ -58,3 +58,12 @@ index 0000000000000000000000000000000000000000..b07035f9d96a9c9c07cfd7c379f18409
 +    entries, sizes = _run()
 +    assert sizes["root_definition"] == sum(len(e.definition_html) for e in entries)
 +    assert sizes["root_synonyms"] == sum(len(str(set(e.synonyms))) for e in entries)
++
++
++def test_no_roots() -> None:
++    engine = create_engine("sqlite:///:memory:")
++    Base.metadata.create_all(engine)
++    entries, sizes = generate_root_html(Session(engine), ProjectPaths(), {}, RuPaths())
++    assert entries == []
++    assert sizes["root_definition"] == 0
++    assert sizes["root_synonyms"] == 0

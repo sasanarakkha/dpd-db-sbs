@@ -2,10 +2,9 @@
 
 Version: 478985fd92
 Kind: change
-Summary: The SBS dictionary builds about 40 seconds faster, because the same header is no longer made 224,000 times.
+Summary: The SBS dictionary builds about 17 seconds faster (20 with Russian words, 35 with Tamil words), because the same header is no longer made again for every single word.
 Behaviour: same
 Live run: none
-Tested: no, 12b3e0811a
 Audited by: Opus 5.6, 2026-12-31
 
 ## What it does
@@ -13,9 +12,10 @@ Makes the part "English to Pāḷi" of the SBS GoldenDict, on request with Russi
 `exporter/goldendict/main_sbs.py` calls it.
 
 ## Proposed changes
-1. **The header is made once** — the script says so in a comment, but still made it for each of the
-   223,998 words (175 microseconds each) and threw it away. Now every word gets a plain dictionary, as
-   in `export_rpd.py`.
+1. **The header is made once** — the script says so in a comment, but still made it for every word
+   (80,097 English ones, 113,969 with Russian, 190,132 with Tamil) and threw it away. Now every word gets
+   a plain dictionary, as in `export_rpd.py`. Measured: 19 seconds become 1.6, with Russian 23 become
+   2.5, with Tamil 39 become 3.8, and the result is the same each time.
 2. **One function instead of three equal blocks** — `_add_entries` for English, Russian and Tamil.
 3. **Type hints.** The description in `registry.json` names the first point.
 

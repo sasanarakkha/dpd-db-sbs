@@ -1,15 +1,24 @@
 diff --git a/tests/tools/test_duplicates.py b/tests/tools/test_duplicates.py
-index fde8e5e11..59e402bcd 100644
+index 4df1298b704ce61177767159ec126a5e24b113d5..47085f5c1ab449e11ba13d851569b68a70e68e9b 100644
 --- a/tests/tools/test_duplicates.py
 +++ b/tests/tools/test_duplicates.py
-@@ -87,4 +87,4 @@ def test_line_numbers_with_line_breaks_in_cells(tmp_path: Path) -> None:
+@@ -87,7 +87,7 @@ def test_line_numbers_with_line_breaks_in_cells(tmp_path: Path) -> None:
  
      result = has_duplicate_values_in_column(tsv_path=tsv_path, column_name="id")
  
 -    assert result == (True, ["1", "2"], {"1": [2, 4], "2": [3, 5]})
 +    assert result == (True, ["1", "2"], {"1": [2, 7], "2": [4, 8]})
+ 
+ 
+ def test_double_by_position_after_a_short_row_and_a_long_header(tmp_path: Path) -> None:
+@@ -96,4 +96,4 @@ def test_double_by_position_after_a_short_row_and_a_long_header(tmp_path: Path)
+ 
+     result = has_duplicate_values_in_column(tsv_path=tsv_path, column_index=1)
+ 
+-    assert result == (True, ["1"], {"1": [3, 4]})
++    assert result == (True, ["1"], {"1": [4, 5]})
 diff --git a/tools/duplicates.py b/tools/duplicates.py
-index ed10bb22d..9f258a429 100644
+index ed10bb22dc4e992b1929ac8931c745bfe6ebb167..9f258a429c72c6005a353345910e28fdbb74b6c1 100644
 --- a/tools/duplicates.py
 +++ b/tools/duplicates.py
 @@ -1,5 +1,7 @@

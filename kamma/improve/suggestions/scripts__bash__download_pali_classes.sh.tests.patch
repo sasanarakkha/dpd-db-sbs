@@ -1,15 +1,16 @@
 diff --git a/tests/scripts/bash/test_download_pali_classes.py b/tests/scripts/bash/test_download_pali_classes.py
 new file mode 100644
-index 000000000..8e16ca5dd
+index 0000000000000000000000000000000000000000..f1e37d8c0d5434ab02a0abd2aff698785a00efc0
 --- /dev/null
 +++ b/tests/scripts/bash/test_download_pali_classes.py
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,109 @@
 +"""Tests for download_pali_classes.sh: its download loop, run against a small local web server.
 +
 +The script itself is never started: only the part from the loop to the end runs, in a temporary
 +folder and with local addresses instead of the real links.
 +"""
 +
++import os
 +import subprocess
 +import threading
 +from collections.abc import Iterator
@@ -37,6 +38,23 @@ index 000000000..8e16ca5dd
 +        httpd.shutdown()
 +
 +
++def stand_ins(tmp_path: Path, **scripts: str) -> dict[str, str]:
++    """A temporary HOME, and harmless commands that come first in the PATH.
++
++    `uv` only prints what it is asked to print, so nothing of the real home folder is used.
++    """
++    home = tmp_path / "home"
++    (home / "Downloads").mkdir(parents=True, exist_ok=True)
++    commands = tmp_path / "bin"
++    commands.mkdir(exist_ok=True)
++    for name, body in {"uv": 'echo "$@" >&2', **scripts}.items():
++        command = commands / name
++        command.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
++        command.chmod(0o755)
++    path = f"{commands}{os.pathsep}{os.environ['PATH']}"
++    return {**os.environ, "HOME": str(home), "PATH": path, "no_proxy": "127.0.0.1"}
++
++
 +def run_loop(links: list[str], folder: Path) -> subprocess.CompletedProcess[str]:
 +    """Run the end of the script, from the loop on, in `folder` with `links`."""
 +    folder.mkdir()
@@ -49,10 +67,29 @@ index 000000000..8e16ca5dd
 +    return subprocess.run(
 +        ["bash", "-c", head + loop],
 +        cwd=folder,
++        env=stand_ins(folder.parent),
 +        capture_output=True,
 +        text=True,
 +        check=False,
 +    )
++
++
++def test_download_folder_cannot_be_opened(tmp_path: Path) -> None:
++    """The whole script runs, and the files are loaded into the folder it was started in."""
++    calls = tmp_path / "curl_calls"
++    env = stand_ins(tmp_path, ping="exit 0", curl=f'pwd >> "{calls}"')
++    (tmp_path / "home" / "Downloads" / "Pali_classes").write_text("a file")
++    result = subprocess.run(
++        ["bash", str(SCRIPT)],
++        cwd=tmp_path,
++        env=env,
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++    assert result.returncode == 0
++    assert len(calls.read_text().splitlines()) == 5
++    assert "All files downloaded successfully." in result.stderr
 +
 +
 +def test_the_five_class_files_are_listed() -> None:

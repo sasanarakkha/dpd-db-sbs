@@ -5,7 +5,6 @@ Kind: change
 Summary: If a backup file has an ID twice, the rebuild of the database now names the lines where you really find it in the file.
 Behaviour: other line numbers in that error message, as soon as cells with line breaks stand above the row; which IDs count as double stays the same.
 Live run: none
-Tested: no, 9f258a429c
 Audited by: Claude Opus 5.6, 2026-12-31
 
 ## What it does
@@ -27,5 +26,5 @@ Finds values that stand more than once in a column of a TSV file. `scripts/build
 None: a module without an entry point. The old and the new code were compared on three columns of all nine files in `db/backup_tsv/`: the same double values, the same number of places.
 
 ## Not changing
-- Short rows are still left out. The suggestion before this one removed that check, and a short row would then have stopped the script with an error.
+- Short rows are still left out: without that check, a short row would stop the script with an error.
 - The name and the arguments of the function.

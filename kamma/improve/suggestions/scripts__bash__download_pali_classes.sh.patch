@@ -1,5 +1,5 @@
 diff --git a/scripts/bash/download_pali_classes.sh b/scripts/bash/download_pali_classes.sh
-index 46817e0ac..efbd47cff 100755
+index 46817e0aca9c7ce8d98b6a5684fd7bdc0ef5bb78..efbd47cff8312e6f61f6cab6195c17a1cf703a29 100755
 --- a/scripts/bash/download_pali_classes.sh
 +++ b/scripts/bash/download_pali_classes.sh
 @@ -14,7 +14,7 @@ fi
@@ -34,10 +34,32 @@ index 46817e0ac..efbd47cff 100755
  # print success message
  uv run "$ASK_PY" -p -c green "All files downloaded successfully."
 diff --git a/tests/scripts/bash/test_download_pali_classes.py b/tests/scripts/bash/test_download_pali_classes.py
-index 8e16ca5dd..6364aa10a 100644
+index f1e37d8c0d5434ab02a0abd2aff698785a00efc0..52512cbf7695a82eb4af7360f080938e2e84059c 100644
 --- a/tests/scripts/bash/test_download_pali_classes.py
 +++ b/tests/scripts/bash/test_download_pali_classes.py
-@@ -63,10 +63,14 @@ def test_good_link_replaces_the_old_file(server: str, tmp_path: Path) -> None:
+@@ -69,7 +69,7 @@ def run_loop(links: list[str], folder: Path) -> subprocess.CompletedProcess[str]
+ 
+ 
+ def test_download_folder_cannot_be_opened(tmp_path: Path) -> None:
+-    """The whole script runs, and the files are loaded into the folder it was started in."""
++    """Nothing is loaded. Before, the files went into the folder it was started in."""
+     calls = tmp_path / "curl_calls"
+     env = stand_ins(tmp_path, ping="exit 0", curl=f'pwd >> "{calls}"')
+     (tmp_path / "home" / "Downloads" / "Pali_classes").write_text("a file")
+@@ -81,9 +81,9 @@ def test_download_folder_cannot_be_opened(tmp_path: Path) -> None:
+         text=True,
+         check=False,
+     )
+-    assert result.returncode == 0
+-    assert len(calls.read_text().splitlines()) == 5
+-    assert "All files downloaded successfully." in result.stderr
++    assert result.returncode == 1
++    assert not calls.exists()
++    assert "All files downloaded successfully." not in result.stderr
+ 
+ 
+ def test_the_five_class_files_are_listed() -> None:
+@@ -100,10 +100,14 @@ def test_good_link_replaces_the_old_file(server: str, tmp_path: Path) -> None:
  
  
  def test_missing_file_on_the_server(server: str, tmp_path: Path) -> None:

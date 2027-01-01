@@ -143,10 +143,10 @@ index 478985fd928dacd91cf5902be9a74706f0aeb1e6..12b3e0811ae292be5f394b22e7a7256b
          # Re-calculate parts for parity
          body = extract_body(html_rendered)
 diff --git a/kamma/upstream_sync/registry.json b/kamma/upstream_sync/registry.json
-index 871144703cd2a51f177977995dd19f32415943df..921916cf4d258b79a00b160ff3657b1fe53f295c 100644
+index 9da84f25f1df8ff074c74b75954058fa7101ee5c..9895f972dbdb8d483d68028c90be57d807883550 100644
 --- a/kamma/upstream_sync/registry.json
 +++ b/kamma/upstream_sync/registry.json
-@@ -418,7 +418,7 @@
+@@ -403,7 +403,7 @@
        "divergence_reason": "SBS-specific output logic diverges from upstream.",
        "sync_rule": "inspired_only",
        "local_changes": [

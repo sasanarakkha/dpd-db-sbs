@@ -1,9 +1,9 @@
 diff --git a/tests/exporter/goldendict/test_export_epd_sbs.py b/tests/exporter/goldendict/test_export_epd_sbs.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..16f39beba7c187960345a557747a861a4c26f398
+index 0000000000000000000000000000000000000000..02d96d26c714b41676db68c1b4c15968064043c2
 --- /dev/null
 +++ b/tests/exporter/goldendict/test_export_epd_sbs.py
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,105 @@
 +"""Tests for the SBS English to Pāḷi export with optional Russian and Tamil lines."""
 +
 +import json
@@ -95,3 +95,17 @@ index 0000000000000000000000000000000000000000..16f39beba7c187960345a557747a861a
 +    entries, sizes = generate_epd_html(_three_words(), DPSPaths(), True, True)
 +    assert sizes["epd"] == sum(len(e.definition_html) for e in entries)
 +    assert sizes["epd_header"] == len(_header()) * len(entries)
++
++
++def test_russian_flag_alone() -> None:
++    entries, _ = generate_epd_html(_three_words(), DPSPaths(), show_ru_data=True)
++    assert [e.word for e in entries] == ["alpha", "beta"]
++    assert "ru2" in entries[1].definition_html
++    assert "ta2" not in entries[1].definition_html
++
++
++def test_tamil_flag_alone() -> None:
++    entries, _ = generate_epd_html(_three_words(), DPSPaths(), show_ta_data=True)
++    assert [e.word for e in entries] == ["alpha", "beta", "gamma"]
++    assert "ta2" in entries[1].definition_html
++    assert "ru2" not in entries[1].definition_html

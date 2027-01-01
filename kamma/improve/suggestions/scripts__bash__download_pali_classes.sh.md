@@ -5,13 +5,10 @@ Kind: change
 Summary: A class file that cannot be downloaded no longer overwrites your old copy with an error page, and the script says so instead of "All files downloaded successfully."
 Behaviour: different when a download fails: the old file stays if the server answers with an error (a connection that breaks in the middle can still leave half a file), a red message names the link, the other files are still loaded, and the script ends with an error
 Live run: run, downloads five zip files into ~/Downloads/Pali_classes, over older copies of the same files
-Tested: no, efbd47cff8
 Audited by: Claude Opus 5.6 (effort not recorded), 2026-12-31
 
 ## What it does
-{"file": "scripts/bash/download_pali_classes.sh", "docstring": "", "size_lines": 34, "callers": ["scripts/bash/update_decks.sh"], "in_registry": true, "registry_category": "unique_paths", "has_test": false, "has_entrypoint": false, "imports_from_repo": []}
-
-It downloads the five newest Pāli class files from GitHub into ~/Downloads/Pali_classes. The call in
+Downloads the five newest Pāli class files from GitHub into ~/Downloads/Pali_classes. The call in
 `update_decks.sh` (lines 79-83) is commented out since commit 1958d6b8f (2026-12-04), so at present
 it runs only by hand. It is not suggested for the archive, because the whole step was kept there as
 a comment and its second half still exists (`unzip_classes_to_filesrv` in `distribute.py`).

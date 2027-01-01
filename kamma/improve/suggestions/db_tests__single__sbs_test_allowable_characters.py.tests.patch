@@ -1,0 +1,57 @@
+diff --git a/tests/db_tests/single/test_sbs_test_allowable_characters.py b/tests/db_tests/single/test_sbs_test_allowable_characters.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a09ad31711a4279c9cca63861950b840d401b62
+--- /dev/null
++++ b/tests/db_tests/single/test_sbs_test_allowable_characters.py
+@@ -0,0 +1,51 @@
++"""Tests for the character lists of db_tests/single/sbs_test_allowable_characters.py."""
++
++import re
++
++import pytest
++
++from db.models import SBS, DpdRoot, Russian
++from db_tests.single import sbs_test_allowable_characters as script
++
++LISTS = script.AllowableCharacters
++
++
++def left_over(column: str, text: str) -> str:
++    """What remains of a text when the allowed characters of its column are taken out."""
++    allowed = dict(LISTS.sbs_data + LISTS.ru_data + LISTS.roots_ru_data)[column]
++    return re.sub(script.join_allowed(allowed), "", text)
++
++
++@pytest.mark.parametrize(
++    ("data_name", "model"),
++    [("sbs_data", SBS), ("ru_data", Russian), ("roots_ru_data", DpdRoot)],
++)
++def test_every_column_exists(data_name: str, model: type) -> None:
++    columns = [column for column, _ in getattr(LISTS, data_name)]
++    assert columns
++    assert [c for c in columns if c not in model.__table__.columns] == []
++
++
++@pytest.mark.parametrize(
++    ("column", "text", "expected"),
++    [
++        ("class_example", "eso me <b>attā</b>", ""),
++        ("class_example", "pariyāyena; chattiṃsa", ";"),
++        ("ru_cognate", "дверь", ""),
++        ("ru_cognate", "door", "door"),
++        ("class_source", "MN48 (simpl)", "()"),
++        ("class_source", "MN48 (modif)", "()"),
++        ("class_source", "MN48 (simple)", "()"),
++        ("ru_notes", "[пер. ИИ] слово", "[]"),
++        ("ru_notes", "[слово]", "[]"),
++        ("ru_meaning", "сутта (SN56.11)", "SN"),
++        ("ru_meaning", "сутта (SN 56.11)", "SN"),
++        ("ru_meaning", "birth", "birth"),
++        ("ru_meaning", "т\u0323", "\u0323"),
++        ("discourses_sutta", "sahetu-aniccasutta", "-"),
++        ("class_extra", "extra", ""),
++        ("class_extra", "tax", ""),
++    ],
++)
++def test_left_over(column: str, text: str, expected: str) -> None:
++    assert left_over(column, text) == expected

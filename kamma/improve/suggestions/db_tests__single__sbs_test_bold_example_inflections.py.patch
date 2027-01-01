@@ -1,5 +1,5 @@
 diff --git a/db_tests/single/sbs_test_bold_example_inflections.py b/db_tests/single/sbs_test_bold_example_inflections.py
-index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8d504d092 100644
+index dbae14456bc947805ff84534fa15bdcaadfedebb..1de5bb72829d895d7338a913244c336bb4f6f23e 100644
 --- a/db_tests/single/sbs_test_bold_example_inflections.py
 +++ b/db_tests/single/sbs_test_bold_example_inflections.py
 @@ -1,36 +1,22 @@
@@ -86,20 +86,12 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
          try:
              self.json[str(id)].append(inflection)
          except KeyError:
-@@ -82,24 +68,25 @@ class GlobalVars:
+@@ -82,24 +68,26 @@ class GlobalVars:
          self.save_json()
  
  
 -def find_all_bold_words(g):
-+def get_row_and_column(g: GlobalVars) -> tuple[DpdHeadword | SBS | None, str]:
-+    """Return the database row that holds the field ("sbs.class_example"), and its column."""
-+    if g.field.startswith("sbs."):
-+        return g.i.sbs, g.field.removeprefix("sbs.")
-+    return g.i, g.field
-+
-+
-+def find_all_bold_words(g: GlobalVars) -> None:
-     """Get All the bold words from the string."""
+-    """Get All the bold words from the string."""
 -    # Support nested attribute access for fields like "sbs.class_example"
 -    if "." in g.field:
 -        parent, child = g.field.split(".", 1)
@@ -108,11 +100,21 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
 -    else:
 -        value = getattr(g.i, g.field, "")
 -    g.bold_words = re.findall(r"<b>.+?</b>", value)
-+    row, column = get_row_and_column(g)
-+    g.bold_words = re.findall(r"<b>.+?</b>", getattr(row, column, "") or "")
++def get_row_and_column(g: GlobalVars) -> tuple[DpdHeadword | SBS | None, str]:
++    """Return the database row that holds the field ("sbs.class_example"), and its column."""
++    if g.field.startswith("sbs."):
++        return g.i.sbs, g.field.removeprefix("sbs.")
++    return g.i, g.field
++
  
++def find_all_bold_words(g: GlobalVars) -> None:
++    """Get all the bold words from the string, each of them once."""
++    row, column = get_row_and_column(g)
++    bold_words = re.findall(r"<b>.+?</b>", getattr(row, column, "") or "")
++    g.bold_words = list(dict.fromkeys(bold_words))
  
 -def get_inflections(g):
++
 +def get_inflections(g: GlobalVars) -> None:
      """Get the inflections list."""
      g.inflections_list = g.i.inflections_list
@@ -123,7 +125,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      g.clean_bold_word = (
          g.bold_word.replace("<b>", "")
          .replace("</b>", "")
-@@ -109,7 +96,7 @@ def clean_bold_word(g: GlobalVars):
+@@ -109,7 +97,7 @@ def clean_bold_word(g: GlobalVars):
      )
  
  
@@ -132,7 +134,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      """Clean up the word from tags and internal punctuation.
      Test if there's something left"""
  
-@@ -120,7 +107,7 @@ def test1(g: GlobalVars):
+@@ -120,7 +108,7 @@ def test1(g: GlobalVars):
          test2(g)
  
  
@@ -141,7 +143,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      """test 2, non-pali characters in the word."""
      for char in g.clean_bold_word:
          if char not in g.pali_alphabet:
-@@ -129,7 +116,7 @@ def test2(g: GlobalVars):
+@@ -129,7 +117,7 @@ def test2(g: GlobalVars):
      test3(g)
  
  
@@ -150,7 +152,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      """test 3, clean bold is in inflections list."""
      if g.clean_bold_word in g.inflections_list:
          return
-@@ -137,15 +124,15 @@ def test3(g: GlobalVars):
+@@ -137,15 +125,15 @@ def test3(g: GlobalVars):
          test4(g)
  
  
@@ -169,7 +171,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      """test 5, nasals in last position."""
      nasals = ["ṅ", "ñ", "ṇ", "n", "m"]
      if g.clean_bold_word[-1] in nasals:
-@@ -155,7 +142,7 @@ def test5(g: GlobalVars):
+@@ -155,7 +143,7 @@ def test5(g: GlobalVars):
      test6(g)
  
  
@@ -178,7 +180,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      """test 6, ññ in last position."""
      if g.clean_bold_word[-2:] == "ññ":
          clean_bold_nasal = f"{g.clean_bold_word[:-2]}ṃ"
-@@ -164,18 +151,14 @@ def test6(g: GlobalVars):
+@@ -164,20 +152,15 @@ def test6(g: GlobalVars):
      test7(g)
  
  
@@ -198,18 +200,23 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
 +            row, column = get_row_and_column(g)
 +            sentence = getattr(row, column)
              fixed_bold = re.sub("(<b>)(.)(.)", r"\2\1\3", g.bold_word)
-             fixed_sentence = sentence.replace(g.bold_word, fixed_bold)
+-            fixed_sentence = sentence.replace(g.bold_word, fixed_bold)
  
-@@ -200,7 +183,7 @@ def test7(g: GlobalVars):
+             print()
+             print("-" * 50)
+@@ -200,7 +183,10 @@ def test7(g: GlobalVars):
  
              choice = input()
              if choice == "y":
 -                setattr(g.i, g.field, fixed_sentence)
-+                setattr(row, column, fixed_sentence)
++                # Read the text again: it may have been edited in gui2 meanwhile.
++                g.db_session.refresh(row)
++                sentence = getattr(row, column)
++                setattr(row, column, sentence.replace(g.bold_word, fixed_bold))
                  g.db_session.commit()
  
                  print()
-@@ -216,13 +199,14 @@ def test7(g: GlobalVars):
+@@ -216,13 +202,14 @@ def test7(g: GlobalVars):
          test8(g)
  
  
@@ -228,7 +235,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
              if inflection[-1] == "a" and g.clean_bold_word[-1] == "ā":
                  return
              elif inflection[-1] == "i" and g.clean_bold_word[-1] == "ī":
-@@ -240,7 +224,7 @@ def test8(g: GlobalVars):
+@@ -240,7 +227,7 @@ def test8(g: GlobalVars):
      printer(g, "test8")
  
  
@@ -237,7 +244,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
      """Print out the problem and up the tally."""
  
      if g.pass_no == "pass2":
-@@ -270,16 +254,11 @@ def printer(g: GlobalVars, message):
+@@ -270,16 +257,11 @@ def printer(g: GlobalVars, message):
          if choice == "p":
              g.update_json(g.i.id, g.clean_bold_word)
  
@@ -256,7 +263,7 @@ index dbae14456bc947805ff84534fa15bdcaadfedebb..d2126fb356c7fb5e6f875ba39bbde8b8
  
      g = GlobalVars()
 diff --git a/tests/db_tests/test_sbs_test_bold_example_inflections.py b/tests/db_tests/test_sbs_test_bold_example_inflections.py
-index 4e0ccd38768fd02cf687878266d84661e66f2a45..0717fd4162ba892a74caaff7c53e762fa30b8e41 100644
+index 4e0ccd38768fd02cf687878266d84661e66f2a45..b0191c27837f9205572b077bae30f3fd62325bc8 100644
 --- a/tests/db_tests/test_sbs_test_bold_example_inflections.py
 +++ b/tests/db_tests/test_sbs_test_bold_example_inflections.py
 @@ -8,6 +8,10 @@ from typing import Any
@@ -293,7 +300,34 @@ index 4e0ccd38768fd02cf687878266d84661e66f2a45..0717fd4162ba892a74caaff7c53e762f
  
  
  def test_find_all_bold_words() -> None:
-@@ -71,7 +87,9 @@ def test_answer_y_saves_the_session(monkeypatch: pytest.MonkeyPatch) -> None:
+@@ -50,6 +66,12 @@ def test_find_all_bold_words() -> None:
+     assert g.bold_words == ["<b>ddhammo</b>", "<b>saṅgho</b>"]
+ 
+ 
++def test_a_repeated_bold_word_is_found_once() -> None:
++    g = _g("<b>ddhammo</b> ca <b>saṅgho</b> ca <b>ddhammo</b>")
++    script.find_all_bold_words(g)
++    assert g.bold_words == ["<b>ddhammo</b>", "<b>saṅgho</b>"]
++
++
+ @pytest.mark.parametrize("example", [None, ""])
+ def test_find_no_bold_words(example: str | None) -> None:
+     g = _g(example)
+@@ -57,6 +79,13 @@ def test_find_no_bold_words(example: str | None) -> None:
+     assert g.bold_words == []
+ 
+ 
++def test_find_no_bold_words_in_an_empty_column() -> None:
++    g = _g()
++    g.i.sbs.discourses_example = None
++    script.find_all_bold_words(g)
++    assert g.bold_words == []
++
++
+ def test_find_bold_words_in_a_field_of_the_headword() -> None:
+     g = _g(field="example_1")
+     g.i.example_1 = "a <b>buddho</b>"
+@@ -71,7 +100,9 @@ def test_answer_y_saves_the_session(monkeypatch: pytest.MonkeyPatch) -> None:
      g = _g()
      script.test7(g)
      assert g.db_session.commit.call_count == 1
@@ -304,7 +338,7 @@ index 4e0ccd38768fd02cf687878266d84661e66f2a45..0717fd4162ba892a74caaff7c53e762f
  
  
  def test_answer_n_keeps_the_example(monkeypatch: pytest.MonkeyPatch) -> None:
-@@ -103,7 +121,7 @@ def test_first_pass_does_not_ask(monkeypatch: pytest.MonkeyPatch) -> None:
+@@ -103,7 +134,7 @@ def test_first_pass_does_not_ask(monkeypatch: pytest.MonkeyPatch) -> None:
          ("dhammaṃ", "dhammam", False),
          ("dhammaṃ", "dhamman", False),
          ("dhamma", "buddho", True),
@@ -313,7 +347,7 @@ index 4e0ccd38768fd02cf687878266d84661e66f2a45..0717fd4162ba892a74caaff7c53e762f
      ],
  )
  def test_last_position(
-@@ -124,3 +142,25 @@ def test_json_is_saved_and_loaded(tmp_path: Path) -> None:
+@@ -124,3 +155,58 @@ def test_json_is_saved_and_loaded(tmp_path: Path) -> None:
      script.GlobalVars.update_json(g, 1, "dhammā")
      assert json.loads(path.read_text(encoding="utf-8")) == {"1": ["dhammaṃ", "dhammā"]}
      assert script.GlobalVars.load_json(g) == {"1": ["dhammaṃ", "dhammā"]}
@@ -339,3 +373,36 @@ index 4e0ccd38768fd02cf687878266d84661e66f2a45..0717fd4162ba892a74caaff7c53e762f
 +        row = session.get(SBS, 1)
 +        assert row is not None
 +        assert row.discourses_example == "evaṃ d<b>dhammo</b> ca <b>saṅgho</b>"
++
++
++def test_answer_y_keeps_an_edit_made_meanwhile(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """gui2 changes the example while the question waits for its answer."""
++    engine = create_engine(f"sqlite:///{tmp_path / 'small.db'}")
++    Base.metadata.create_all(engine)
++    with Session(engine) as session:
++        session.add(DpdHeadword(id=1, lemma_1="dhamma", pos="masc"))
++        session.add(SBS(id=1, discourses_example=EXAMPLE))
++        session.commit()
++    monkeypatch.setattr(script, "get_db_session", lambda path: Session(engine))
++    monkeypatch.setattr(script, "pyperclip", MagicMock())
++
++    def answer() -> str:
++        with Session(engine) as gui2:
++            row = gui2.get(SBS, 1)
++            assert row is not None
++            row.discourses_example = f"{EXAMPLE} nāma"
++            gui2.commit()
++        monkeypatch.setattr("builtins.input", lambda: "")
++        return "y"
++
++    monkeypatch.setattr("builtins.input", answer)
++    g = script.GlobalVars()
++    g.i, g.field, g.pass_no = g.db[0], FIELD, "pass2"
++    g.bold_word, g.clean_bold_word = "<b>ddhammo</b>", "ddhammo"
++    script.test7(g)
++    with Session(engine) as session:
++        row = session.get(SBS, 1)
++        assert row is not None
++        assert row.discourses_example == "evaṃ d<b>dhammo</b> ca <b>saṅgho</b> nāma"

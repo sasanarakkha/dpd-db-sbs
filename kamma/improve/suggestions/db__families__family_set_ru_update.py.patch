@@ -1,0 +1,84 @@
+diff --git a/db/families/family_set_ru_update.py b/db/families/family_set_ru_update.py
+index 41628714c85392256a9ac8d12b822a4b09e67c2f..af06d0a15ecfa302dbc9da1ca9b982c8a8cd3132 100644
+--- a/db/families/family_set_ru_update.py
++++ b/db/families/family_set_ru_update.py
+@@ -22,10 +22,11 @@ def _clean_translated_lines(lines: list[str]) -> list[str]:
+     """Strip numbering, bullet prefixes, and markdown bold added by AI models."""
+     cleaned = []
+     for line in lines:
++        # First the bold: otherwise _RE_STAR takes one star of "**слово**" and the other one stays.
++        line = line.replace("**", "")
+         line = _RE_NUMBERED.sub("", line)
+         line = _RE_DASH.sub("", line)
+         line = _RE_STAR.sub("", line)
+-        line = line.replace("**", "")
+         cleaned.append(line.strip())
+     return cleaned
+ 
+@@ -90,14 +91,15 @@ def main() -> None:
+         set_ru_dict[en_set] = ru_set
+         pr.green(f"Translated: {en_set} -> {ru_set}")
+ 
++    pr.green_tmr("saving sets_ru.tsv")
+     tmp_path = rupth.sets_ru_path.with_suffix(".tsv.tmp")
+-    with tmp_path.open("w", newline="") as file:
++    with tmp_path.open("w", newline="", encoding="utf-8") as file:
+         writer = csv.writer(file, delimiter="\t")
+         for key in sorted(set_ru_dict.keys()):
+             writer.writerow([key, set_ru_dict[key]])
+     tmp_path.rename(rupth.sets_ru_path)
+ 
+-    pr.yes("TSV updated successfully")
++    pr.yes("ok")
+     pr.toc()
+ 
+ 
+diff --git a/tests/db/families/family_set_ru_update_fixtures.json b/tests/db/families/family_set_ru_update_fixtures.json
+index 898316f041aa8cfab6a7536efceca425b2ae3690..0ff8bd81fb845b971bd25d541109fb056a5072af 100644
+--- a/tests/db/families/family_set_ru_update_fixtures.json
++++ b/tests/db/families/family_set_ru_update_fixtures.json
+@@ -17,7 +17,7 @@
+   },
+   "bold_markdown": {
+     "input": "**монахи**",
+-    "output": "*монахи"
++    "output": "монахи"
+   },
+   "bold_inline": {
+     "input": "слово **жизнь**",
+@@ -37,11 +37,11 @@
+   },
+   "combined_numbered_bold": {
+     "input": "2. **монахи**",
+-    "output": "*монахи"
++    "output": "монахи"
+   },
+   "combined_dash_bold": {
+     "input": "- **слово**",
+-    "output": "*слово"
++    "output": "слово"
+   },
+   "combined_star_bold": {
+     "input": "* **жизнь**",
+@@ -61,6 +61,6 @@
+   },
+   "bold_around_number": {
+     "input": "**1. монахи**",
+-    "output": "*1. монахи"
++    "output": "монахи"
+   }
+ }
+\ No newline at end of file
+diff --git a/tests/db/families/test_family_set_ru_update.py b/tests/db/families/test_family_set_ru_update.py
+index 1edd515535c21daf0c2508e19aa15f4d32e85285..c2471811cd4bba3509095808ef1feeb4b2b23298 100644
+--- a/tests/db/families/test_family_set_ru_update.py
++++ b/tests/db/families/test_family_set_ru_update.py
+@@ -104,7 +104,7 @@ def run_main(
+ 
+ @pytest.mark.parametrize(
+     ("answer", "saved"),
+-    [("монахи", "монахи"), ("**монахи**", "*монахи")],
++    [("монахи", "монахи"), ("**монахи**", "монахи")],
+ )
+ def test_main_adds_the_missing_set(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: str, saved: str

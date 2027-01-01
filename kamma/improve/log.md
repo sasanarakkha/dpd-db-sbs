@@ -162,3 +162,13 @@
 2026-07-07 | #22 scripts/change_in_db/update_ru_db_from_csv.py | changed | wrapped in main(), console.print→pr, removed dead code, eliminated duplicate diff logic, added type hints, renamed i→csv_row, single-pass CSV read; added 12 characterization tests
 2027-01-01 | project release | checked | 4 findings, by Opus 5.6 | -
 2027-01-01 | project decks | checked | 7 findings, by Opus 5.6 | -
+2027-01-01 | db_tests/old_tests_DELETE.py | suggested | archive: unused leftover, the same file lies in archive/db_tests/, by Claude Opus 5.6 | -
+2027-01-01 | exporter/goldendict/export_roots_ru.py | suggested | written like its upstream model again, same output for all 753 roots, by Claude Opus 5.6 | 2035a09aba
+2027-01-01 | db_tests/single/add_synonym_variant.py | suggested | archive: upstream deleted it in April 2026, it writes into the abandoned column variant, by Claude Opus 5.6 | -
+2027-01-01 | db/families/family_set_ru_update.py | suggested | a name in bold is saved without a star, by Claude Opus 5.6 | af06d0a15e
+2027-01-01 | db_tests/sbs_consistency_tests.py | suggested | 1 second instead of 12, an unreadable sbs_index.csv counts as a fault, by Claude Opus 5.6 | 981fc33d0d
+2027-01-01 | db_tests/single/sbs_test_allowable_characters.py | suggested | names the rows, checks all three tables, uses upstream's lists, by Claude Opus 5.6 | 337e354b02
+2027-01-01 | db_tests/single/sbs_test_bold_example_inflections.py | suggested | the answer "y" is really saved, by Claude Opus 5.6 | 1de5bb7282
+2027-01-01 | exporter/goldendict/export_epd_sbs.py | suggested | the header is made once, 17 to 35 seconds faster, by Claude Opus 5.6 | 12b3e0811a
+2027-01-01 | scripts/bash/download_pali_classes.sh | suggested | a failed download no longer overwrites the old file, by Claude Opus 5.6 | efbd47cff8
+2027-01-01 | tools/duplicates.py | suggested | names the real lines of the file, by Claude Opus 5.6 | 9f258a429c
