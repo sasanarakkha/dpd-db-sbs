@@ -42,8 +42,7 @@ itself, then the rest). Each step in a new session; delete a step when it is don
    goes wrong becomes a line in `kamma/improve/lessons.md` there. Push `dpd-pali-courses` before study-tools, which needs its files.
 6. The other five chains, one in each session: database, gui, web, translation, sync, each with
    `/pipeline-improvement project`, on Opus, effort max. Then the rest of the audit
-   (`/pipeline-improvement audit 5`, on Opus, effort max), but first part 4 of `kamma/drafts/decks_chain_repairs.md`, which
-   rewrites `anki_csv.py` (`/kamma:2-do`, on Sonnet).
+   (`/pipeline-improvement audit 5`, on Opus, effort max).
 
 No more full checks of the skill: the lessons and `/pipeline-improvement improve` are enough.
 
@@ -55,7 +54,7 @@ No more full checks of the skill: the lessons and `/pipeline-improvement improve
 | `20261229_db_audit`, main part | Audit of the database by comparing related entries | Level 8: `/kamma:1-plan-egm`, on Opus, to put the answers into the spec and plan the skill. A miss builds wrong judgements into a skill used on the database |
 | `20261223_auto_bold_examples` | Auto-bold the headword when an example is chosen | `/kamma:2-do`: phases 1-3, 5, 6 on Sonnet; phases 4 and 7 on Opus |
 | `20261223_analyzer-examples` | Find examples for missing words with the analyzer (a proposal) | Level 5: `/kamma:1-plan`, on Opus medium. A miss is fairly contained |
-| draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | Level 6: `/kamma:1-plan`, on Opus high. A miss puts missing or wrong cards into a release, unnoticed |
+| draft `kamma/drafts/vocab_pdf_width.md` | `vocab.pdf` of dpd-pali-courses cuts off the last columns | Level 1: `/kamma:quick`, on Sonnet, in dpd-pali-courses. A miss shows at once: `verify_pdf_content.py` reports it |
 | draft `kamma/drafts/upstream_small_faults.md` | Text about four small faults for upstream, not posted yet | owner only: post it or drop it |
 | no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order above | `/pipeline-improvement project`, on Opus, effort max |
 | no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (the first five are done), so that no script is polished that is merged or deleted later. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |

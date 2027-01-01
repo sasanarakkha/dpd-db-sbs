@@ -90,3 +90,6 @@
 - 2027-01-01 [WORKFLOW] [KAMMA] 1-plan: the planned session tests left out one behaviour of the spec (creating the roadmap on request), and that one failed when tried; plan one check for each behaviour in the spec.
 - 2027-01-01 [BEHAVIOR] A shortened copy of a guide lost a safety check of the original (look at the files a live run writes); after shortening, compare every guard with the source.
 - 2027-01-01 [POSITIVE] A rehearsal in throwaway clones and a reviewer that broke each rule found faults in a guide that reading it had not.
+- 2027-01-01 [BEHAVIOR] A scripted cut from one function to the next also deleted the constants between them; read the diff of a scripted deletion before running the tests.
+- 2027-01-01 [WORKFLOW] The first check with faults put in on purpose ran in an incomplete scratch copy, where 16 tests failed without any fault; always run it once without a fault first.
+- 2027-01-01 [POSITIVE] A reviewer that broke the code on purpose found four behaviours without a test, after 227 tests and a byte comparison had passed.
