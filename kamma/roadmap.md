@@ -56,24 +56,14 @@ Finished: `kamma/archive/20261231_small_fixes/`, 2026-12-31. `upstream_text.md` 
 **Order for `/pipeline-improvement`** (decided 2027-01-01: first a small real run of each part, then a check of the skill
 itself, then the rest). Each step in a new session; delete a step when it is done, the numbers stay:
 
-3. `/pipeline-improvement`, on Sonnet, effort medium: apply one or two approved suggestions.
-4. Check of the skill itself, on Opus, effort max. Not with `improve`, which reads only the lessons, but with this prompt:
-
-   > Review the skill `/pipeline-improvement`: all guides and programs in `kamma/improve/`. Judge them by what the real runs
-   > produced: `log.md`, `ideas.md`, `lessons.md` if it exists, `suggestions/`, the new drafts and the commits. Which findings
-   > were wrong, trivial or missed? Which steps cost much and brought little? Suggest only changes that have evidence from a
-   > run. Change nothing before I approve.
-
-5. A simple version of the skill for `dpd-pali-courses` and study-tools, after the fixes from step 4. Level 5: `/kamma:1-plan` on Opus
+5. A simple version of the skill for `dpd-pali-courses` and study-tools. Level 5: `/kamma:1-plan` on Opus
    medium (a miss is fairly contained), with `kamma/drafts/improve_skill_siblings.md`.
 6. The other five chains, one in each session: database, gui, web, translation, sync, each with
    `/pipeline-improvement project`, on Opus, effort max. Then the rest of the audit
    (`/pipeline-improvement audit 5`, on Opus, effort max), but first part 4 of `kamma/drafts/decks_chain_repairs.md`, which
    rewrites `anki_csv.py` (`/kamma:2-do`, on Sonnet).
 
-During step 3, the owner tells the agent at once what is useless, unclear or too long, so that it is saved in
-`kamma/improve/lessons.md`. After step 4, no more full
-checks of the skill: the lessons and `/pipeline-improvement improve` are enough.
+No more full checks of the skill (done 2027-01-01): the lessons and `/pipeline-improvement improve` are enough.
 
 **Waiting for something outside** (when to check: `kamma/workflow.md` → Project Rules → Waiting threads):
 

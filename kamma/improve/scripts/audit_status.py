@@ -24,6 +24,7 @@ TEST_FILE = re.compile(r"tests/(.*/)?(test_[^/]*|conftest)\.py")
 
 # YYYY-MM-DD | <path> | <result> | <note> | <version>. Old lines have "#N <path>" and no version.
 LOG_LINE = re.compile(r"\d{4}-\d\d-\d\d \| ([^#|][^|]*) \| .+ \| ([0-9a-f]{10})")
+FIRST_CYCLE = re.compile(r"^20\d\d-\d\d-\d\d \| #\d+ (\S+) \|", flags=re.MULTILINE)
 HEADER_LINE = re.compile(
     r"(Version|Kind|Summary|Behaviour|Live run|Tested|Approved|Option [A-Z]): *(\S.*)"
 )
@@ -77,6 +78,7 @@ class Suggestion:
 class State:
     scripts: list[Script]
     audited: dict[str, list[str]]
+    first_cycle: set[str]
     saved: list[Suggestion]
     untested: list[str]
     returned: list[str]
@@ -87,7 +89,10 @@ class State:
 
     @property
     def waiting(self) -> list[Script]:
-        """The scripts that the audit has not seen in their present version, new ones first."""
+        """The scripts that the audit has not seen in their present version.
+
+        First those that nobody has reviewed, then those of the first cycle, then the changed ones.
+        """
         held = {suggestion.path for suggestion in self.saved} | {*self.untested}
         waiting = [
             script
@@ -96,7 +101,13 @@ class State:
             and script.version not in self.audited.get(script.path, [])
             and script.path not in held
         ]
-        return sorted(waiting, key=lambda script: script.path in self.audited)
+        return sorted(
+            waiting,
+            key=lambda script: (
+                script.path in self.audited,
+                script.path in self.first_cycle,
+            ),
+        )
 
 
 def git_output(root: Path, *args: str) -> str:
@@ -166,6 +177,11 @@ def audited_versions(root: Path) -> dict[str, list[str]]:
     return versions
 
 
+def first_cycle_paths(root: Path) -> set[str]:
+    """The scripts that were reviewed in June and July 2026, before the log had versions."""
+    return set(FIRST_CYCLE.findall((root / LOG).read_text(encoding="utf-8")))
+
+
 def read_items(file: Path) -> list[str]:
     """The list items of the ideas or the lessons; each file appears with its first item."""
     lines = file.read_text(encoding="utf-8").splitlines() if file.is_file() else []
@@ -233,6 +249,7 @@ def read_state(root: Path) -> State:
     return State(
         scripts,
         audited,
+        first_cycle_paths(root),
         saved,
         untested,
         returned,
@@ -269,11 +286,14 @@ def lesson_line(lessons: list[str]) -> str:
 def status_lines(state: State) -> list[str]:
     approved = sum(suggestion.group == GROUPS[0] for suggestion in state.saved)
     note = f" ({approved} approved, not applied yet)" if approved else ""
-    size = sum(script.lines for script in state.waiting)
-    lines = [
-        f"Saved suggestions: {len(state.saved)}{note}",
-        f"Scripts waiting for the audit: {len(state.waiting)} ({size} lines)",
-    ]
+    waiting = state.waiting
+    size = sum(script.lines for script in waiting)
+    counts = f"Scripts waiting for the audit: {len(waiting)} ({size} lines)"
+    if waiting:
+        unseen = [script.path for script in waiting if script.path not in state.audited]
+        old = sum(path in state.first_cycle for path in unseen)
+        counts += f", {len(unseen) - old} never reviewed, {old} from the first cycle"
+    lines = [f"Saved suggestions: {len(state.saved)}{note}", counts]
     if state.ideas:
         lines.append(f"Ideas for later: {len(state.ideas)}")
     if state.lessons:

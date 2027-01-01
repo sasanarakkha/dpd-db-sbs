@@ -1,1 +1,4 @@
 - 2027-01-01, db_tests/single/add_phonetic_changes.tsv and db_tests/archived_tests.tsv: delete both. Upstream moved the first one to `tools/phonetic_changes.tsv` in February 2026 (our programs read it there, too) and deleted the second one in January 2026. Nothing names them any more. Gain: nobody edits the wrong copy.
+- 2027-01-01, data russian.ru_meaning_lit: Latin or Serbian letters among the Russian ones in 34549, 35618, 47418, 56128, 62286, 70158, 83335; English words in 20738. Found by sbs_test_allowable_characters.py.
+- 2027-01-01, data russian.ru_meaning: Latin o for Russian о in 10210, 36590, 75253; English text in 83040.
+- 2027-01-01, data sbs.class_example: ṁ for ṃ in 78541.

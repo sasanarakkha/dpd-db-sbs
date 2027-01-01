@@ -75,6 +75,10 @@ breaks our chain, suggest what we can do on our side.
 | `translation` | Russian and Tamil texts | `kamma/translate/scripts scripts/ru_cognate` |
 | `sync` | taking over the work of upstream | `kamma/upstream_sync/scripts .github/workflows/sync_upstream.yml tests/smoke_test_sync.py` |
 
+The last part of `decks` lies in two sibling repos, which the map does not show. Give these files to a
+helper, too: in `../sasanarakkha/study-tools/` `scripts/upload.sh`, `scripts/upload_asset.sh`,
+`scripts/resume_upload.sh`, `tools/for_release.py` and `docs/`, and in `../dpd-pali-courses/` `docs/`.
+
 ## Who does what
 
 | Who | What |
@@ -90,7 +94,8 @@ breaks our chain, suggest what we can do on our side.
 - Set the model and the effort in the call, never start a copy of yourself (`fork`), and tell each
   helper not to start others. If your program has no helpers, do their part yourself.
 - Nobody runs a script of the chain: many write, send or publish. Reading is allowed, and so is
-  `sqlite3 "file:dpd.db?mode=ro" "select ..."`. Nobody opens `config.ini` or `.env`.
+  `sqlite3 "file:dpd.db?mode=ro&immutable=1" "select ..."`, as long as there is no file
+  `dpd.db-wal`. If there is one, another program has the database open: leave out `&immutable=1`. Nobody opens `config.ini` or `.env`.
 
 ## The steps
 
@@ -105,7 +110,9 @@ breaks our chain, suggest what we can do on our side.
    in `kamma/improve/ideas.md` (the file exists only while it holds ideas), `grep -F 'project <name> |' kamma/improve/log.md`, `kamma/roadmap.md` and the
    names in `kamma/drafts/`: what is known, planned or rejected there is not found again.
    `git status --short` shows what another session is changing now: name it, and do not judge it.
-2. **Read the first files yourself**, to know the order of the steps. Nothing else yet.
+2. **Read the first files yourself**, to know the order of the steps. Then, before the helpers report,
+   compare the finished result with its source: the newest release files, decks, CSVs or pages against
+   the database. Every difference is a question for step 4.
 3. **Collect the facts.** Cut the chain into two to five parts that belong together, and start one
    Sonnet helper for each, all at once. The order, with the gaps filled:
 
@@ -126,10 +133,14 @@ breaks our chain, suggest what we can do on our side.
 4. **Combine.** Put the tables together: what one part writes and no other reads, what one reads
    and nobody writes, what differs between two ways to the same result, what fails in silence.
    Every match is only a question until you have seen the lines.
+   - What is made, what is released, and what the pages link to: compare these lists of names with a
+     command, not by reading.
+   - Every place that a helper reports as "goes on after an error" becomes a finding, or is named in
+     step 8 as left out, with the reason.
 5. **Hard questions.** Give those that need many files to an Opus helper, with the facts that you have
    and without your guess at the answer.
 6. **Check each finding yourself.** Open its lines, and look for what would prove it wrong: another
-   reader, a reason in a comment, in `git log -S`, in `registry.json`. If it can be measured in files that are
+   reader, a reason in a comment, in `git log -S"<text>" -- <files>` (without files it searches for minutes), in `registry.json`. If it can be measured in files that are
    there, or in a published release (first its file sizes, then one download outside the repo), measure it,
    and try the measuring on a file where the answer is known. What you cannot prove is left out, or marked "not proved".
 7. **Save.** At most ten findings, the most useful first. Fewer are better, and none is a good result,
@@ -140,7 +151,8 @@ breaks our chain, suggest what we can do on our side.
    of `kamma/improve/log.md`:
    `<date> | project <name> | checked | <n> findings, by <your model name> | -`
 8. **Show the owner** a numbered list in plain English: what happens today, with an example, what it
-   costs, what you suggest, and how sure you are. Below it: what was not looked at, how many helpers
+   costs, what you suggest, and how sure you are. Below it: what was not looked at, which places that go on
+   after an error you left out and why, how many helpers
    ran, and how many drafts a `yes` makes, normally one. Then ask, in one line, with the answers that
    the list allows: "`yes` to all suggestions · `1 3` · `drop 2, <reason>` · `later 4`". Wait.
 9. **Record the answers.**
@@ -155,7 +167,8 @@ breaks our chain, suggest what we can do on our side.
      `/kamma:1-plan`. Its first lines name the model and effort for that step: Opus, medium, if causes and
      decisions are settled; Opus, high, if a design choice is still open. Add a row
      to the table below "At any time, they block nothing" in `kamma/roadmap.md`, with the path of the draft in
-     the first column. Delete the line in `ideas.md`. Build nothing in this run.
+     the first column. Look at `git diff -- kamma/roadmap.md` before you edit it: another session may have
+     lines there. Delete the line in `ideas.md`. Build nothing in this run.
    - **`drop`:** the line `<date> | project <name> | dropped | <the finding>: <reason> | -` in `log.md`. Delete the
      line in `ideas.md`.
    - **`later`:** the line stays in `ideas.md`.
@@ -163,7 +176,11 @@ breaks our chain, suggest what we can do on our side.
    Check that `kamma/improve/lessons.md` has what went wrong with the skill itself ("Lessons about this
    skill" in `pipeline.md`). Then commit what you have changed, every file by name: `git add <files>`, and
    as a command of its own `git commit -m "pipeline: check the chain <name>" -- <files>`. Nothing is pushed.
-10. **End** with the chains that have not been checked yet. For the next one, recommend a new session.
+   If `kamma/roadmap.md` has lines of another session, stage only your own (a patch with them, and
+   `git apply --cached <patch>`), check that `git diff --cached --name-only` names only your files, and commit
+   without `-- <files>`, which would take the other lines along.
+10. **End** with the chains that have not been checked yet. For the next one, recommend a new session. The
+    last line is: "The heavy part is done: type `/effort medium` now and keep the model, or open a new session."
 
 ## Scripts that belong to no chain
 

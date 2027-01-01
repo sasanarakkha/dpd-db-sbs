@@ -24,11 +24,13 @@ argument with this table, as it stands here:
 | You type | What happens | Model and effort |
 | --- | --- | --- |
 | `/pipeline-improvement` | shows the saved suggestions and applies the ones you approve | Sonnet, medium |
-| `/pipeline-improvement`, difficult changes | the same, for a saved suggestion that shows a line "Option", "Behaviour" or "Live run" | Opus, medium |
 | `/pipeline-improvement`, nothing saved | reviews the next script together with you | Opus, max |
 | `/pipeline-improvement audit 5` | reviews five scripts alone, without questions, and saves suggestions; without a number, all that wait | Opus, max |
 | `/pipeline-improvement project` | checks how our scripts work together: asks which chain of work (release, decks, database, gui, web, translation, sync) or the whole project, and gives you a short list; changes nothing | Opus, max |
 | `/pipeline-improvement improve` | improves this skill from its collected lessons, with your approval | Opus, medium |
+
+Effort max is only for the heavy part: the report of `audit` and `project` ends with the advice to type
+`/effort medium`.
 
 Below it, say briefly what `audit_status.py` shows now, which row you recommend, and
 which model you are. If another model or effort fits better, name it; the owner changes it with
@@ -240,12 +242,9 @@ call. It asks only the models under `grounded_models` in `tools/ai_models.json`,
 order listed there. With one model in that list there is no fallback. To add or change
 models, edit that list.
 
-If the output ends with "All AI providers failed" (the exit code is 0 all the same):
-- **Stop and report loudly to the user:**
-  `🚨 AUTOMATED REVIEW UNAVAILABLE — all grounded models in tools/ai_models.json failed: <status_message>`
-- **DO NOT proceed without a review.** Wait for the user to fix the model/network issue
-  or explicitly instruct you to skip the review for this file. Never silently omit the
-  reviewer cross-check.
+If the output ends with "All AI providers failed" (the exit code is 0 all the same), go on without it
+and do not wait for a quota. Write in the last line of the template, instead of the cross-check:
+*Reviewer cross-check: not available, <status_message>.*
 
 Validate every finding from whichever model responded against the actual code.
 **Do this validation silently / internally — it is your reasoning, not the

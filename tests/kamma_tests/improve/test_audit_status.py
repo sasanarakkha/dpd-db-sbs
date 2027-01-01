@@ -280,6 +280,21 @@ def test_scripts_that_were_never_audited_come_first(repo: Repo) -> None:
     assert repo.waiting() == ["tools/a.py", "scripts/own/b.py"]
 
 
+def test_scripts_of_the_first_cycle_come_after_the_new_ones(repo: Repo) -> None:
+    """tools/a.py would be the first by name without the log; its old review counts only for the order."""
+    version = repo.change("scripts/own/b.py", "x = 1\n")
+    repo.log(f"2027-01-05 | scripts/own/b.py | passed | clean | {version}")
+    repo.change("scripts/own/b.py", "x = 2\n")
+    repo.change("tools/z.py", "x = 1\n")
+    repo.log("2026-07-01 | #12 tools/a.py | passed | clean")
+    repo.log("2026-07-01 | #13 | tools/z.py | no line of this form")
+    assert repo.waiting() == ["tools/z.py", "tools/a.py", "scripts/own/b.py"]
+    assert (
+        "Scripts waiting for the audit: 3 (3 lines), 1 never reviewed, 1 from the first cycle"
+        in repo.status()
+    )
+
+
 def test_exactly_applied_suggestion_is_audited(repo: Repo) -> None:
     repo.suggest(
         "tools/a.py", *header(repo.version()), patches=("patch", "tests.patch")

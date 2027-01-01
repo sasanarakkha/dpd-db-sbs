@@ -165,7 +165,6 @@ class TestOverview:
         ("option", "recommended"),
         [
             ("`/pipeline-improvement`", "Sonnet, medium"),
-            ("`/pipeline-improvement`, difficult changes", "Opus, medium"),
             ("`/pipeline-improvement`, nothing saved", "Opus, max"),
             ("`/pipeline-improvement audit 5`", "Opus, max"),
             ("`/pipeline-improvement project`", "Opus, max"),

@@ -49,6 +49,9 @@ If Anki is still open, the collection cannot be opened (tested: "Anki already op
 old decks go into the release. No sign that it has happened.
 - `sbs_anki_apkg.py` (also for a deck that is not found, `:62-63`) and `sbs_anki_templates.py:61-63`: exit code 1.
 - `scripts/bash/update_decks.sh:61`: stop if the export fails.
+- `scripts/bash/update_decks.sh:14-18` (five steps that write to the database) and `:29-30` (`class_relation.py`,
+  `vocab_abbrev_pali_course.py`) go on after an error, because the script has no `set -e`. After `:29-30`, `pali_vocab_push.sh`
+  then commits and pushes half-written pages to dpd-pali-courses. Stop at the first error.
 - `move_class.sh:27-30`, `move_decks.sh:25-28`: a missing file belongs to the failed copies in the red list, and the script ends with 1.
   `update_decks.sh:76` and `:87` stop before the upload questions.
 - study-tools `scripts/upload_asset.sh:66-68` and `scripts/resume_upload.sh:67-70`: no success message after a failed upload.

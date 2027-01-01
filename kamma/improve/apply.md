@@ -3,9 +3,8 @@
 Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`): for the suggestions that an
 audit has saved in `kamma/improve/suggestions/`, and for what an interrupted run has left behind.
 
-Sonnet, effort medium, is enough for this part; for difficult changes the overview in `pipeline.md`
-recommends Opus, effort medium. The thinking is done: apply what is saved and invent nothing. After a
-summary of the conversation, read this file again.
+Sonnet, effort medium, is enough for this part. The thinking is done: apply what is saved and invent
+nothing. After a summary of the conversation, read this file again.
 
 Every commit here names its files, because other sessions may have staged theirs: `git add <files>`
 (not for files that `git rm` has deleted), then, as a command of its own,
@@ -18,17 +17,18 @@ Every commit here names its files, because other sessions may have staged theirs
    git status --short -- kamma/improve/log.md kamma/improve/ideas.md kamma/improve/lessons.md kamma/improve/suggestions
    ```
 
-2. **Show** the output of `audit_status.py --suggestions` as it is. Below it, say in one sentence what
-   an approval covers: the tests, the change, the live run, one commit for each script, and small
-   commits for the saved files. Then one line with the answers that this list allows, with its own
-   numbers, and wait. For example:
+2. **Show** the output of `audit_status.py --suggestions` as it is. Below it, say: "Each entry is a
+   recommendation of the audit, finished and tested", and name the answer that you suggest (not for the
+   ideas). Then one sentence on what an approval covers: the tests, the change, the live run, and one
+   commit for each script, which also removes its saved files. Then one line with the answers that this
+   list allows, with its own numbers, and wait. For example:
    "`1 3 5` or `all ready` · `4A` for its option A · `5 no run` · `show 3` · `back 3, <your wish>` ·
    `skip 3, <reason>` · `keep 6` · `drop 8` · or in your own words"
 3. **Record the answers** before you start, because the numbers change with every finished script. They
    mean the list that the owner has seen. If you do not have it any more, show the new one and ask
    again. Say in one line what you understood, each answer with its path (`3 = tools/ask.py: back`),
-   and go on without waiting. Change the files, and commit them:
-   `pipeline: record the owner's answers`.
+   and go on without waiting. Write the answers into the files, without a commit of their own: they go
+   into the commits of steps 4 and 5. If the run is interrupted, step 1 of the next one finds them.
    - **approved** (`3`; `all ready` is every number under "Ready"): the line `Approved: <date>` below
      `Summary:`, with `, option A` or `, no live run` if that was the answer.
    - **`show`:** show `<name>.md` and its patches, and ask again.
@@ -44,15 +44,17 @@ Every commit here names its files, because other sessions may have staged theirs
      approved here. If the owner wants it, it becomes work of its own (`/kamma:quick`,
      `/kamma:1-plan`), and is dropped here. An idea that begins with `project <name>` comes from
      `project.md`: use `project <name>` as its path, and if the owner wants it, follow "approved" in step 9
-     there instead of writing `dropped`.
+     there instead of writing `dropped`. An idea that begins with `data` names wrong rows: if the owner
+     wants them corrected, that is done with `/edit-db`, and then its line is deleted.
 4. **Apply** every approved suggestion, one after the other, also those under "Approved, not applied
    yet".
 5. **Tidy up.** Delete the files that `audit_status.py` names as leftover (`git rm`). Check that
    `kamma/improve/lessons.md` has what went wrong with the skill itself ("Lessons about this skill" in
    `pipeline.md`; write it there as soon as it happens). A suggestion that came back is no lesson,
-   unless this guide was the reason. Commit both: `pipeline: remove the applied suggestions`.
+   unless this guide was the reason. If the command in step 1 still names files (answers such as `skip`,
+   leftovers, lessons), commit them together: `pipeline: record the owner's answers`.
 6. **Report** in one line for each script: applied, postponed or came back, and why. Then show the
-   output of `audit_status.py` and stop.
+   output of `audit_status.py`. If suggestions are left, show the new list as in step 2 and wait.
 
 ## Apply one suggestion
 
@@ -89,16 +91,19 @@ Every commit here names its files, because other sessions may have staged theirs
    the result with the section "Live run", and `git status --short` before and after it. What the run
    has changed stays as it is: name it in the report.
 6. **Commit**, without asking again. If `fork_checks.yml` is one of the files, first add the test file
-   to its list, where it belongs by name. The message (`fix:` if a fault is repaired):
+   to its list, where it belongs by name. Delete all files of the suggestion, also those of other options
+   (`git ls-files -- 'kamma/improve/suggestions/<name>.*'` names them; `git rm -q -f -- <them>`), and name
+   them in the commit together with `<files>`. The message (`fix:` if a fault is repaired):
    `-m "refactor: <the summary in a few words>" -m "<the changes>"`. If a live run was left out, the
    second part says "not run live".
 
 **`Kind: archive`:** step 1 with the files that "Proposed changes" names; if an earlier run has
 already deleted some of them, go on from there. Delete the files (`git rm`), remove the lines, run
 `uv run python3 kamma/upstream_sync/scripts/validate_registry.py`, and commit these files:
-`pipeline: archive <file>`, with the reason. The log already has its line from the audit.
+`pipeline: archive <file>`, with the reason. The suggestion is deleted in the same commit. The log already has its line from the audit.
 
-**If something goes wrong, do not repair it.** Keep the output; if a test failed, also the lines of
+**If something goes wrong, do not repair it.** If the files of the suggestion are deleted already, bring
+them back first: `git restore --staged --worktree -- <them>`. Keep the output; if a test failed, also the lines of
 `uv run pytest -q <test files>` that begin with `E`. Then take back your own changes, and only those.
 If `git diff HEAD -- .github/workflows/fork_checks.yml` shows the line for the test file as added,
 remove it by hand, because it is in no patch. Below, leave out a patch that is not applied yet. Take

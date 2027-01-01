@@ -38,7 +38,8 @@ effort is lower, or you cannot see it, recommend max in the same line and go on.
   test needs: `cp -Rc` (`tests/__init__.py`, for example, if pyright does not find what a test imports
   from another test). If you have changed something in its copy of the database, renew the copy
   afterwards: `cp -c dpd.db temp/pipeline_audit/dpd.db`.
-- Commands run from the root of the repo. In test runs, write every file name out, without variables,
+- Commands run from the root of the repo. Never `cd` into the workbench: the session stays there, and
+  what you then write to `kamma/improve/` is lost with the workbench. In test runs, write every file name out, without variables,
   wildcards or folders. If an output comes back cut, read it in smaller parts.
 - Do not run the scripts under review, not even in the workbench: many write to folders outside the
   repo. (You may start one that, as its code shows, only reads.) Call single functions instead. A test
@@ -51,6 +52,9 @@ effort is lower, or you cannot see it, recommend max in the same line and go on.
   `- <date>, <path>: <what should change in which files, and what it gains>`
   Before you write one, search this file and `log.md` for the path. Do not repeat an idea that is
   there already or that the owner dropped. (A helper puts it into its report instead.)
+- Wrong rows in the data that you find on the way become one line there, too. It stays until they are
+  corrected with `/edit-db`:
+  `- <date>, data <table>.<column>: <the ids, and what is wrong in them>`
 - Steps 2 to 5 of "One by one" in `pipeline.md` are used here where they are named, but without their
   questions to the owner, and without the second opinion of step 4.
 - What goes wrong because of this skill itself goes into `kamma/improve/lessons.md` at once ("Lessons
@@ -103,19 +107,23 @@ uv sync --directory temp/pipeline_audit --all-groups
    `Kind: archive` (see "The suggestion file") and its log line, and take the next script. If it is
    only parked, for example because its call is commented out, review it, and say so in the summary.
 5. **Review** the script as in step 3 of `pipeline.md`, a to c.
-6. **Nothing to change**, also if only the older suggestion was wrong: add the log line `passed` with
-   the version (format: step 5 of `pipeline.md`), delete the older suggestion, and take the next
+6. **Nothing worth a change**, also if only the older suggestion was wrong. Here the bar is higher than
+   in `pipeline.md`: save a change only if the owner or a reader notices something, that is a wrong
+   result, lost data, clearly faster, or much less code. Pure style, or a fault that never occurred in
+   the data (look there), is not enough. Add the log line `passed` with the version (format: step 5 of
+   `pipeline.md`) and one sentence on what you left, delete the older suggestion, and take the next
    script.
 7. **The change.** Edit `temp/pipeline_audit/<path>`. If a sentence in its description in
    `registry.json` becomes wrong, correct it there, too. Repair what the four checks report, old
-   faults as well (a shell script needs only `bash -n`), and save the change:
+   faults as well (a shell script needs only `bash -n`), and save the change. No change may make an
+   error quieter: a step that stopped the script before must still stop it.
 
    ```bash
    uv run --directory temp/pipeline_audit ruff check --fix <path>
    uv run --directory temp/pipeline_audit ruff format <path>
    uv run --directory temp/pipeline_audit pyright <path>
    uv run --directory temp/pipeline_audit --with pyrefly pyrefly check --min-severity warn --ignore untyped-import <path>
-   git -C temp/pipeline_audit diff --full-index > kamma/improve/suggestions/<name>.patch
+   git -C temp/pipeline_audit diff --quiet || git -C temp/pipeline_audit diff --full-index > kamma/improve/suggestions/<name>.patch
    git hash-object temp/pipeline_audit/<path> | cut -c1-10
    ```
 
@@ -131,7 +139,8 @@ uv sync --directory temp/pipeline_audit --all-groups
    whole difference in the same way as `<name>.A.patch` (then B, C), with its own version in the line:
    `Tested: no, <version>, A <version>`.
 
-   **The same change in many places** (type hints, `print` to `pr`): do not make it yourself. Write no
+   **The same change in many places** (`print` to `pr`, for example, where it belongs to a change that
+   counts): do not make it yourself. Write no
    patch and only `Tested: no`. "Proposed changes" gives the rule and the exceptions.
 8. **Tests and gate**, when `--next` shows "Not tested yet: 5" or more, when nothing waits any more, or when
    the number is reached. `audit_status.py` names them, also those of an interrupted audit. A single
@@ -139,7 +148,8 @@ uv sync --directory temp/pipeline_audit --all-groups
 
    > You help with an audit of scripts in the repo `<root>`. Read `kamma/improve/audit.md`: "Rules for
    > everyone who works here" and "Tests and gate". Do what the second one says for these scripts:
-   > `<paths>`. Then report as it says at its end. Do not start helpers of your own.
+   > `<paths>`. The suggestions are in `<root>/kamma/improve/suggestions/`. Then report as it says at
+   > its end. Do not start helpers of your own.
 
 9. **Check and save** every suggestion that the helper has finished:
    - `grep -A1 '^diff' kamma/improve/suggestions/<name>.patch` shows, after the two dots, the version
@@ -206,15 +216,17 @@ other. `<name>` is its path with `__` for every `/`. Its files are in `kamma/imp
      when nothing is saved.
    - A fixture file is needed only for functions that work on database records. The script that makes it
      belongs in the workbench's own `temp/`, which git ignores.
+   - If the change touches how the script reacts to an error, one test lets that step fail and checks the
+     exit code. A test that only searches the text of the script does not count.
    - For a script that works on files, test what it reads and writes, with small files in `tmp_path`.
 
    Then save the tests. If the present tests are enough and pass the gate as they are, there is no tests
    patch.
 
    ```bash
-   uv run --directory temp/pipeline_audit python3 kamma/improve/scripts/precommit_gate.py <test file> --test <test file>
-   git -C temp/pipeline_audit add -A
-   git -C temp/pipeline_audit diff --cached --full-index > kamma/improve/suggestions/<name>.tests.patch
+   uv run --directory temp/pipeline_audit python3 kamma/improve/scripts/precommit_gate.py <test file> --test <test file> \
+     && git -C temp/pipeline_audit add -A \
+     && git -C temp/pipeline_audit diff --cached --full-index > kamma/improve/suggestions/<name>.tests.patch
    ```
 
 3. **Then the change.** Apply the patch. (If only its part for the test file does not fit any more,
@@ -226,12 +238,14 @@ other. `<name>` is its path with `__` for every `/`. Its files are in `kamma/imp
    script). In the script you may repair layout and type hints, nothing else. In its own test file, also
    in tests that were saved before, you may repair everything except the expected results. If the change
    touches `registry.json`, run `kamma/upstream_sync/scripts/validate_registry.py` in the workbench, too.
-   Then save the patch again.
+   Then save the patch again: now it holds the script and the tests that belong to the change.
+   The three commands are joined, so that a failed one never overwrites the saved patch. After a
+   repair, repeat them without the first.
 
    ```bash
-   git -C temp/pipeline_audit apply ../../kamma/improve/suggestions/<name>.patch
-   uv run --directory temp/pipeline_audit python3 kamma/improve/scripts/precommit_gate.py <path> <test file> --test <test files>
-   git -C temp/pipeline_audit diff --full-index > kamma/improve/suggestions/<name>.patch
+   git -C temp/pipeline_audit apply ../../kamma/improve/suggestions/<name>.patch \
+     && uv run --directory temp/pipeline_audit python3 kamma/improve/scripts/precommit_gate.py <path> <test file> --test <test files> \
+     && git -C temp/pipeline_audit diff --full-index > kamma/improve/suggestions/<name>.patch
    ```
 
    For every further patch (`<name>.A.patch`), first take the script back with
@@ -262,8 +276,11 @@ and still wait, with the two or three most important findings and the new ideas.
 git status --short -- kamma/improve/log.md kamma/improve/ideas.md kamma/improve/lessons.md kamma/improve/suggestions
 ```
 
-If scripts still wait, recommend a new session for the next ten: in a long conversation every step
+If scripts still wait, recommend a new session for the next five: in a long conversation every step
 costs more.
+
+End the report with this line, and do nothing more before the owner answers:
+"The heavy part is done: type `/effort medium` now and keep the model, or open a new session."
 
 ## The suggestion file
 
@@ -275,7 +292,7 @@ costs more.
 
 Version: <the version that was reviewed>
 Kind: change
-Summary: <one sentence in plain English: what gets better for the owner>
+Summary: <one sentence in plain English: what changes for the owner, or "the output stays the same" and what is gained>
 Behaviour: same
 Live run: none
 Option A: <what is different, the gain and the risk>
@@ -293,7 +310,7 @@ Audited by: <name, and effort if you know it>, <date>
 - **Kind:** `change` or `archive`.
 - **Behaviour:** `same` if everything that worked before gives the same result as before; a crash that
   is gone changes nothing for the owner. Otherwise one sentence: what will be different for them.
-- **Live run:** `none` if there is nothing to start. Otherwise `run`, `ask` or `never`, a comma, and
+- **Live run:** `none` if there is nothing to start, or if a run would not reach the change. Otherwise `run`, `ask` or `never`, a comma, and
   what the script writes, sends or deletes. `run`: git or the next run can restore all of it (a plain
   download, too). `ask`: it writes to the database, to Anki or to another repo, sends something, or
   deletes files. `never`: it publishes or pushes.
@@ -305,7 +322,9 @@ Audited by: <name, and effort if you know it>, <date>
 - **Checks before applying:** commands, each with the result that must come out. One search for every
   function, constant or option that the patch removes or renames (not for local variables), with the
   files where it may stand (this script, its tests):
-  `git grep -n -w --untracked -e '<name>' -- ':!kamma/archive' ':!kamma/threads' ':!kamma/improve/suggestions' ':!kamma/improve/log.md' ':!kamma/improve/ideas.md' ':!kamma/improve/lessons.md'`.
+  `git grep -n -w -e '<name>' -- ':!kamma/archive' ':!kamma/threads' ':!kamma/improve/suggestions' ':!kamma/improve/log.md' ':!kamma/improve/ideas.md' ':!kamma/improve/lessons.md'`,
+  and the same once more with `--untracked` after `-w`: it finds new files, but leaves out tracked ones
+  that `.gitignore` covers.
   For every function of another file that the script newly uses:
   `git log --oneline <present commit>.. -- <that file>` prints nothing. If neither applies: `None.`
 - **Tests:** the test files for the gate: first the script's own, then those of the files that import

@@ -1,7 +1,7 @@
 # Draft: a simple `/pipeline-improvement` for the course repo and study-tools
 
-Agreed with the owner on 2027-01-01. For `/kamma:1-plan`, after step 4 of the order for `/pipeline-improvement` in `kamma/roadmap.md`
-(check of the skill itself), once its fixes are in. Earlier, faults that are not found yet would be copied. No GitHub issue.
+Agreed with the owner on 2027-01-01. For `/kamma:1-plan`. The check of the skill itself, which had to come first, is done and its fixes
+are in (2027-01-01). No GitHub issue.
 
 ## The need
 
