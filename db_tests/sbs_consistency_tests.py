@@ -12,6 +12,11 @@ from db.db_helpers import get_db_session
 from db.models import SBS, DpdHeadword
 from tools.paths import ProjectPaths
 from tools.printer import printer as pr
+from tools.sbs_table_functions import (
+    SBS_table_tools,
+    list_of_discourses,
+    sbs_category_list,
+)
 
 
 def run_sbs_consistency_tests() -> int:
@@ -19,10 +24,16 @@ def run_sbs_consistency_tests() -> int:
     pr.yellow_title("run sbs consistency tests")
     pth = ProjectPaths()
     db_session = get_db_session(pth.dpd_db_path)
+    # Nearly every check goes through the whole table, so it is loaded only once.
+    db_session.info["sbs_rows"] = db_session.query(SBS).all()
 
     results_list: list[tuple[str, str | None, int, str]] = []
 
-    def run_one(name, func):
+    def run_one(
+        name: str,
+        func: Callable[[Session], tuple[str, str | None, int, str]],
+        reminder: str = "",
+    ) -> None:
         pr.green_tmr(name.replace("_", " "))
 
         res = func(db_session)
@@ -38,10 +49,14 @@ def run_sbs_consistency_tests() -> int:
             pr.red(f"solution: {res[3]}")
             if res[1]:
                 pr.white(res[1])
+        if reminder:
+            pr.amber(reminder)
         pr.white("")
 
     # Triplet
-    run_one("pat_consistency", check_pat_consistency)
+    without_pat = sum(sbs.pat_source == "PAT" for sbs in _sbs_rows(db_session))
+    reminder = f"Reminder: {without_pat} rows still do not have Pātimokkha examples, see issue #29"
+    run_one("pat_consistency", check_pat_consistency, reminder if without_pat else "")
     run_one("dhp_source_consistency", check_dhp_source_consistency)
     run_one("dhp_triplet_consistency", check_dhp_triplet_consistency)
     run_one("vib_consistency", check_vib_consistency)
@@ -91,16 +106,11 @@ def run_sbs_consistency_tests() -> int:
         )
 
     # Example content
-    run_one("example_space_before_comma", check_example_space_before_comma)
     run_one("example_space_before_fullstop", check_example_space_before_fullstop)
     run_one(
         "example_leading_trailing_whitespace",
         check_example_leading_trailing_whitespace,
     )
-    run_one("example_capital_letter", check_example_capital_letter)
-    run_one("example_missing_bold_open", check_example_missing_bold_open)
-    run_one("example_missing_bold_close", check_example_missing_bold_close)
-    run_one("example_missing_source", check_example_missing_source)
     run_one("example_missing_sutta", check_example_missing_sutta)
 
     # Cross-reference
@@ -167,6 +177,12 @@ def regex_results(results: list[str]) -> str | None:
     return None
 
 
+def _sbs_rows(db_session: Session) -> list[SBS]:
+    """The whole table: the rows that the run has loaded, otherwise read now."""
+    rows = db_session.info.get("sbs_rows")
+    return db_session.query(SBS).all() if rows is None else rows
+
+
 def _check_triplet(
     db_session: Session,
     *,
@@ -179,7 +195,7 @@ def _check_triplet(
 ) -> tuple[str, str | None, int, str]:
     """Generic example/source/sutta triplet check."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         example = getattr(sbs, example_field) or ""
         source = getattr(sbs, source_field) or ""
         sutta = getattr(sbs, sutta_field) or ""
@@ -207,7 +223,7 @@ def _check_field_regex(
     """Run one regex across one field."""
     compiled = re.compile(pattern)
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         val = getattr(sbs, field) or ""
         if val and compiled.search(val):
             results.append(str(sbs.id))
@@ -246,7 +262,7 @@ def check_vib_consistency(db_session: Session) -> tuple[str, str | None, int, st
 def check_class_consistency(db_session: Session) -> tuple[str, str | None, int, str]:
     """If any of class_example, class_source, or class_sutta is present, all three must be present."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         example = sbs.class_example or ""
         source = sbs.class_source or ""
         sutta = sbs.class_sutta or ""
@@ -309,10 +325,9 @@ def check_sbs_example_consistency(
     Each set of 6 related fields must be fully populated if any one of them has a value.
     """
     results: list[str] = []
-    sbs_data = db_session.query(SBS).all()
-    exceptions = ["Trad", "Sri Lanka", "Thai", "MJG"]
+    exceptions = SUTTA_EXCEPTION_SOURCES
 
-    for sbs in sbs_data:
+    for sbs in _sbs_rows(db_session):
         # Check set 1
         set1 = [
             sbs.sbs_source_1,
@@ -370,30 +385,14 @@ def check_sbs_example_consistency(
 
 
 def check_pat_consistency(db_session: Session) -> tuple[str, str | None, int, str]:
-    """Patimokkha consistency rules."""
+    """All three Pātimokkha fields are empty, or all are filled and the source has "VIN PAT"."""
     results: list[str] = []
-    exceptions_count = 0
-    sbs_data = db_session.query(SBS).all()
-    for sbs in sbs_data:
-        if sbs.pat_source == "PAT":
-            exceptions_count += 1
+    for sbs in _sbs_rows(db_session):
+        if sbs.pat_source == "PAT":  # the example is still to be chosen
             continue
-        if (
-            (
-                sbs.pat_example
-                and "VIN PAT" not in sbs.pat_source
-                or "VIN PAT" in sbs.pat_source
-                and not sbs.pat_example
-            )
-            or any([sbs.pat_example, sbs.pat_source, sbs.pat_sutta])
-            and not all([sbs.pat_example, sbs.pat_source, sbs.pat_sutta])
-        ):
+        fields = [sbs.pat_example, sbs.pat_source, sbs.pat_sutta]
+        if any(fields) and not (all(fields) and "VIN PAT" in sbs.pat_source):
             results.append(str(sbs.id))
-
-    if exceptions_count > 0:
-        pr.amber(
-            f"Reminder: {exceptions_count} rows still do not have Pātimokkha examples, see issue #29"
-        )
 
     return (
         "pat_consistency",
@@ -411,7 +410,7 @@ def check_bold_tags_field(
 ) -> tuple[str, str | None, int, str]:
     """Check bold tags in one field."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         val = getattr(sbs, field)
         if val and ("<b>" not in val or "</b>" not in val):
             results.append(str(sbs.id))
@@ -483,29 +482,17 @@ def _check_example_all_fields(
     *,
     name: str,
     solution: str,
-    condition: Callable[[str, SBS], bool],
+    condition: Callable[[str], bool],
 ) -> tuple[str, str | None, int, str]:
-    """Run a condition across all 7 example fields. Condition is a callable(val, sbs) -> bool."""
+    """Run a condition across all 7 example fields."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         for field in EXAMPLE_FIELDS:
             val = getattr(sbs, field) or ""
-            if condition(val, sbs):
-                results.append(f"{sbs.id}/{field}")
+            if condition(val):
+                results.append(str(sbs.id))
                 break
     return (name, regex_results(results), len(results), solution)
-
-
-def check_example_space_before_comma(
-    db_session: Session,
-) -> tuple[str, str | None, int, str]:
-    """Detect space before comma across all example fields."""
-    return _check_example_all_fields(
-        db_session,
-        name="example_space_before_comma",
-        condition=lambda v, s: " ," in v,
-        solution="remove space before comma across all example fields",
-    )
 
 
 def check_example_space_before_fullstop(
@@ -515,7 +502,7 @@ def check_example_space_before_fullstop(
     return _check_example_all_fields(
         db_session,
         name="example_space_before_fullstop",
-        condition=lambda v, s: " ." in v,
+        condition=lambda v: " ." in v,
         solution="remove space before fullstop across all example fields",
     )
 
@@ -527,44 +514,8 @@ def check_example_leading_trailing_whitespace(
     return _check_example_all_fields(
         db_session,
         name="example_leading_trailing_whitespace",
-        condition=lambda v, s: v != v.strip(),
+        condition=lambda v: v != v.strip(),
         solution="strip leading/trailing whitespace across all example fields",
-    )
-
-
-def check_example_capital_letter(
-    db_session: Session,
-) -> tuple[str, str | None, int, str]:
-    """Detect ASCII capital letters across all example fields."""
-    return _check_example_all_fields(
-        db_session,
-        name="example_capital_letter",
-        condition=lambda v, s: bool(re.search(r"[A-Z]", v)),
-        solution="lowercase ASCII capital letters across all example fields",
-    )
-
-
-def check_example_missing_bold_open(
-    db_session: Session,
-) -> tuple[str, str | None, int, str]:
-    """Detect non-empty fields missing <b>."""
-    return _check_example_all_fields(
-        db_session,
-        name="example_missing_bold_open",
-        condition=lambda v, s: bool(v) and "<b>" not in v,
-        solution="add <b> tag to example fields missing bold open",
-    )
-
-
-def check_example_missing_bold_close(
-    db_session: Session,
-) -> tuple[str, str | None, int, str]:
-    """Detect non-empty fields missing </b>."""
-    return _check_example_all_fields(
-        db_session,
-        name="example_missing_bold_close",
-        condition=lambda v, s: bool(v) and "</b>" not in v,
-        solution="add </b> tag to example fields missing bold close",
     )
 
 
@@ -589,34 +540,12 @@ SUTTA_FIELD_MAP: dict[str, str] = {
 }
 
 
-def check_example_missing_source(
-    db_session: Session,
-) -> tuple[str, str | None, int, str]:
-    """Detect example non-empty but source empty."""
-    results: list[str] = []
-    for sbs in db_session.query(SBS).all():
-        for example_field, source_field in SOURCE_TO_EXAMPLE.items():
-            if sbs.class_anki == 2:
-                continue
-            example = getattr(sbs, example_field) or ""
-            source = getattr(sbs, source_field) or ""
-            if example and not source:
-                results.append(str(sbs.id))
-                break
-    return (
-        "example_missing_source",
-        regex_results(results),
-        len(results),
-        "ensure source is present when example is non-empty",
-    )
-
-
 def check_example_missing_sutta(
     db_session: Session,
 ) -> tuple[str, str | None, int, str]:
     """Detect example non-empty, source not exempt, but sutta empty."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         if sbs.class_anki == 2:
             continue
         for example_field in EXAMPLE_FIELDS:
@@ -641,25 +570,20 @@ def check_example_missing_sutta(
 
 
 # ==== SOURCE VALIDATION ====
-# MARKER: add full-source validations below (issue #20)
 
 
 def check_discourses_source_prefix(
     db_session: Session,
 ) -> tuple[str, str | None, int, str]:
     """Check discourses source prefix."""
-    from tools.sbs_table_functions import sbs_category_list
-
     results: list[str] = []
     categories = [cat.lower() for cat in sbs_category_list]
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         if sbs.discourses_source:
             prefix = sbs.discourses_source.split(".")[0].lower()
             if prefix not in categories:
                 results.append(str(sbs.id))
 
-    if results:
-        pr.amber(f"Reminder: {len(results)} rows have invalid discourses prefix")
     return (
         "discourses_source_prefix",
         regex_results(results),
@@ -672,23 +596,17 @@ def check_discourses_source_full(
     db_session: Session,
 ) -> tuple[str, str | None, int, str]:
     """Check discourses source against full list."""
-    from tools.sbs_table_functions import list_of_discourses
-
     valid = set(list_of_discourses)
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         if sbs.discourses_source and sbs.discourses_source not in valid:
             results.append(str(sbs.id))
 
-    if results:
-        pr.amber(
-            f"Reminder: {len(results)} rows have invalid discourses source, see issue #47"
-        )
     return (
         "discourses_source_full",
         regex_results(results),
         len(results),
-        "ensure discourses_source matches entry in tools/sbs_table_functions.py:list_of_discourses",
+        "ensure discourses_source matches entry in tools/sbs_table_functions.py:list_of_discourses, see issue #47",
     )
 
 
@@ -697,7 +615,7 @@ def check_source_has_space_field(
 ) -> tuple[str, str | None, int, str]:
     """Check for spaces in source field."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         val = getattr(sbs, field) or ""
         if not val or " " not in val:
             continue
@@ -719,41 +637,39 @@ def check_dhp_source_consistency(
     db_session: Session,
 ) -> tuple[str, str | None, int, str]:
     """DHP source consistency."""
-    results: list[str] = []
-    data = db_session.query(DpdHeadword).outerjoin(SBS).all()
-    for headword in data:
-        if not headword.meaning_1:
-            continue
-        has_dhp_source = re.search(r"DHP\d+", headword.source_1) or re.search(
-            r"DHP\d+", headword.source_2
+    dhp = re.compile(r"DHP\d+")
+    data = (
+        db_session.query(
+            DpdHeadword.id, DpdHeadword.source_1, DpdHeadword.source_2, SBS.dhp_source
         )
-        if has_dhp_source and (not headword.sbs or not headword.sbs.dhp_source):
-            results.append(str(headword.id))
-
-    if results:
-        pr.amber(
-            f"Reminder: {len(results)} rows still do not have DHP examples consider running scripts/change_in_db/dhp_examples_copy.py"
-        )
+        .outerjoin(SBS)
+        .filter(DpdHeadword.meaning_1 != "")
+        .all()
+    )
+    results = [
+        str(headword_id)
+        for headword_id, source_1, source_2, dhp_source in data
+        if not dhp_source and (dhp.search(source_1) or dhp.search(source_2))
+    ]
     return (
         "dhp_source_consistency",
         regex_results(results),
         len(results),
-        "ensure dhp_source is present if headword has DHP source",
+        "ensure dhp_source is present if headword has DHP source, consider running scripts/change_in_db/dhp_examples_copy.py",
     )
 
 
 def check_sbs_index_mapping(db_session: Session) -> tuple[str, str | None, int, str]:
     """Check sbs_index.csv mapping."""
-    from tools.sbs_table_functions import SBS_table_tools
-
     sbs_tools = SBS_table_tools()
     try:
         valid_mappings = sbs_tools.load_valid_mappings()
-    except Exception as e:  # noqa: BLE001
-        return "sbs_index_mapping", None, 0, f"Error: {e}"
+    except (OSError, KeyError, ValueError) as e:
+        solution = f"repair sbs_index.csv, it cannot be read: {type(e).__name__}: {e}"
+        return "sbs_index_mapping", None, 1, solution
 
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         if (
             sbs.sbs_chant_pali_1
             and (
@@ -787,17 +703,13 @@ def check_class_anki_consistency(
 ) -> tuple[str, str | None, int, str]:
     """Check class_anki consistency."""
     results: list[str] = []
-    for sbs in db_session.query(SBS).all():
-        if (sbs.class_example and not sbs.class_anki) or (
-            not sbs.class_example and sbs.class_anki
-        ):
-            if not (not sbs.class_example and str(sbs.class_anki) == "1"):
-                results.append(str(sbs.id))
-        elif (
-            sbs.class_anki
-            and str(sbs.class_anki) != "1"
-            and (not sbs.class_example or not sbs.class_example_translation)
-        ):
+    for sbs in _sbs_rows(db_session):
+        if str(sbs.class_anki) == "1":  # needs neither example nor translation
+            continue
+        complete = (
+            sbs.class_example and sbs.class_anki and sbs.class_example_translation
+        )
+        if (sbs.class_example or sbs.class_anki) and not complete:
             results.append(str(sbs.id))
     return (
         "class_anki_consistency",
@@ -812,7 +724,7 @@ def check_class_translation_uniqueness(
 ) -> tuple[str, str | None, int, str]:
     """Check class translation uniqueness."""
     translation_map = {}
-    for sbs in db_session.query(SBS).all():
+    for sbs in _sbs_rows(db_session):
         if sbs.class_example_translation:
             tr = sbs.class_example_translation.strip()
             if tr not in translation_map:

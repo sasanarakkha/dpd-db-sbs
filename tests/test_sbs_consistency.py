@@ -6,8 +6,11 @@ defined in db_tests/sbs_consistency_tests.py using an in-memory database and moc
 
 import pytest
 import re
+from itertools import product
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch, mock_open
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from db.models import Base, DpdHeadword, SBS
 from db_tests.sbs_consistency_tests import (
@@ -28,6 +31,8 @@ from db_tests.sbs_consistency_tests import (
     check_example_capital_letters,
     check_example_spacing,
     check_class_translation_uniqueness,
+    check_example_leading_trailing_whitespace,
+    check_example_space_before_fullstop,
     run_sbs_consistency_tests,
 )
 
@@ -246,7 +251,8 @@ def test_discourses_source_full_logic(in_memory_db, capsys: pytest.CaptureFixtur
     # Note: MN107 and SN12.1 are in tools.sbs_table_functions.list_of_discourses
     assert count == 1
     assert_regex_match(r"2", results)
-    assert "issue #47" in capsys.readouterr().out
+    assert "issue #47" in solution
+    assert capsys.readouterr().out == ""
 
 
 def test_source_has_space_logic(in_memory_db):
@@ -547,3 +553,235 @@ def test_run_returns_exit_code(in_memory_db):
 
             exit_code = run_sbs_consistency_tests()
             assert exit_code == 1
+
+
+SBS_INDEX = (
+    "index\tpali_chant\tenglish_chant\tchapter\tlink\n1\tPali1\tEng1\tChap1\tlink1\n"
+)
+
+CHANT_1 = {
+    "sbs_chant_pali_1": "Pali1",
+    "sbs_chant_eng_1": "Eng1",
+    "sbs_chapter_1": "Chap1",
+}
+CHANT_2 = {
+    "sbs_chant_pali_2": "Pali1",
+    "sbs_chant_eng_2": "Eng1",
+    "sbs_chapter_2": "Chap1",
+}
+
+# example field: (source field, the other values of a complete and correct row)
+COMPLETE_ROWS: dict[str, tuple[str, dict[str, str | int]]] = {
+    "sbs_example_1": (
+        "sbs_source_1",
+        {"sbs_source_1": "DN1", "sbs_sutta_1": "su", **CHANT_1},
+    ),
+    "sbs_example_2": (
+        "sbs_source_2",
+        {"sbs_source_2": "DN1", "sbs_sutta_2": "su", **CHANT_2},
+    ),
+    "dhp_example": ("dhp_source", {"dhp_source": "DHP1", "dhp_sutta": "su"}),
+    "pat_example": ("pat_source", {"pat_source": "VIN PAT PA1", "pat_sutta": "su"}),
+    "vib_example": ("vib_source", {"vib_source": "VIN1", "vib_sutta": "su"}),
+    "class_example": (
+        "class_source",
+        {
+            "class_source": "DN1",
+            "class_sutta": "su",
+            "class_anki": 3,
+            "class_example_translation": "translation",
+        },
+    ),
+    "discourses_example": (
+        "discourses_source",
+        {"discourses_source": "SN12.1", "discourses_sutta": "su"},
+    ),
+}
+
+GOOD_EXAMPLE = "<b>evaṃ</b> me sutaṃ"
+
+
+def run_whole_check(session, index_path: Path) -> int:
+    """Run all checks on the given database and sbs_index.csv."""
+    with (
+        patch("db_tests.sbs_consistency_tests.get_db_session", return_value=session),
+        patch("db_tests.sbs_consistency_tests.ProjectPaths"),
+        patch(
+            "tools.sbs_table_functions._paths",
+            return_value=SimpleNamespace(sbs_index_path=index_path),
+        ),
+    ):
+        return run_sbs_consistency_tests()
+
+
+@pytest.fixture
+def index_path(tmp_path: Path) -> Path:
+    path = tmp_path / "sbs_index.csv"
+    path.write_text(SBS_INDEX, encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("field", list(COMPLETE_ROWS))
+@pytest.mark.parametrize(
+    ("fault", "example", "exit_code"),
+    [
+        ("none", GOOD_EXAMPLE, 0),
+        ("space before comma", "<b>evaṃ</b> me , sutaṃ", 1),
+        ("capital letter", "<b>evaṃ</b> Me sutaṃ", 1),
+        ("no bold open", "evaṃ</b> me sutaṃ", 1),
+        ("no bold close", "<b>evaṃ me sutaṃ", 1),
+        ("no source", GOOD_EXAMPLE, 1),
+    ],
+)
+def test_whole_run_finds_every_fault_in_an_example(
+    in_memory_db,
+    index_path: Path,
+    field: str,
+    fault: str,
+    example: str,
+    exit_code: int,
+) -> None:
+    source_field, values = COMPLETE_ROWS[field]
+    row = {**values, field: example}
+    if fault == "no source":
+        row[source_field] = ""
+    in_memory_db.add(SBS(id=1, **row))
+    in_memory_db.commit()
+
+    assert run_whole_check(in_memory_db, index_path) == exit_code
+
+
+@pytest.mark.parametrize(
+    ("index_text", "error"),
+    [
+        (None, "FileNotFoundError"),
+        ("index\tenglish_chant\tchapter\n1\tEng1\tChap1\n", "KeyError"),
+    ],
+)
+def test_unreadable_sbs_index(
+    in_memory_db, tmp_path: Path, index_text: str | None, error: str
+) -> None:
+    path = tmp_path / "sbs_index.csv"
+    if index_text is not None:
+        path.write_text(index_text, encoding="utf-8")
+
+    with patch(
+        "tools.sbs_table_functions._paths",
+        return_value=SimpleNamespace(sbs_index_path=path),
+    ):
+        _, _, count, solution = check_sbs_index_mapping(in_memory_db)
+
+    assert count == 1
+    assert error in solution
+    assert run_whole_check(in_memory_db, path) == 1
+
+
+@pytest.mark.parametrize(
+    ("check", "example"),
+    [
+        (check_example_space_before_fullstop, "<b>a</b> .x"),
+        (check_example_leading_trailing_whitespace, "<b>a</b> "),
+    ],
+)
+def test_search_text_of_all_example_fields(in_memory_db, check, example: str) -> None:
+    in_memory_db.add(SBS(id=7, dhp_example=example))
+    in_memory_db.commit()
+
+    _, results, count, _ = check(in_memory_db)
+
+    assert count == 1
+    assert results == "/\\b(7)\\b/"
+
+
+def test_pat_reminder_in_the_whole_run(
+    in_memory_db, index_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    in_memory_db.add(SBS(id=1, pat_source="PAT"))
+    in_memory_db.commit()
+
+    assert run_whole_check(in_memory_db, index_path) == 0
+
+    output = capsys.readouterr().out
+    assert re.search(r"pat consistency[^\n]*\b0\b[^\n]*\n\s*Reminder: 1 rows", output)
+
+
+def test_dhp_source_without_meaning_is_not_reported(in_memory_db) -> None:
+    in_memory_db.add(DpdHeadword(id=1, lemma_1="l1", source_1="DHP100", meaning_1=""))
+    in_memory_db.commit()
+
+    assert check_dhp_source_consistency(in_memory_db)[2] == 0
+
+
+def test_pat_consistency_all_combinations(in_memory_db) -> None:
+    combinations = list(product(["", "ex"], ["", "VIN PAT", "PAT", "DN1"], ["", "su"]))
+    for number, (example, source, sutta) in enumerate(combinations, start=1):
+        in_memory_db.add(
+            SBS(id=number, pat_example=example, pat_source=source, pat_sutta=sutta)
+        )
+    in_memory_db.commit()
+
+    _, results, count, _ = check_pat_consistency(in_memory_db)
+
+    assert results is not None
+    flagged = {int(number) for number in re.findall(r"\d+", results)}
+    accepted = [c for n, c in enumerate(combinations, start=1) if n not in flagged]
+    assert accepted == [
+        ("", "", ""),
+        ("", "PAT", ""),
+        ("", "PAT", "su"),
+        ("ex", "VIN PAT", "su"),
+        ("ex", "PAT", ""),
+        ("ex", "PAT", "su"),
+    ]
+    assert count == len(combinations) - len(accepted)
+
+
+def test_class_anki_consistency_all_combinations(in_memory_db) -> None:
+    combinations = list(product(["", "ex"], ["", "tr"], [0, 1, 2, 3]))
+    for number, (example, translation, anki) in enumerate(combinations, start=1):
+        in_memory_db.add(
+            SBS(
+                id=number,
+                class_example=example,
+                class_example_translation=translation,
+                class_anki=anki,
+            )
+        )
+    in_memory_db.commit()
+
+    _, results, count, _ = check_class_anki_consistency(in_memory_db)
+
+    assert results is not None
+    flagged = {int(number) for number in re.findall(r"\d+", results)}
+    assert [c for n, c in enumerate(combinations, start=1) if n in flagged] == [
+        ("", "", 2),
+        ("", "", 3),
+        ("", "tr", 2),
+        ("", "tr", 3),
+        ("ex", "", 0),
+        ("ex", "", 2),
+        ("ex", "", 3),
+        ("ex", "tr", 0),
+    ]
+    assert count == 8
+
+
+def count_sbs_reads(session, index_path: Path) -> int:
+    """Count the SELECT statements of a whole run that read the table sbs."""
+    reads: list[str] = []
+
+    def record(conn, cursor, statement, parameters, context, executemany) -> None:
+        sql = " ".join(statement.split())
+        if sql.startswith("SELECT") and re.search(r"(FROM|JOIN) sbs\b", sql):
+            reads.append(sql)
+
+    event.listen(session.get_bind(), "before_cursor_execute", record)
+    assert run_whole_check(session, index_path) == 0
+    return len(reads)
+
+
+def test_whole_run_reads_of_the_table_sbs(in_memory_db, index_path: Path) -> None:
+    in_memory_db.add(SBS(id=1, pat_source="PAT"))
+    in_memory_db.commit()
+
+    assert 1 <= count_sbs_reads(in_memory_db, index_path) <= 3
