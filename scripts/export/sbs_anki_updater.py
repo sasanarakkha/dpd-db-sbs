@@ -769,7 +769,8 @@ def run_pipeline(skip_collection: bool = False) -> bool:
         if len(leftovers) > MAX_LEFTOVER_NOTES:
             pr.red(
                 f"Aborting before collection update: {len(leftovers)} notes have an id that is not in the database, "
-                f"more than {MAX_LEFTOVER_NOTES}. The collection was not changed."
+                f"more than {MAX_LEFTOVER_NOTES}. The collection was not changed. "
+                "If these words were deleted on purpose, raise MAX_LEFTOVER_NOTES for one run."
             )
             for item in leftovers:
                 pr.amber(_describe_note(item))

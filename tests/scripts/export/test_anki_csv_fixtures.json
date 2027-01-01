@@ -1,10 +1,4 @@
 {
-  "get_common_root_examples": {
-    "empty": "",
-    "no_main_verb": "kara, gaccha",
-    "with_main_verb": "kara, passa",
-    "single": "kara"
-  },
   "join": {
     "empty": "",
     "single": "hello",

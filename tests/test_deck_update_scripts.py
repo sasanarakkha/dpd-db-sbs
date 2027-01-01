@@ -20,6 +20,7 @@ STOPPING_CALLS = (
     "scripts/export/sbs_anki_apkg.py",
     "scripts/bash/move_class.sh",
     "scripts/bash/move_decks.sh",
+    "scripts/upload.sh",
 )
 
 # Both stubs use shell builtins only. The first one answers "y" to every question.
@@ -33,6 +34,10 @@ exit 0
 """
 FAKE_BASH = """#!/bin/sh
 printf 'bash %s\\n' "$*" >> "$HOME/calls.log"
+if [ -n "$FAIL_AT" ]; then
+    case "$*" in *"$FAIL_AT"*) exit 1 ;; esac
+fi
+exit 0
 """
 
 

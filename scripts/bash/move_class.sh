@@ -19,6 +19,16 @@ FILESRV_CSVS_DEST_DIR="$FILESRV_BASE_DEST_DIR/csvs"
 
 FAILURES=()
 
+# The folder copy leaves out the files with a header line; they are copied one by one, without it
+HEADER_EXCLUDES=(
+    --exclude '/common_roots.csv'
+    --exclude '/ru_common_roots.csv'
+    --exclude '/grammar/cl_sum_abbr.csv'
+    --exclude '/grammar/cl_sum_gramm.csv'
+    --exclude '/grammar/cl_sum_sandhi.csv'
+    --exclude '/grammar/ru_cl_sum_gramm.csv'
+)
+
 # Copies without a header line are made here, so that the source files keep theirs
 HEADERLESS_DIR="$(mktemp -d)"
 trap 'rm -rf "$HEADERLESS_DIR"' EXIT
@@ -64,7 +74,7 @@ safe_copy_file() {
     return 0
 }
 
-# Helper function to copy directory contents (recursive)
+# Helper function to copy directory contents (recursive), without the files that have a header line
 safe_copy_dir_contents() {
     local src_dir="$1"
     local dest_dir="$2"
@@ -89,7 +99,7 @@ safe_copy_dir_contents() {
     # --times: preserve modification times
     # --no-perms, --no-owner, --no-group: avoid permission issues on network shares
     # The trailing slash on "${src_dir}/" ensures rsync copies the *contents* of the source directory.
-    if ! rsync -r --times --no-perms --no-owner --no-group --exclude '.DS_Store' "${src_dir}/" "$dest_dir/"; then
+    if ! rsync -r --times --no-perms --no-owner --no-group --exclude '.DS_Store' "${HEADER_EXCLUDES[@]}" "${src_dir}/" "$dest_dir/"; then
         uv run "$ASK_PY" -p -c red "Error: Failed to copy contents of '$src_dir' to '$dest_dir'."
         FAILURES+=("$src_dir/ → $dest_dir/")
         return 1
@@ -125,7 +135,7 @@ safe_copy_file "suttas_advanced_pali_class.apkg" "$FILESRV_BASE_DEST_DIR/Suttas 
 uv run "$ASK_PY" -p "--- Processing CSV files ---"
 # Copy all files and subdirectories from pali_class source to fileserver csvs destination
 safe_copy_dir_contents "$PALI_CLASS_CSVS_SRC_DIR" "$FILESRV_CSVS_DEST_DIR" || true
-# Six of them have a header line: copy these again without it
+# These six have a header line: copy them without it
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/common_roots.csv" "$FILESRV_CSVS_DEST_DIR/common_roots.csv" no-header || true
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/ru_common_roots.csv" "$FILESRV_CSVS_DEST_DIR/ru_common_roots.csv" no-header || true
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_abbr.csv" "$FILESRV_CSVS_DEST_DIR/grammar/cl_sum_abbr.csv" no-header || true

@@ -42,13 +42,6 @@ from tools.sbs_table_functions import recalculate_all_sbs_indices
 current_date = datetime.datetime.now(datetime.UTC).date().strftime("%m-%d")
 
 
-def get_common_root_examples(root_example: str, main_verb: str) -> str:
-    """Get comma-separated root examples, excluding the main verb."""
-    examples = [example.strip() for example in root_example.split(",")]
-    examples = [example for example in examples if example and example != main_verb]
-    return ", ".join(examples)
-
-
 _FOLD_TABLE = str.maketrans("āīūṭḍṇḷṃñṅ", "aiutdnlmnn")
 
 

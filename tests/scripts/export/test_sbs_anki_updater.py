@@ -233,9 +233,8 @@ def test_grammar_note_with_a_foreign_id_stays(monkeypatch: pytest.MonkeyPatch) -
 def test_too_many_leftover_notes_stop_the_update(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    limit = sbs_anki_updater.MAX_LEFTOVER_NOTES
-    notes = {str(number): ["Пали Словарь"] for number in range(2, limit + 3)}
-    assert len(notes) == limit + 1
+    notes = {str(number): ["Пали Словарь"] for number in range(2, 23)}
+    assert len(notes) == 21
     ok, col, update_from_db = _run_with_notes(monkeypatch, notes)
     assert not ok
     col.remove_notes.assert_not_called()

@@ -20,19 +20,6 @@ FIXTURE_PATH = Path(__file__).parent / "test_anki_csv_fixtures.json"
 FIXTURES: dict = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 
 
-def test_get_common_root_examples_fixtures() -> None:
-    """Compare all fixture cases against actual function output."""
-    cases = {
-        "empty": ("", ""),
-        "no_main_verb": ("kara, gaccha", ""),
-        "with_main_verb": ("kara, gaccha, passa", "gaccha"),
-        "single": ("kara", "gaccha"),
-    }
-    for key, (root_example, main_verb) in cases.items():
-        expected = FIXTURES["get_common_root_examples"][key]
-        assert anki_csv.get_common_root_examples(root_example, main_verb) == expected
-
-
 def test_join() -> None:
     cases = FIXTURES["join"]
     for key, args in _join_args().items():
@@ -48,12 +35,6 @@ def _join_args():
         "with_none": ("foo", None, "baz"),
         "all_none": (None, None),
     }
-
-
-def test_join_fixtures() -> None:
-    cases = FIXTURES["join"]
-    for key, args in _join_args().items():
-        assert anki_csv.join(*args) == cases[key]
 
 
 def test_none_to_empty() -> None:
@@ -644,3 +625,56 @@ def test_recalculation_of_sbs_index_raises_after_a_rollback() -> None:
     with pytest.raises(RuntimeError, match="database is locked"):
         recalculate_all_sbs_indices(session, [])
     session.rollback.assert_called_once()
+
+
+@pytest.mark.parametrize("slug", ["roots_pali_class", "phonetic_changes_pali_class"])
+def test_root_and_phonetic_decks_have_a_second_example(slug: str) -> None:
+    headword = _blank_headword(
+        class_example="evaṃ me sutaṃ",
+        dhp_source="DHP1",
+        dhp_sutta="yamakavaggo",
+        dhp_example="manopubbaṅgamā dhammā",
+    )
+    values = _deck_values(slug, headword, "source_2", "sutta_2", "example_2")
+    assert values == ["DHP1", "yamakavaggo", "manopubbaṅgamā dhammā"]
+
+
+def test_only_the_sbs_csv_ends_with_the_chants_as_tags(tmp_path: Path) -> None:
+    headword = _blank_headword(
+        sbs_index=1, sbs_chant_pali_1="Ratana-sutta", sbs_chant_pali_2="Jaya Gāthā"
+    )
+    anki_csv.deck_csvs(_csv_paths(tmp_path), [headword], [])
+    [sbs_row] = _csv_lines(tmp_path / "anki_sbs.csv")
+    [dps_row] = _csv_lines(tmp_path / "anki_dps.csv")
+    assert sbs_row[-1] == "Ratana-sutta Jaya-Gāthā"
+    assert len(sbs_row) == len(anki_csv.deck_columns("SBS Pali-English Vocab"))
+    assert len(dps_row) == len(anki_csv.deck_columns("Пали Словарь")) - 1
+
+
+def test_dhp_csv_is_in_the_order_of_the_verses(tmp_path: Path) -> None:
+    headwords = [_blank_headword(dhp_source=f"DHP{n}") for n in (10, 2, 1)]
+    for headword, word_id in zip(headwords, (10, 2, 1), strict=True):
+        headword.id = word_id
+    anki_csv.deck_csvs(_csv_paths(tmp_path), headwords, [])
+    rows = _csv_lines(tmp_path / "anki_dhp.csv")
+    assert [row[0] for row in rows] == ["1", "2", "10"]
+
+
+def test_main_recalculates_sbs_index_before_the_first_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(anki_csv, "get_db_session", MagicMock())
+    monkeypatch.setattr(anki_csv, "DPSPaths", MagicMock())
+    for name in (
+        "recalculate_all_sbs_indices",
+        "deck_csvs",
+        "native",
+        "common_roots",
+    ):
+        monkeypatch.setattr(
+            anki_csv, name, lambda *_args, called=name: calls.append(called)
+        )
+    anki_csv.main()
+    assert calls[0] == "recalculate_all_sbs_indices"
+    assert len(calls) == 4

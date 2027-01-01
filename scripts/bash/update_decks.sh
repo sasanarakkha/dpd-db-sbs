@@ -105,7 +105,7 @@ fi
 
 response=$(uv run python "$PROJECT_DIR/tools/ask.py" "need to push all on GitHub?") || exit 1
 if [[ $response == "y" ]]; then
-    bash "$STUDY_TOOLS_DIR/scripts/upload.sh"
+    bash "$STUDY_TOOLS_DIR/scripts/upload.sh" || exit 1
 fi
 
 uv run "$PROJECT_DIR/tools/ask.py" --print -c green "what have to be done has been done!"

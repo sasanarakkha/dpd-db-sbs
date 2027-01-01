@@ -196,3 +196,18 @@ def test_move_decks_reports_a_missing_file(home: Path, missing: str) -> None:
     assert all(missing in line for line in red[1:])
     assert (home / TEMP_PUSH / "sbs-rus.csv").exists()
     assert (home / TEMP_PUSH / "vibhanga.apkg").exists()
+
+
+def test_no_file_with_a_header_line_stays_on_the_file_server(home: Path) -> None:
+    """If the header line cannot be removed, the file must not be there at all."""
+    _write_class_sources(home)
+    fake_tail = home / "bin" / "tail"
+    fake_tail.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    fake_tail.chmod(0o755)
+
+    red = _run("move_class.sh", home, exit_code=1)
+
+    assert any("common_roots.csv" in line for line in red)
+    csvs = home / CLASS_FILESRV / "csvs"
+    copied = {str(path.relative_to(csvs)) for path in csvs.rglob("*.csv")}
+    assert copied == set(CLASS_PLAIN_FILES)
