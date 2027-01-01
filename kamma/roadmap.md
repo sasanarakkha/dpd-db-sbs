@@ -61,8 +61,6 @@ on Opus.
 
 ## Small steps
 
-- `/translate`, operation 1, on Sonnet: 903 Russian words wait, 74 of them with an empty row. Not between 01:00-04:00 and 06:00-10:00 UTC
-  on weekdays (full price).
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (level 1: `/kamma:quick`, on
   Sonnet; a miss shows at once) (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.

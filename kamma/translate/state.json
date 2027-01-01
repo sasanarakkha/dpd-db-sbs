@@ -1,8 +1,8 @@
 {
   "last_op": "check",
   "totals": {
-    "generated": 5204,
-    "checked": 46253
+    "generated": 6107,
+    "checked": 47020
   },
   "last_audit": {
     "field": "ru_meaning_raw",

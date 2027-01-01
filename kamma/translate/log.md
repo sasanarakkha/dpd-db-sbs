@@ -1071,3 +1071,5 @@ Append-only. One line per session: `- <start ISO> → <end ISO> | op=… mode=�
 - 2026-07-08T22:39:08.755732+08:00 | op=check mode=meaning_raw_list lang=- chunk=50 attempted=24 ok=24
 - 2026-07-08T22:39:11.711041+08:00 | op=check mode=meaning_raw_list lang=- chunk=50 attempted=0 ok=0
 - 2026-11-16T18:55:25.226313+08:00 → 2026-11-16T18:55:26.092153+08:00 | op=4 mode=ai lang=ru chunks=0 attempted=1 ok=0 field=ru_meaning_raw exit=0
+- 2027-01-01T18:58:15.073173+08:00 → 2027-01-01T19:07:38.598990+08:00 | op=generate mode=meaning lang=ru chunks=20 attempted=903 ok=903 exit=0
+- 2027-01-01T19:08:58.697922+08:00 → 2027-01-01T19:20:25.071220+08:00 | op=check mode=meaning_raw_list lang=- chunks=17 attempted=767 ok=767 exit=0
