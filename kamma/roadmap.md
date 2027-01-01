@@ -6,10 +6,6 @@ finished.
 **To start a thread marked "Not approved":** read it, tell the agent it is approved, and the agent removes the marker from
 `spec.md` and `plan.md`. Finish each thread with `/kamma:3-review`, then `/kamma:4-finalize`. One thread at a time.
 
-| Order | Thread | What | Skill | Waits for |
-| --- | --- | --- | --- | --- |
-| 1 | `20261223_epitaka-ru` | Russian DPD in ePitaka (#52) | `/kamma:2-do` | a decision: the owner doubts that it is needed (2026-12-31) |
-
 Finished: `kamma/archive/20261231_improve_audit_first/` (the skill `/pipeline-improvement`), 2027-01-01.
 
 Finished: `kamma/archive/20261231_copy_less_upstream/` (rest of #65: path files and Anki rows; the DPS GUI part was
