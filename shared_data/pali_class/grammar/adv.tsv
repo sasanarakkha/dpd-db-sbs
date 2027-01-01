@@ -9,9 +9,9 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 2107	ajjhattaṃ	ind, adv<br>acc sg	ajjhatta	internally; inwardly; personally		grammar	ind	внутренне; внутри; лично
 2108	tatiyaṃ	ind, adv<br>acc sg	tatiya	third time		grammar	ind	третий раз
 2109	ṭhānaṃ	ind, adv<br>acc sg	ṭhāna	it is possible; it is likely; lit. place		grammar	ind	возможно; вероятно; буквально: место
-21210	catutthaṃ	ind, adv<br>acc sg	catuttha	for a fourth time		grammar	ind	в четвертый раз
+21210	catutthaṃ	ind, adv<br>acc sg	catuttha	for a fourth time		grammar	ind	в четвёртый раз
 212121	sabbaṃ	ind, adv<br>acc sg	sabba	completely; altogether		grammar	ind	полностью; всецело
-21212	kira	ind, adv	kila	really; truly; definitely		grammar	ind	действительно; по-настоящему; определенно
+21212	kira	ind, adv	kila	really; truly; definitely		grammar	ind	действительно; по-настоящему; определённо
 21213	sayaṃ	ind, adv	"sa + [y] + a + aṃ
 saya + aṃ"	by one’s own; oneself; one’s own		grammar	ind	по своему; сам; по своему
 21214	aññatra	ind, adv	añña + tra	elsewhere (from); away (from); in another place (from)		grammar	ind	в другом месте (от); вдали (от); в другом месте (от)
@@ -30,7 +30,7 @@ saya + aṃ"	by one’s own; oneself; one’s own		grammar	ind	по своему
 2127	sakkā	ind, adv<br>interr	sakkoti	it is possible (to); one is able (to)		grammar	ind	это возможно (сделать); кто-то способен (сделать)
 2128	aññathā	ind, adv	añña + thā	differently; otherwise		grammar	ind	иначе; в противном случае
 2129	tiriyaṃ	ind, adv<br>acc sg	tiriya	across		grammar	ind	через
-2130	khalu	ind, adv<br>emph		certainly not; definitely not		grammar	ind	Конечно, нет; определенно нет
+2130	khalu	ind, adv<br>emph		certainly not; definitely not		grammar	ind	Конечно, нет; определённо нет
 21321	dūre	ind, adv<br>loc sg	dūra	at a distance; from afar		grammar	ind	на расстоянии; издалека
 2132	amutra	ind, adv	amu + tra	there; in such-and-such a place		grammar	ind	там; в таком-то месте
 2133	kallaṃ	ind, adv<br>acc sg	kalla	it is suitable (to); it is proper (to); it is fit (for) ; lit. healthy		grammar	ind	подходит (для); уместно (для); пригодно (для); буквально: здоровый
@@ -39,8 +39,8 @@ saya + aṃ"	by one’s own; oneself; one’s own		grammar	ind	по своему
 2136	ciraṃ	ind, adv<br>acc sg	cira	for a long time		grammar	ind	надолго
 2137	dūrato	ind, adv<br>abl sg	dūra	from far away; from afar		grammar	ind	издалека; издалека
 2138	majjhe	ind, adv<br>loc sg	majjha	in the present; lit. in the middle		grammar	ind	в настоящем времени; букв. посередине
-2139	divasaṃ	ind, adv<br>acc sg	divasa	by day; during the day; for a day		grammar	ind	днем; в течение дня; на один день
-2140	yebhuyyena	ind, adv<br>instr sg	yebhuyya	mostly; almost all; more or less; generally; largely; by and large; for the most part		grammar	ind	в основном; почти все; более или менее; в целом; в значительной степени; в целом; по большей части
+2139	divasaṃ	ind, adv<br>acc sg	divasa	by day; during the day; for a day		grammar	ind	днём; в течение дня; на один день
+2140	yebhuyyena	ind, adv<br>instr sg	yebhuyya	mostly; almost all; more or less; generally; largely; by and large; for the most part		grammar	ind	в основном; почти всё; более или менее; в целом; в значительной степени; в целом; по большей части
 21421	adho	ind, adv	adhaḥ	downwards (from)		grammar	ind	вниз (от)
 2142	bahudhā	ind, adv	bahu + dhā	in many ways; in many forms		grammar	ind	многими способами; во многих формах
 2143	piṭṭhito	ind, adv<br>abl sg	piṭṭhi	backwards; lit. from behind		grammar	ind	назад; букв. сзади

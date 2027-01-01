@@ -1,10 +1,10 @@
 id	pali	gramma	of	eng	related	decl-con	pattern	native
-4400	catutthiṃ	fem acc sg	catuttha	fourth (one)		declension	a-ordin	четвертый (один)
+4400	catutthiṃ	fem acc sg	catuttha	fourth (one)		declension	a-ordin	четвёртый (один)
 44044	chaṭṭhīnaṃ	fem dat pl<br>fem gen pl	chaṭṭha	for sixth (ones)<br>of sixth (ones)		declension	a-ordin	для шестых (единиц)<br>шестых (единиц)
-4404	catutthiyā	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	catuttha	with fourth (one)<br>for fourth (one)<br>from fourth (one)<br>of fourth (one)<br>in fourth (one)		declension	a-ordin	с четвертым (одним)<br>для четвертого (одного)<br>из четвертого (одного)<br>четвертого (одного)<br>в четвертом (одном)
+4404	catutthiyā	fem instr sg<br>fem dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	catuttha	with fourth (one)<br>for fourth (one)<br>from fourth (one)<br>of fourth (one)<br>in fourth (one)		declension	a-ordin	с четвёртым (одним)<br>для четвёртого (одного)<br>из четвёртого (одного)<br>четвёртого (одного)<br>в четвёртом (одном)
 4406	chaṭṭhīsu	fem loc pl	chaṭṭha	amongst sixth (ones)		declension	a-ordin	среди шестых (тех)
-4408	catutthiyaṃ	fem loc sg	catuttha	in fourth (one)	catutthiyā	declension	a-ordin	в четвертом (одном)
-44442	catutthī	fem nom sg & pl<br>fem acc pl<br>fem voc sg & pl	catuttha	fourth (one(s))<br>o fourth (one(s))!		declension	a-ordin	четвертый (один(ы))<br>о четвертый (один(ы))!
+4408	catutthiyaṃ	fem loc sg	catuttha	in fourth (one)	catutthiyā	declension	a-ordin	в четвёртом (одном)
+44442	catutthī	fem nom sg & pl<br>fem acc pl<br>fem voc sg & pl	catuttha	fourth (one(s))<br>o fourth (one(s))!		declension	a-ordin	четвёртый (один(ы))<br>о четвёртый (один(ы))!
 44440	pañcamiyo	fem nom pl<br>fem acc pl<br>fem voc pl	pañcama	fifth (ones)<br>o fifth (ones)!	pañcamī	declension	a-ordin	пятые (единицы)<br>о пятые (единицы)!
 4403	soḷasāhi	fem instr pl<br>fem abl pl	soḷasa	with sixteenth (ones)<br>from sixteenth (ones)		declension	a-ordin	с шестнадцатыми (единицами)<br>из шестнадцатых (единиц)
 4405	paṭhamāya	fem instr sg<br>masc & fem & nt dat sg<br>fem abl sg<br>fem gen sg<br>fem loc sg	paṭhama	with first (one)<br>for first (one)<br>from first (one)<br>of first (one)<br>in first (one)		declension	a-ordin	с первым (одним)<br>для первого (одного)<br>из первого (одного)<br>первого (одного)<br>в первом (одном)
@@ -26,4 +26,4 @@ id	pali	gramma	of	eng	related	decl-con	pattern	native
 4426	paṭhamaṃ	nt nom sg<br>masc & fem & nt acc sg	paṭhama	first (one)		declension	a-ordin	первый (один)
 44901	paṭhama	masc & nt voc sg	paṭhama	o first (one)!	paṭhamā	declension	a-ordin	о первый (один)!
 44902	catutthi	fem voc sg	catuttha	o fourth (one)!	catutthī	declension	a-ordin	о четвёртая (одна)!
-44903	catutthīhi	fem instr pl<br>fem abl pl	catuttha	with fourth (ones)<br>from fourth (ones)		declension	a-ordin	с четвертыми (одними)<br>из четвертых (одних)
+44903	catutthīhi	fem instr pl<br>fem abl pl	catuttha	with fourth (ones)<br>from fourth (ones)		declension	a-ordin	с четвёртыми (одними)<br>из четвёртых (одних)
