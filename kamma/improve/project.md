@@ -140,12 +140,14 @@ breaks our chain, suggest what we can do on our side.
    of `kamma/improve/log.md`:
    `<date> | project <name> | checked | <n> findings, by <your model name> | -`
 8. **Show the owner** a numbered list in plain English: what happens today, with an example, what it
-   costs, what you suggest, and how sure you are. Below it: what was not looked at, and how many
-   helpers ran. Then ask, in one line, with the answers that the list allows: "`yes` to all suggestions ·
-   `1 3` · `drop 2, <reason>` · `later 4`". Wait.
+   costs, what you suggest, and how sure you are. Below it: what was not looked at, how many helpers
+   ran, and how many drafts a `yes` makes, normally one. Then ask, in one line, with the answers that
+   the list allows: "`yes` to all suggestions · `1 3` · `drop 2, <reason>` · `later 4`". Wait.
 9. **Record the answers.**
-   - **approved:** small work becomes a file `kamma/drafts/<short-name>.md` for `/kamma:quick`, larger work
-     one for `/kamma:1-plan`: the need, the proof with its lines, the change, what is not checked. Add a row
+   - **approved:** as few drafts as reasonable, because a short list of threads gets done sooner: one file
+     `kamma/drafts/<short-name>.md` for the chain, in parts that can be committed one by one. Only unrelated work, or
+     work that would run for days, gets a draft of its own. A draft holds the need, the proof with its lines, the
+     change, and what is not checked; a small one is for `/kamma:quick`, a larger one for `/kamma:1-plan`. Add a row
      to the table below "At any time, they block nothing" in `kamma/roadmap.md`, with the path of the draft in
      the first column. Delete the line in `ideas.md`. Build nothing in this run.
    - **`drop`:** the line `<date> | project <name> | dropped | <the finding>: <reason> | -` in `log.md`. Delete the
