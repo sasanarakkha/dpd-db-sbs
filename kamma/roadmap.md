@@ -1,9 +1,10 @@
-# Open threads: what to run, in which order, with which skill
+# Roadmap: what to do next
 
 **Rule for this file** (from Kamma; add the project's own lines below)
 
 - It holds the order of work, small steps outside a thread, and the levels. Waits stay in each thread's `spec.md`
   and each draft. Delete finished lines; keep no history.
+- Never point into `kamma/archive/` for work: it is history only. Open work lives here, in a thread or in a draft.
 - Whoever finishes a step, or adds, finishes or removes a thread or draft, updates this file in the same change.
 - Each entry names its next command and model. A task without a plan also gets a level and what a miss would cost.
   The user can choose another.
@@ -22,7 +23,7 @@
 | 5 | `/kamma:1-plan`, strong, medium effort | Normal planning (the default) |
 | 6 | `/kamma:1-plan`, strong, high effort | Shared code or data writes, where a miss hides |
 | 7 | `/kamma:1-plan`, strong, highest effort | Extensive work |
-| 8 | `/kamma:1-plan-egm`, effort as the user chooses | A new design that is costly to undo |
+| 8 | `/kamma:1-plan-egm`, strong, effort as the user chooses | A new design that is costly to undo |
 
 **This project:**
 
@@ -50,11 +51,12 @@ No more full checks of the skill: the lessons and `/pipeline-improvement improve
 | Thread | What | Skill |
 | --- | --- | --- |
 | `20261116_ru-cognate` | Russian cognates (#10). | after the review `/kamma:2-do` on Sonnet (phase 8, which writes to the database, on Opus); start from its `handoff.md` |
-| `20261229_db_audit`, main part | Audit of the database by comparing related entries | Level 8: `/kamma:1-plan-egm`, to put the answers into the spec and plan the skill. A miss builds wrong judgements into a skill used on the database |
+| `20261229_db_audit`, main part | Audit of the database by comparing related entries | Level 8: `/kamma:1-plan-egm`, on Opus, to put the answers into the spec and plan the skill. A miss builds wrong judgements into a skill used on the database |
 | `20261223_auto_bold_examples` | Auto-bold the headword when an example is chosen | `/kamma:2-do`: phases 1-3, 5, 6 on Sonnet; phases 4 and 7 on Opus |
 | `20261223_analyzer-examples` | Find examples for missing words with the analyzer (a proposal) | Level 5: `/kamma:1-plan`, on Opus medium. A miss is fairly contained |
-| draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | Level 6: `/kamma:1-plan`, on Opus high or xhigh. A miss puts missing or wrong cards into a release, unnoticed |
+| draft `kamma/drafts/decks_chain_repairs.md` | One thread for the seven findings in the Anki deck chain, in four parts: missing words and examples, errors that nobody notices, vocabulary pages, each row built once. Parts 1 to 3 before the next deck release, part 4 before the rest of the audit | Level 6: `/kamma:1-plan`, on Opus high. A miss puts missing or wrong cards into a release, unnoticed |
 | draft `kamma/drafts/release_sync_review_questions.md` | Five unchecked CodeRabbit questions about the release, SBS export and sync code | Level 2, `/kamma:quick`, on Opus. A miss could stop a release or a sync, or publish a wrong file |
+| draft `kamma/drafts/upstream_small_faults.md` | Text about four small faults for upstream, not posted yet | owner only: post it or drop it |
 | no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order above | `/pipeline-improvement project`, on Opus, effort max |
 | no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (the first five are done), so that no script is polished that is merged or deleted later. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |
 
@@ -68,13 +70,10 @@ on Opus.
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (level 1: `/kamma:quick`, on
   Sonnet; a miss shows at once) (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.
-- When at least 10 upkeep events have happened since this system started, or earlier if the upstream owner answers in
-  https://github.com/bdhrs/kamma/issues/32 (on hold there since 2027-01-01, until our test is done): measure as
-  `kamma/archive/20270101_kamma-roadmap/spec.md` → "Measuring the upkeep" says, ask the
-  owner whether the levels and sending only this file helped, then update the issue and prepare the PR for Kamma.
-  Level 5: `/kamma:1-plan`, on Opus medium. A miss suggests something to Kamma that does not work.
-- `kamma/archive/20261231_small_fixes/upstream_text.md` is a text for upstream, not posted yet. Owner only: post it
-  or drop it.
+- After about 10 changes of this file since 2027-01-01 (a step, thread, draft or wait that started or ended), or when the
+  upstream owner answers in https://github.com/bdhrs/kamma/issues/32: measure whether agents keep this file up to date. In
+  the Kamma repo, run `/kamma:1-plan roadmap_upkeep_measurement`, on Opus medium (level 5). A miss suggests something to
+  Kamma that does not work.
 
 **New ideas:** ask an agent to add them to the thread that fits. Make a new draft only when none fits (`/kamma:draft`, on
 Sonnet). A single approved correction of a database entry needs no thread: use `/edit-db`, on Sonnet.
