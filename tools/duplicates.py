@@ -1,5 +1,7 @@
+"""Find values that stand more than once in a column of a TSV file."""
+
 import csv
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -22,8 +24,9 @@ def has_duplicate_values_in_column(
         - bool: True if duplicates are found, False otherwise.
         - list[str]: A list of the values that were found to be duplicates.
         - dict[str, list[int]]: A dictionary where keys are duplicate values and
-                                values are lists of line numbers (1-based, including header)
-                                where these duplicates occur.
+                                values are lists of the lines in the file (1-based,
+                                including header) where the rows with them begin.
+                                A row takes several lines if a cell has line breaks.
 
     Raises:
         FileNotFoundError: If tsv_path does not exist.
@@ -33,7 +36,6 @@ def has_duplicate_values_in_column(
     if not tsv_path.exists():
         raise FileNotFoundError(f"TSV file not found at: {tsv_path}")
 
-    values_seen: Counter[str] = Counter()
     line_numbers_for_values: dict[str, list[int]] = defaultdict(list)
     target_col_idx: int = -1
 
@@ -61,20 +63,15 @@ def has_duplicate_values_in_column(
         else:  # Should not happen if defaults are set, but as a safeguard
             raise ValueError("Either column_name or column_index must be specified.")
 
-        for line_num, row in enumerate(
-            reader, start=2
-        ):  # start=2 because header is line 1
-            if target_col_idx >= len(row):  # Handle short rows
-                continue
+        first_line = reader.line_num + 1
+        for row in reader:
+            if target_col_idx < len(row):  # short rows have no value to compare
+                line_numbers_for_values[row[target_col_idx]].append(first_line)
+            first_line = reader.line_num + 1
 
-            value = row[target_col_idx]
-            values_seen[value] += 1
-            line_numbers_for_values[value].append(line_num)
-
-    duplicate_values = [val for val, count in values_seen.items() if count > 1]
-
-    if not duplicate_values:
-        return False, [], {}
-
-    duplicate_lines = {val: line_numbers_for_values[val] for val in duplicate_values}
-    return True, duplicate_values, duplicate_lines
+    duplicate_lines = {
+        value: lines
+        for value, lines in line_numbers_for_values.items()
+        if len(lines) > 1
+    }
+    return bool(duplicate_lines), list(duplicate_lines), duplicate_lines
