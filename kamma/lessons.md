@@ -84,3 +84,5 @@
 - 2027-01-01 [BEHAVIOR] Queued pages for translation with notes taken from the English diff alone; the Russian pages have their own screenshots, which the notes invited a translator to replace.
 - 2027-01-01 [WORKFLOW] "Older than the English page" by last commit date missed two outdated Russian pages that had a later small edit; compare the content, not only the dates.
 - 2027-01-01 [POSITIVE] An independent reviewer that read the target pages found three major faults that tests and commit hooks could not see.
+- 2027-01-01 [BEHAVIOR] A translation queue note told the translator to change a Russian label that was already right; read the Russian lines each note changes.
+- 2027-01-01 [POSITIVE] An independent reviewer that read the target pages caught a wrong queue note after the implementer's own check passed it.

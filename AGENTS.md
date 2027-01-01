@@ -223,6 +223,7 @@ files.
 
 ## Project Principles
 - **Docs Sanctity:** `docs/` is upstream-only. Put local docs in `docs_rus/` or `kamma/`. For files in `docs/` that do not require translation, use the no-translate redirect pattern documented in `kamma/upstream_sync/guide.md`.
+- **Translation queue notes:** before a note in `docs_translation_queue.md` says what a Russian page lacks or must change, read the Russian lines and screenshots it is about; the English page or diff alone is not enough.
 - **Strict Parity:** For shadow copies, maintain strict logic parity with upstream. DO NOT introduce new solutions. Emulate upstream implementation exactly, only layering localized UI/data on top.
 - **Templates:** Use standard Jinja2 (`{{ var }}`, `{% if %}`). Legacy Mako syntax (`${var}`, `% if`) is STRICTLY prohibited in localized templates.
 - **Changes:** Must document tech stack changes in `kamma/tech.md` before implementation. Code changes must pass `uv run ruff check --fix` and `uv run ruff format`.

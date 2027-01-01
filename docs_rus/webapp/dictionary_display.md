@@ -22,16 +22,16 @@
 
 ![grammar dict](../pics/dpdict.net/dpdict_grammar_dict.png)
 
-### 5. Помощь и сокращения
+### 6. Помощь и сокращения
 
 ![help](../pics/dpdict.net/dpdict_help.png)
 
-### 6. Словарь с английского на Пали
+### 7. Словарь с английского на Пали
 
 ![epd](../pics/dpdict.net/dpdict_epd_dark.png#only-dark)
 ![epd](../pics/dpdict.net/dpdict_epd_light.png#only-light)
 
-### 7. Словарь с русского на Пали
+### 8. Словарь с русского на Пали
 
 ![epd](../pics/dpdict.net/dpdict_rpd.png)
 

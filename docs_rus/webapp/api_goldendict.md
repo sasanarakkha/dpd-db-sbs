@@ -28,11 +28,11 @@ As Link: unchecked\
 Name: www.ru.dpdict.net\
 Address: https://ru.dpdict.net/gd?search=%GDWORD%
 
-(1) Перейдите на вкладку **Словари**
+(4) Перейдите на вкладку **Словари**
 
 ![reorder dictionaries](../pics/dpdict.net/dpdict_api_gd_reorder_dictionaries.png)
 
-(2) Перетащите www.ru.dpdict.net в нужное вам место в списке
+(5) Перетащите www.ru.dpdict.net в нужное вам место в списке
 
 Вот и всё, настройка завершена!
 

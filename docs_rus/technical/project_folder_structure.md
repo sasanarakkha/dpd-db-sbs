@@ -141,7 +141,7 @@
 
 	- **variants/** Экспорт данных о вариантных чтениях.
 
-	- **webapp/** Веб-приложение на основе базы данных DPD и FastApi, размещённое на [www.dpdict.net](https://ru.dpdict.net){target="_blank"}
+	- **webapp/** Веб-приложение на основе базы данных DPD и FastApi, размещённое на [ru.dpdict.net](https://ru.dpdict.net){target="_blank"}
 
 	- **wxt_extension/** Экспорт DPD как кроссбраузерного расширения на фреймворке WXT.
 

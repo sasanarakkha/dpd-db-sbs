@@ -314,6 +314,19 @@ no-translate redirect). Items are checked off as translations land.
 - [ ] docs/install/dpd_app.md — English typo only, probably no Russian change. English diff: `git diff 7cfad24d0 HEAD -- docs/install/dpd_app.md`
 - [ ] docs/technical/use_db.md — clone depth, Python/uv paragraph, minimal and full dependency sections. English diff: `git diff 452054d45 HEAD -- docs/technical/use_db.md`
 - [ ] docs/contributing/code.md — English page largely rewritten; the Russian page is adapted for SBS, ask the owner before rewriting. English diff: `git diff 452054d45 HEAD -- docs/contributing/code.md`
+- [ ] docs/bibliography.md — Russian page behind (parity audit 2027-01-01): add Jones 2021, Karpik 2023 and the websites Digital Pāli Reader, GitHub, Sanskrit Grammarian, The Buddha's Words, Wikipedia, Wisdom Library; keep the extra Russian entries
+- [ ] docs/index.md — Russian page behind (parity audit 2027-01-01): the "more dictionaries" sentence says only «GoldenDict или MDict», add DictTango; keep the local paragraphs and links
+- [ ] docs/license.md — Russian page behind (parity audit 2027-01-01): wrong licence link: `by-nc/4.0/deed.ru` should be `by-nc-sa/4.0/deed.ru`
+- [ ] docs/other_dicts.md — Russian page behind (parity audit 2027-01-01): add the Apte Sanskrit-English Dictionary row to both tables, and "(Cologne)" to Monier Williams
+- [ ] docs/features/variants.md — Russian page behind (parity audit 2027-01-01): the page stops mid-sentence: finish the Levman sentence and add the section "Extraction of Variant Readings"
+- [ ] docs/goldendict/advanced.md — Russian page behind (parity audit 2027-01-01): add the **Match case** bullet and rewrite the Dark mode section (Dark Reader Mode); keep the `other_dicts.md` link and the diacritics bullet
+- [ ] docs/technical/dpd_headwords_table.md — Russian page behind (parity audit 2027-01-01): remove the rows the English page and `db/models.py` no longer have: `lemma_tts`, `source_link_1` (twice), `source_link_sutta`; keep the sasanarakkha link
+- [ ] docs/webapp/settings.md — Russian page behind (parity audit 2027-01-01): add "without closing others" to the sentence on opening a new button
+- [ ] docs/install/android_dicttango.md — Russian page behind (parity audit 2027-01-01): add the online/offline paragraph and the unzip screenshot, switch to the Russian screenshots in `docs_rus/pics/dicttango2/` (`github-mdict.png`, not `0_github.png`), remove the garbage at the end of the page and in the first Play Store link; ask the owner whether to keep Google Play/APKPure instead of the GitHub download; keep the RU release links and file names
+- [ ] docs/install/ios.md — Russian page behind (parity audit 2027-01-01): add the unzip step and say to move all unzipped files, not only the `.mdx`; the download is `ru-dpd-mdict.zip`; keep the RU release links
+- [ ] docs/install/mac.md — Russian page behind (parity audit 2027-01-01): replace the pinned GoldenDict v24.05.05 links with the latest release and `macOS-arm64.dmg`/`x86_64.dmg`, name `ru-dpd-goldendict.zip`; do not copy the English links labelled "GoldenDict NG Releases", which point to dpd-db
+- [ ] docs/install/win.md — Russian page behind (parity audit 2027-01-01): replace the pinned v24.05.05 installer with the latest release `Windows-installer.exe`, name `ru-dpd-goldendict.zip`, replace the «нажимите Пересканировать» sentence with the "Click OK" step and `ok.png`; keep the RU release links
+- [ ] docs/technical/style_guide_for_dpd_entries.md — the Russian page is still the English text (parity audit 2027-01-01); ask the owner whether to translate it
 <!-- Stage 1 prep appends items here, e.g.:
 - [x] docs/changelog.md  (no-translate — mostly Pali data; use redirect pattern)
 - [x] docs/technical/dpd_headwords_table.md  (full translation needed)
