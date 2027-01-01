@@ -21,6 +21,10 @@ This part needs Opus, effort medium. If you are a weaker model, say so and stop.
    - **done:** the fault is not there any more.
    - **drop:** the guide was clear and the run did not follow it, or the change would cost more than it
      helps. If the same thing comes back, the guide was not clear enough.
+
+   A line with `from <repo> <commit>` is a proposal of the other skill (`/pipeline-improvement` of `dpd-pali-courses` and
+   study-tools): `copy` is taken almost as it is, `adapt` needs thought. Read that commit there
+   (`git -C ../dpd-pali-courses show <commit>`), and test the change here like any other.
 4. **Show the owner** a numbered list and change nothing yet. For each cause: what went wrong, in plain
    English, and how often; the exact change; what gets better. Below it, the lessons that are done or
    that you would drop, each with the reason. Say that an approval covers the changes, their tests and
@@ -36,5 +40,13 @@ This part needs Opus, effort medium. If you are a weaker model, say so and stop.
 6. **Finish.** Delete the lines of the lessons that are changed, done or dropped. Those without an
    answer stay. Add what went wrong with the skill in this run. Commit, as two commands, `git add <files>` and
    `git commit -m "pipeline: improve the skill (<n> lessons)" -m "<changes; dropped lessons and why>" -- <files>`.
-   Name only your files. Report in one line for each change, show the output of `audit_status.py`, and
-   stop.
+   Name only your files.
+7. **Does this help the other skill?** Ask this for each change. If yes, add one line to
+   `../dpd-pali-courses/kamma/improve/lessons.md`, with the commit of step 6:
+
+   - `- <date>, from <repo> <commit>, copy: <what changed and why>` (take it almost as it is)
+   - `- <date>, from <repo> <commit>, adapt: <what changed and why>` (it needs thought)
+
+   Change nothing else there, and do not commit it: the next `improve` there tests it and asks the owner. What came from there is
+   not sent back.
+8. **Report** in one line for each change, name the lines of step 7, show the output of `audit_status.py`, and stop.

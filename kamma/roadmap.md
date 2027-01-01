@@ -37,8 +37,9 @@
 **Order for `/pipeline-improvement`** (decided 2027-01-01: first a small real run of each part, then a check of the skill
 itself, then the rest). Each step in a new session; delete a step when it is done, the numbers stay:
 
-5. A simple version of the skill for `dpd-pali-courses` and study-tools. Level 5: `/kamma:1-plan` on Opus
-   medium (a miss is fairly contained), with `kamma/drafts/improve_skill_siblings.md`.
+5. The real test of the simple skill for `dpd-pali-courses` and study-tools: one new session in each of the two repos with
+   `/pipeline-improvement audit 1`, on Opus, effort max; then `/pipeline-improvement`, on Sonnet, if a suggestion was saved. What
+   goes wrong becomes a line in `kamma/improve/lessons.md` there. Push `dpd-pali-courses` before study-tools, which needs its files.
 6. The other five chains, one in each session: database, gui, web, translation, sync, each with
    `/pipeline-improvement project`, on Opus, effort max. Then the rest of the audit
    (`/pipeline-improvement audit 5`, on Opus, effort max), but first part 4 of `kamma/drafts/decks_chain_repairs.md`, which

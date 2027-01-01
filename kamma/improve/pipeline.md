@@ -77,7 +77,8 @@ wrong answer, you had to take a detour, or the owner corrected you. Add one line
 
 `- <date>, <file>, <step>: <what happened>. Better: <what should change>`
 
-- Write only what really happened in this run, no wishes. If nothing went wrong, write nothing.
+- Write only what really happened in this run, no wishes. If nothing went wrong, write nothing. The one
+  exception are lines with `from <repo> <commit>`: they come from the other skill (`improve.md`, step 7).
 - If it gave a wrong result or could destroy work, begin with `- serious, <date>, ...`, and tell the
   owner at once.
 - If the same lesson stands there already, add `, again <date>` at its end. It counts once more.
