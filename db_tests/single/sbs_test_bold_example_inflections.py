@@ -1,36 +1,22 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 """Test the bold word in examples is an actual inflection of the headword."""
 
 import json
 import re
+
 import pyperclip
 from rich import print
-
 from sqlalchemy.orm import joinedload
 
 from db.db_helpers import get_db_session
-from db.models import DpdHeadword
-from tools.paths import ProjectPaths
+from db.models import SBS, DpdHeadword
 from tools.pali_alphabet import pali_alphabet
-from tools.configger import config_test
+from tools.paths import ProjectPaths
 from tools.printer import printer as pr
 
 
-def check_username():
-    if config_test("user", "username", "deva"):
-        return True
-    else:
-        return False
-
-
 class GlobalVars:
-    pth = ProjectPaths()
-    db_session = get_db_session(pth.dpd_db_path)
-
-    db = db_session.query(DpdHeadword).options(joinedload(DpdHeadword.sbs)).all()
-
     pali_alphabet: list[str] = pali_alphabet
     i: DpdHeadword
     fields: list[str] = ["sbs.discourses_example"]
@@ -49,14 +35,14 @@ class GlobalVars:
     exit: bool = False
 
     def __init__(self) -> None:
+        self.pth = ProjectPaths()
+        self.db_session = get_db_session(self.pth.dpd_db_path)
+        self.db: list[DpdHeadword] = (
+            self.db_session.query(DpdHeadword)
+            .options(joinedload(DpdHeadword.sbs))
+            .all()
+        )
         self.json: dict[str, list[str]] = self.load_json()
-
-    def get_headword(self, id: int) -> DpdHeadword:
-        result = self.db_session.query(DpdHeadword).filter_by(id=id).first()
-        if result:
-            return result
-        else:
-            return DpdHeadword()
 
     @property
     def count_string(self) -> str:
@@ -64,17 +50,17 @@ class GlobalVars:
 
     def load_json(self) -> dict[str, list[str]]:
         try:
-            with open(self.pth.bold_example_path) as f:
+            with open(self.pth.bold_example_path, encoding="utf-8") as f:
                 return json.load(f)
         except FileNotFoundError as e:
             print(e)
             return {}
 
-    def save_json(self):
-        with open(self.pth.bold_example_path, "w") as f:
+    def save_json(self) -> None:
+        with open(self.pth.bold_example_path, "w", encoding="utf-8") as f:
             json.dump(self.json, f, ensure_ascii=False, indent=2)
 
-    def update_json(self, id: int, inflection: str):
+    def update_json(self, id: int, inflection: str) -> None:
         try:
             self.json[str(id)].append(inflection)
         except KeyError:
@@ -82,24 +68,26 @@ class GlobalVars:
         self.save_json()
 
 
-def find_all_bold_words(g):
-    """Get All the bold words from the string."""
-    # Support nested attribute access for fields like "sbs.class_example"
-    if "." in g.field:
-        parent, child = g.field.split(".", 1)
-        parent_obj = getattr(g.i, parent, None)
-        value = getattr(parent_obj, child, "") if parent_obj else ""
-    else:
-        value = getattr(g.i, g.field, "")
-    g.bold_words = re.findall(r"<b>.+?</b>", value)
+def get_row_and_column(g: GlobalVars) -> tuple[DpdHeadword | SBS | None, str]:
+    """Return the database row that holds the field ("sbs.class_example"), and its column."""
+    if g.field.startswith("sbs."):
+        return g.i.sbs, g.field.removeprefix("sbs.")
+    return g.i, g.field
 
 
-def get_inflections(g):
+def find_all_bold_words(g: GlobalVars) -> None:
+    """Get all the bold words from the string, each of them once."""
+    row, column = get_row_and_column(g)
+    bold_words = re.findall(r"<b>.+?</b>", getattr(row, column, "") or "")
+    g.bold_words = list(dict.fromkeys(bold_words))
+
+
+def get_inflections(g: GlobalVars) -> None:
     """Get the inflections list."""
     g.inflections_list = g.i.inflections_list
 
 
-def clean_bold_word(g: GlobalVars):
+def clean_bold_word(g: GlobalVars) -> None:
     g.clean_bold_word = (
         g.bold_word.replace("<b>", "")
         .replace("</b>", "")
@@ -109,7 +97,7 @@ def clean_bold_word(g: GlobalVars):
     )
 
 
-def test1(g: GlobalVars):
+def test1(g: GlobalVars) -> None:
     """Clean up the word from tags and internal punctuation.
     Test if there's something left"""
 
@@ -120,7 +108,7 @@ def test1(g: GlobalVars):
         test2(g)
 
 
-def test2(g: GlobalVars):
+def test2(g: GlobalVars) -> None:
     """test 2, non-pali characters in the word."""
     for char in g.clean_bold_word:
         if char not in g.pali_alphabet:
@@ -129,7 +117,7 @@ def test2(g: GlobalVars):
     test3(g)
 
 
-def test3(g: GlobalVars):
+def test3(g: GlobalVars) -> None:
     """test 3, clean bold is in inflections list."""
     if g.clean_bold_word in g.inflections_list:
         return
@@ -137,15 +125,15 @@ def test3(g: GlobalVars):
         test4(g)
 
 
-def test4(g: GlobalVars):
-    """ "test 4, missing last letter is the problem."""
+def test4(g: GlobalVars) -> None:
+    """test 4, missing last letter is the problem."""
     for inflection in g.inflections_list:
         if re.findall(f"{g.clean_bold_word}.", inflection):
             return
     test5(g)
 
 
-def test5(g: GlobalVars):
+def test5(g: GlobalVars) -> None:
     """test 5, nasals in last position."""
     nasals = ["ṅ", "ñ", "ṇ", "n", "m"]
     if g.clean_bold_word[-1] in nasals:
@@ -155,7 +143,7 @@ def test5(g: GlobalVars):
     test6(g)
 
 
-def test6(g: GlobalVars):
+def test6(g: GlobalVars) -> None:
     """test 6, ññ in last position."""
     if g.clean_bold_word[-2:] == "ññ":
         clean_bold_nasal = f"{g.clean_bold_word[:-2]}ṃ"
@@ -164,20 +152,15 @@ def test6(g: GlobalVars):
     test7(g)
 
 
-def test7(g: GlobalVars):
+def test7(g: GlobalVars) -> None:
     """test 7, double letters"""
 
     if g.bold_word[3] == g.bold_word[4]:
         g.counter_total += 1
         if g.pass_no == "pass2":
-            if "." in g.field:
-                parent, child = g.field.split(".", 1)
-                parent_obj = getattr(g.i, parent, None)
-                sentence = getattr(parent_obj, child, "") if parent_obj else ""
-            else:
-                sentence = getattr(g.i, g.field, "")
+            row, column = get_row_and_column(g)
+            sentence = getattr(row, column)
             fixed_bold = re.sub("(<b>)(.)(.)", r"\2\1\3", g.bold_word)
-            fixed_sentence = sentence.replace(g.bold_word, fixed_bold)
 
             print()
             print("-" * 50)
@@ -200,7 +183,10 @@ def test7(g: GlobalVars):
 
             choice = input()
             if choice == "y":
-                setattr(g.i, g.field, fixed_sentence)
+                # Read the text again: it may have been edited in gui2 meanwhile.
+                g.db_session.refresh(row)
+                sentence = getattr(row, column)
+                setattr(row, column, sentence.replace(g.bold_word, fixed_bold))
                 g.db_session.commit()
 
                 print()
@@ -216,13 +202,14 @@ def test7(g: GlobalVars):
         test8(g)
 
 
-def test8(g: GlobalVars):
+def test8(g: GlobalVars) -> None:
     """test 8, last position is sandhi."""
 
     for inflection in g.inflections_list:
-        infl_len = len(inflection)
-
-        if g.clean_bold_word[: infl_len - 1] == inflection[:-1]:
+        if (
+            len(g.clean_bold_word) == len(inflection)
+            and g.clean_bold_word[:-1] == inflection[:-1]
+        ):
             if inflection[-1] == "a" and g.clean_bold_word[-1] == "ā":
                 return
             elif inflection[-1] == "i" and g.clean_bold_word[-1] == "ī":
@@ -240,7 +227,7 @@ def test8(g: GlobalVars):
     printer(g, "test8")
 
 
-def printer(g: GlobalVars, message):
+def printer(g: GlobalVars, message: str) -> None:
     """Print out the problem and up the tally."""
 
     if g.pass_no == "pass2":
@@ -270,16 +257,11 @@ def printer(g: GlobalVars, message):
         if choice == "p":
             g.update_json(g.i.id, g.clean_bold_word)
 
-        # freshen the session to show updated
-        # g.db_session = get_db_session(g.pth.dpd_db_path)
-        # if updated := g.db_session.query(DpdHeadword).filter_by(id = g.i.id).first():
-        #     g.i = updated
-
     else:
         g.counter_total += 1
 
 
-def main():
+def main() -> None:
     pr.green_title("test bold in examples are real inflections")
 
     g = GlobalVars()
