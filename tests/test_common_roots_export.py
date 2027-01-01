@@ -164,6 +164,14 @@ def test_common_roots_csv_uses_root_key_and_keeps_duplicate_clean_roots(tmp_path
     # Nouns come before participles.
     assert [row["examples"] for row in rows] == ["kāra, kata", "kiraṇa"]
 
+    with open(output_dir / "ru_common_roots.csv", encoding="utf-8") as f:
+        ru_rows = list(csv.reader(f, delimiter="\t"))
+    assert ru_rows == [
+        ["root", "root_ru_meaning"],
+        ["√kar 1", "делать"],
+        ["√kar 2", "рассыпать"],
+    ]
+
 
 def test_common_roots_deck_config_includes_root_clean():
     """Common Roots note type and field map must include root_clean."""

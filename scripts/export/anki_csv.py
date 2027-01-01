@@ -296,20 +296,7 @@ def common_roots(db_session, dpspth):
     )
     with open(ru_output_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, delimiter="\t")
-        writer.writerow(
-            [
-                "root",
-                "root_clean",
-                "sanskrit_root",
-                "root_group",
-                "root_sign",
-                "root_meaning",
-                "main_verb",
-                "examples",
-                "native",
-                "feedback",
-            ]
-        )
+        writer.writerow(["root", "root_ru_meaning"])
         writer.writerows(ru_rows)
     pr.green(f"{len(ru_rows)} Russian root meanings saved to ru_common_roots.csv")
 

@@ -41,6 +41,10 @@ from tools.printer import printer as pr
 from tools.sbs_table_functions import recalculate_all_sbs_indices
 
 
+# More notes of deleted headwords than this: something is wrong with the database
+MAX_LEFTOVER_NOTES = 20
+
+
 class UpdateStats:
     def __init__(self):
         self.added = 0
@@ -392,6 +396,40 @@ def make_new_note(
     else:
         pr.red(f"Model '{deck_config.model_name}' not found for {i.lemma_1}")
         return None
+
+
+def find_leftover_notes(
+    data_dict: dict[str, list[dict[str, Any]]], db: list[DpdHeadword]
+) -> list[dict[str, Any]]:
+    """Find the notes of deleted headwords: their `id` is not in the database.
+
+    Only in decks with source="db": other decks have ids that are not DPD ids.
+    """
+    db_deck_names = {d.deck_name for d in DECKS if d.source == "db"}
+    dpd_ids = {str(i.id) for i in db}
+    return [
+        item
+        for dpd_id, items in data_dict.items()
+        if dpd_id not in dpd_ids
+        for item in items
+        if item["deck"].split("::")[0] in db_deck_names
+    ]
+
+
+def delete_leftover_notes(
+    col: Collection, leftovers: list[dict[str, Any]], stats: UpdateStats
+) -> None:
+    """Delete the notes of deleted headwords."""
+    for item in leftovers:
+        col.remove_notes([item["note"].id])
+        stats.deleted += 1
+        stats.deck_stats[item["deck"].split("::")[0]]["deleted"] += 1
+        pr.amber(f"deleted {_describe_note(item)}: the word is not in the database")
+
+
+def _describe_note(item: dict[str, Any]) -> str:
+    """The id, the word and the deck of a note."""
+    return f"{' '.join(item['note'].fields[:2])} from {item['deck']}"
 
 
 def update_from_db(
@@ -777,6 +815,17 @@ def run_pipeline(skip_collection: bool = False) -> bool:
 
     stats = UpdateStats()
     try:
+        leftovers = find_leftover_notes(data_dict, db)
+        if len(leftovers) > MAX_LEFTOVER_NOTES:
+            pr.red(
+                f"Aborting before collection update: {len(leftovers)} notes have an id that is not in the database, "
+                f"more than {MAX_LEFTOVER_NOTES}. The collection was not changed."
+            )
+            for item in leftovers:
+                pr.amber(_describe_note(item))
+            return False
+        delete_leftover_notes(col, leftovers, stats)
+
         update_from_db(db, col, data_dict, deck_dict, model_dict, stats)
 
         deck_specs = {d.deck_name: d for d in DECKS if d.source == "csv"}

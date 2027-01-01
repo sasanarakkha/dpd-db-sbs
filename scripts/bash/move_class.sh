@@ -19,10 +19,16 @@ FILESRV_CSVS_DEST_DIR="$FILESRV_BASE_DEST_DIR/csvs"
 
 FAILURES=()
 
-# Helper function to copy a single file, ensuring destination directory exists
+# Copies without a header line are made here, so that the source files keep theirs
+HEADERLESS_DIR="$(mktemp -d)"
+trap 'rm -rf "$HEADERLESS_DIR"' EXIT
+
+# Helper function to copy a single file, ensuring destination directory exists.
+# With "no-header" as third argument, the copy has no first line: Anki would import it as a card.
 safe_copy_file() {
     local src_file="$1"
     local dest_file="$2"
+    local copy_from="$src_file"
 
     if [ ! -f "$src_file" ]; then
         uv run "$ASK_PY" -p -c yellow "Warning: Source file '$src_file' not found. Skipping copy."
@@ -36,11 +42,20 @@ safe_copy_file() {
         exit 1
     fi
 
+    if [ "${3:-}" = "no-header" ]; then
+        copy_from="$HEADERLESS_DIR/$(basename "$src_file")"
+        if ! tail -n +2 "$src_file" > "$copy_from" || ! touch -r "$src_file" "$copy_from"; then
+            uv run "$ASK_PY" -p -c red "Error: Failed to remove the header line of '$src_file'."
+            FAILURES+=("$src_file → $dest_file")
+            return 1
+        fi
+    fi
+
     # Switched to rsync for potentially better handling of metadata with network shares on macOS.
     # The --times flag preserves modification times.
     # --no-perms, --no-owner, --no-group prevent rsync from trying to set these on the destination,
     # which can cause "Operation not permitted" errors on some network shares.
-    if ! rsync --times --no-perms --no-owner --no-group "$src_file" "$dest_file"; then
+    if ! rsync --times --no-perms --no-owner --no-group "$copy_from" "$dest_file"; then
         uv run "$ASK_PY" -p -c red "Error: Failed to copy '$src_file' to '$dest_file'."
         FAILURES+=("$src_file → $dest_file")
         return 1
@@ -108,20 +123,27 @@ safe_copy_file "suttas_advanced_pali_class.apkg" "$FILESRV_BASE_DEST_DIR/Suttas 
 uv run "$ASK_PY" -p "--- Processing CSV files ---"
 # Copy all files and subdirectories from pali_class source to fileserver csvs destination
 safe_copy_dir_contents "$PALI_CLASS_CSVS_SRC_DIR" "$FILESRV_CSVS_DEST_DIR" || true
+# Six of them have a header line: copy these again without it
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/common_roots.csv" "$FILESRV_CSVS_DEST_DIR/common_roots.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/ru_common_roots.csv" "$FILESRV_CSVS_DEST_DIR/ru_common_roots.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_abbr.csv" "$FILESRV_CSVS_DEST_DIR/grammar/cl_sum_abbr.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_gramm.csv" "$FILESRV_CSVS_DEST_DIR/grammar/cl_sum_gramm.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_sandhi.csv" "$FILESRV_CSVS_DEST_DIR/grammar/cl_sum_sandhi.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/ru_cl_sum_gramm.csv" "$FILESRV_CSVS_DEST_DIR/grammar/ru_cl_sum_gramm.csv" no-header || true
 
 # Copy specific CSV files to temp-push directory
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/class_all.csv" "$TEMP_PUSH_DEST_DIR/vocab-pali-class.csv" || true
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/phonetic_class.csv" "$TEMP_PUSH_DEST_DIR/phonetic-pali-class.csv" || true
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/roots_class.csv" "$TEMP_PUSH_DEST_DIR/roots-pali-class.csv" || true
 safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/suttas_class.csv" "$TEMP_PUSH_DEST_DIR/suttas-advanced-pali-class.csv" || true
-safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/common_roots.csv" "$TEMP_PUSH_DEST_DIR/common-roots.csv" || true
-safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/ru_common_roots.csv" "$TEMP_PUSH_DEST_DIR/ru-common-roots.csv" || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/common_roots.csv" "$TEMP_PUSH_DEST_DIR/common-roots.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/ru_common_roots.csv" "$TEMP_PUSH_DEST_DIR/ru-common-roots.csv" no-header || true
 
 # Copy grammar CSV files
-safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_abbr.csv" "$TEMP_PUSH_DEST_DIR/grammar-pali-class-abbr.csv" || true
-safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_gramm.csv" "$TEMP_PUSH_DEST_DIR/grammar-pali-class-gramm.csv" || true
-safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_sandhi.csv" "$TEMP_PUSH_DEST_DIR/grammar-pali-class-sandhi.csv" || true
-safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/ru_cl_sum_gramm.csv" "$TEMP_PUSH_DEST_DIR/ru-grammar-pali-class-gramm.csv" || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_abbr.csv" "$TEMP_PUSH_DEST_DIR/grammar-pali-class-abbr.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_gramm.csv" "$TEMP_PUSH_DEST_DIR/grammar-pali-class-gramm.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/cl_sum_sandhi.csv" "$TEMP_PUSH_DEST_DIR/grammar-pali-class-sandhi.csv" no-header || true
+safe_copy_file "$PALI_CLASS_CSVS_SRC_DIR/grammar/ru_cl_sum_gramm.csv" "$TEMP_PUSH_DEST_DIR/ru-grammar-pali-class-gramm.csv" no-header || true
 
 if [ ${#FAILURES[@]} -eq 0 ]; then
     uv run "$ASK_PY" -p -c green "All files copied successfully."

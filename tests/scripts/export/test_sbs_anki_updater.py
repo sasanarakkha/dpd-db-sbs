@@ -1,11 +1,13 @@
-"""Tests for normalize_anki_text, _natural_sort_key, and deck_selector."""
+"""Tests for normalize_anki_text, _natural_sort_key, deck_selector and the notes of deleted headwords."""
 
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 
 from db.models import DpdHeadword
+from scripts.export import sbs_anki_updater
 from scripts.export.sbs_anki_deck_config import DECKS
 from scripts.export.sbs_anki_updater import (
     _natural_sort_key,
@@ -178,3 +180,65 @@ def test_moved_card_starts_again_with_no_lapses() -> None:
     assert moved is True
     assert updated_cards == [card]
     assert (card.did, card.queue, card.lapses, card.due) == (2, 0, 0, 0)
+
+
+# ── notes of deleted headwords ────────────────────────────────────────────────
+
+
+def _run_with_notes(
+    monkeypatch: pytest.MonkeyPatch, notes: dict[str, list[str]]
+) -> tuple[bool, MagicMock, MagicMock]:
+    """Run the pipeline on a database with word 1 only and the notes {id: [deck names]}."""
+    data_dict = {
+        dpd_id: [
+            {
+                "note": SimpleNamespace(id=f"{dpd_id} {deck}", fields=[dpd_id, "x"]),
+                "deck": deck,
+            }
+            for deck in decks
+        ]
+        for dpd_id, decks in notes.items()
+    }
+    col, update_from_db = MagicMock(), MagicMock()
+    session = MagicMock()
+    session.query().options().all.return_value = [DpdHeadword(id=1)]
+    for name, value in {
+        "get_db_session": lambda _path: session,
+        "recalculate_all_sbs_indices": MagicMock(),
+        "find_source_problems": lambda _db, _dir: [],
+        "backup_anki_db": lambda: True,
+        "setup_anki_updater": lambda _decks: (col, data_dict, [], {}, {}),
+        "update_from_db": update_from_db,
+        "update_from_csv": lambda *_args, **_kwargs: set(),
+        "reorder_all_decks": MagicMock(),
+    }.items():
+        monkeypatch.setattr(sbs_anki_updater, name, value)
+    return sbs_anki_updater.run_pipeline(), col, update_from_db
+
+
+def test_note_of_a_deleted_headword_is_deleted(monkeypatch: pytest.MonkeyPatch) -> None:
+    notes = {"1": ["Пали Словарь"], "2": ["Vocab Pali Class::02.Class"]}
+    ok, col, update_from_db = _run_with_notes(monkeypatch, notes)
+    assert ok
+    col.remove_notes.assert_called_once_with(["2 Vocab Pali Class::02.Class"])
+    update_from_db.assert_called_once()
+
+
+def test_grammar_note_with_a_foreign_id_stays(monkeypatch: pytest.MonkeyPatch) -> None:
+    notes = {"350": ["Grammar Pali Class::02.Class: a-masc", "Пали Словарь"]}
+    ok, col, _ = _run_with_notes(monkeypatch, notes)
+    assert ok
+    col.remove_notes.assert_called_once_with(["350 Пали Словарь"])
+
+
+def test_too_many_leftover_notes_stop_the_update(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    limit = sbs_anki_updater.MAX_LEFTOVER_NOTES
+    notes = {str(number): ["Пали Словарь"] for number in range(2, limit + 3)}
+    assert len(notes) == limit + 1
+    ok, col, update_from_db = _run_with_notes(monkeypatch, notes)
+    assert not ok
+    col.remove_notes.assert_not_called()
+    update_from_db.assert_not_called()
+    col.close.assert_called_once()

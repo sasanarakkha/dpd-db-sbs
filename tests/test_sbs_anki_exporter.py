@@ -48,6 +48,8 @@ def patched_sbs_config(collection_path: Path, tmp_path: Path) -> Generator[None]
     with (
         patch("scripts.export.sbs_anki_collection_verifier.config_read") as mock_v,
         patch("scripts.export.sbs_anki_updater.config_read") as mock_u,
+        # The mocked database has one word: every real note would be a leftover.
+        patch("scripts.export.sbs_anki_updater.find_leftover_notes", return_value=[]),
     ):
         mock_v.side_effect = mock_config
         mock_u.side_effect = mock_config
@@ -135,7 +137,9 @@ def test_pipeline_regenerates_all_csvs():
             csv_path.unlink()
 
     # Call CSV generators directly (formerly handled by run_pipeline)
-    anki_csv.main()
+    # The test must not write to the real database.
+    with patch("scripts.export.anki_csv.recalculate_all_sbs_indices"):
+        anki_csv.main()
     try:
         anki_class_grammar.main()
     except FileNotFoundError:

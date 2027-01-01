@@ -237,6 +237,13 @@ def test_first_occurrence_without_meaning_drops_the_word(tmp_path: Path) -> None
     assert _output_palis(result) == []
 
 
+def test_word_with_a_as_two_characters_is_the_same_word(tmp_path: Path) -> None:
+    rows = _rows(("catta\u0304ro", "card", "first"), ("catt\u0101ro", "card", "second"))
+    result = _run(tmp_path, rows, links_path="missing")
+    assert _output_palis(result) == ["catt\u0101ro"]
+    assert "first" in str(result["output_csv"])
+
+
 @pytest.mark.parametrize(
     ("cell", "expected"),
     [

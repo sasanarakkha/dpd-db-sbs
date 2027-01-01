@@ -10,6 +10,7 @@ anki_patimokkha.csv in anki_csvs_dir.
 import csv  # For csv.QUOTE_MINIMAL
 import re
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
@@ -183,6 +184,9 @@ def process_patimokkha_csv() -> bool:
     except (pd.errors.ParserError, OSError, UnicodeDecodeError) as e:
         pr.red(f"Error reading TSV '{input_csv_path}': {e}")
         return False
+
+    # "ā" as one character: else the same word can stand in the CSV twice.
+    df = df.map(lambda cell: unicodedata.normalize("NFC", cell))
 
     # The pali cell is the key of the Anki note: keep its old `- word` form.
     if "pali" in df.columns:

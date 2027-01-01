@@ -17,10 +17,16 @@ TEMP_PUSH_DEST_DIR="$HOME/Documents/sasanarakkha/study-tools/temp-push"
 
 FAILURES=()
 
-# Helper function to copy a single file, ensuring destination directory exists
+# Copies without a header line are made here, so that the source files keep theirs
+HEADERLESS_DIR="$(mktemp -d)"
+trap 'rm -rf "$HEADERLESS_DIR"' EXIT
+
+# Helper function to copy a single file, ensuring destination directory exists.
+# With "no-header" as third argument, the copy has no first line: Anki would import it as a card.
 safe_copy_file() {
     local src_file="$1"
     local dest_file="$2"
+    local copy_from="$src_file"
 
     if [ ! -f "$src_file" ]; then
         uv run "$ASK_PY" -p -c yellow "Warning: Source file '$src_file' not found. Skipping copy."
@@ -34,11 +40,20 @@ safe_copy_file() {
         exit 1
     fi
 
+    if [ "${3:-}" = "no-header" ]; then
+        copy_from="$HEADERLESS_DIR/$(basename "$src_file")"
+        if ! tail -n +2 "$src_file" > "$copy_from" || ! touch -r "$src_file" "$copy_from"; then
+            uv run "$ASK_PY" -p -c red "Error: Failed to remove the header line of '$src_file'."
+            FAILURES+=("$src_file → $dest_file")
+            return 1
+        fi
+    fi
+
     # Switched to rsync for potentially better handling of metadata with network shares on macOS.
     # The --times flag preserves modification times.
     # --no-perms, --no-owner, --no-group prevent rsync from trying to set these on the destination,
     # which can cause "Operation not permitted" errors on some network shares.
-    if ! rsync --times --no-perms --no-owner --no-group "$src_file" "$dest_file"; then
+    if ! rsync --times --no-perms --no-owner --no-group "$copy_from" "$dest_file"; then
         uv run "$ASK_PY" -p -c red "Error: Failed to copy '$src_file' to '$dest_file'."
         FAILURES+=("$src_file → $dest_file")
         return 1
@@ -54,8 +69,8 @@ fi
 uv run "$ASK_PY" -p "--- Processing CSV files ---"
 cd "$ANKI_CSVS_SRC_DIR" || { uv run "$ASK_PY" -p -c red "Error: Could not cd to $ANKI_CSVS_SRC_DIR. Exiting."; exit 1; }
 
-safe_copy_file "anki_patimokkha.csv" "$FILESRV_DEST_BASE_DIR/Pātimokkha Word By Word/patimokkha-word-by-word.csv" || true
-safe_copy_file "anki_patimokkha.csv" "$TEMP_PUSH_DEST_DIR/patimokkha-word-by-word.csv" || true
+safe_copy_file "anki_patimokkha.csv" "$FILESRV_DEST_BASE_DIR/Pātimokkha Word By Word/patimokkha-word-by-word.csv" no-header || true
+safe_copy_file "anki_patimokkha.csv" "$TEMP_PUSH_DEST_DIR/patimokkha-word-by-word.csv" no-header || true
 safe_copy_file "anki_dps.csv" "$FILESRV_DEST_BASE_DIR/Пали Словарь Анки/ru-pali-vocab.csv" || true
 safe_copy_file "anki_dps.csv" "$TEMP_PUSH_DEST_DIR/ru-pali-vocab.csv" || true
 safe_copy_file "anki_sbs.csv" "$FILESRV_DEST_BASE_DIR/SBS Pāli-English Vocab/sbs-pd.csv" || true
