@@ -13,7 +13,13 @@ SCRIPT_COMMANDS = [
     "second_opinion.py",
     "precommit_gate.py",
 ]
-PARTS = ["audit.md", "apply.md", "improve.md", "scripts/audit_status.py"]
+PARTS = [
+    "audit.md",
+    "apply.md",
+    "project.md",
+    "improve.md",
+    "scripts/audit_status.py",
+]
 
 
 @pytest.fixture
@@ -43,6 +49,11 @@ def audit_content() -> str:
 @pytest.fixture
 def apply_content() -> str:
     return (REPO_ROOT / "kamma/improve/apply.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def project_content() -> str:
+    return (REPO_ROOT / "kamma/improve/project.md").read_text(encoding="utf-8")
 
 
 class TestThinRedirects:
@@ -100,6 +111,15 @@ class TestPipelineReferences:
         assert "precommit_gate.py" in pipeline_content
 
 
+class TestChains:
+    def test_first_files_exist(self, project_content: str) -> None:
+        table = project_content.split("\n## The chains\n")[1].split("\n\nWithout")[0]
+        rows = [line for line in table.splitlines() if line.startswith("| `")]
+        files = [file for row in rows for file in row.split("`")[3].split()]
+        assert len(rows) == 7
+        assert [file for file in files if not (REPO_ROOT / file).exists()] == []
+
+
 class TestHelpers:
     """Only the audit gives work to helpers. For small steps they cost more than they save."""
 
@@ -112,6 +132,10 @@ class TestHelpers:
     @pytest.mark.parametrize("helper", ["Sonnet", "Opus"])
     def test_audit_sets_their_effort(self, audit_content: str, helper: str) -> None:
         assert f"| {helper}, effort medium |" in audit_content
+
+    @pytest.mark.parametrize("helper", ["Sonnet", "Opus"])
+    def test_project_sets_their_effort(self, project_content: str, helper: str) -> None:
+        assert f"| {helper}, effort medium |" in project_content
 
 
 class TestOverview:
@@ -130,6 +154,7 @@ class TestOverview:
             ("`/pipeline-improvement`, difficult changes", "Opus, medium"),
             ("`/pipeline-improvement`, nothing saved", "Opus, max"),
             ("`/pipeline-improvement audit 5`", "Opus, max"),
+            ("`/pipeline-improvement project`", "Opus, max"),
             ("`/pipeline-improvement improve`", "Opus, medium"),
         ],
     )

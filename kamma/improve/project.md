@@ -1,0 +1,136 @@
+# Check of the fork as a whole
+
+Part of the skill `/pipeline-improvement` (`kamma/improve/pipeline.md`), started with `project`, or with the
+name of a chain: `project release`. It looks at how the parts work together, one chain of work in each run,
+and changes no script. The result is a short list for the owner.
+
+This part needs Opus, effort max. Begin with one line to the owner: which model you are, your effort if you
+can see it, and which chain you take. If you are a weaker model, say so and stop. If only the effort is
+lower, or you cannot see it, recommend max in the same line and go on.
+
+## What belongs here, and what does not
+
+| Here | In `audit` |
+| --- | --- |
+| a step that is missing, doubled, in the wrong order, or works on old data | a fault inside one script |
+| a result that nobody uses, or that gets lost on the way | slow or unclear code in one script |
+| two scripts that do the same work, a script that nobody starts | the tests of one script |
+| two ways (GitHub and this computer) that should give the same result and do not | the style of one script |
+| a fault that no step notices: the chain ends well, but the result is wrong | |
+
+A fault inside one script is left to `audit`. Only if it makes the result of the chain wrong today, it
+comes into the list.
+
+Only the fork is judged: our own scripts, our workflows, and the places where they meet files from
+upstream. Upstream's files and our copies of them (`upstream` and `copy` in the map) are read where the
+chain cannot be understood without them. Never suggest to change them for their own sake. If one of them
+breaks our chain, suggest what we can do on our side.
+
+## The chains
+
+| Name | What it makes | First files |
+| --- | --- | --- |
+| `release` | the Russian release | `.github/workflows/ru_release.yml .github/workflows/ru_release_kindle.yml scripts/bash/make_ru_dpd.sh` |
+| `decks` | Anki decks and CSVs for study-tools | `scripts/bash/update_decks.sh scripts/bash/move_class.sh scripts/bash/move_decks.sh scripts/bash/download_pali_classes.sh scripts/bash/pali_vocab_push.sh scripts/export` |
+| `database` | daily work with the database | `scripts/cl_dps scripts/bash/rebuild_db.sh scripts/change_in_db scripts/work_with_csv db_tests` |
+| `gui` | the DPS tab of gui2 | `gui2` |
+| `web` | the Russian and SBS website | `exporter/webapp/main_ru.py scripts/bash/copy_dpd_to_server.sh scripts/server_dpdict/update-dpd-sbs.sh .github/workflows/ru_static.yml` |
+| `translation` | Russian and Tamil texts | `kamma/translate/scripts scripts/ru_cognate` |
+| `sync` | taking over the work of upstream | `kamma/upstream_sync/scripts .github/workflows/sync_upstream.yml tests/smoke_test_sync.py` |
+
+Without a name, take the first chain that has no line `project <name>` in `log.md`. If all have one, take
+the one whose last line is the oldest.
+
+## Who does what
+
+| Who | What |
+| --- | --- |
+| You (Opus, effort max) | Choose the parts, give out the work, combine the reports, decide. Open only the lines that a finding stands on. |
+| Sonnet, effort medium | Collects facts from one part of the chain. At most five at the same time. |
+| Opus, effort medium | Answers one hard question about several files: do these two do the same, what breaks if one of them goes, where can the data get lost? At most two at the same time. |
+
+- A helper knows nothing when it starts, and uses about 46,000 tokens before its first step. So give
+  it a whole part of the chain, about 10 to 25 files. (In the chain `release`, each of three
+  helpers used about 170,000 tokens and three minutes.) For a question that needs fewer than about five
+  files, read them yourself.
+- Set the model and the effort in the call, never start a copy of yourself (`fork`), and tell each
+  helper not to start others. If your program has no helpers, do their part yourself.
+- Nobody runs a script of the chain: many write, send or publish. Reading is allowed, and so is
+  `sqlite3 "file:dpd.db?mode=ro" "select ..."`. Nobody opens `config.ini` or `.env`.
+
+## The steps
+
+1. **Map.** The first files are in the table above.
+
+   ```bash
+   uv run python kamma/improve/scripts/chain_map.py <first files>
+   ```
+
+   It shows each file with its owner, its length and who names it. It does not see what is put
+   together while a script runs, templates, and files outside git. Read also the lines about this chain
+   in `kamma/improve/ideas.md`, `grep -F 'project <name>' kamma/improve/log.md`, `kamma/roadmap.md` and the
+   names in `kamma/drafts/`: what is known, planned or rejected there is not found again.
+   `git status --short` shows what another session is changing now: name it, and do not judge it.
+2. **Read the first files yourself**, to know the order of the steps. Nothing else yet.
+3. **Collect the facts.** Cut the chain into two to five parts that belong together, and start one
+   Sonnet helper for each, all at once. The order, with the gaps filled:
+
+   > Work in <folder of the repo>, and only read. Do not run any of its scripts, do not open
+   > `config.ini` or `.env`, and do not start other helpers. Here is one part of the chain
+   > "<what it makes>": <the files with their owner, and the order of the steps>.
+   > Read these files completely; upstream's only where you need them. Report facts, no suggestions,
+   > each with `file:line`, in at most 80 lines:
+   > 1. Steps: script | reads (files, tables) | writes (files, tables) | needs before it
+   > 2. Written here, but not read in this part
+   > 3. Read here, but not written in this part
+   > 4. What happens if a file is missing or a step fails: does it stop, or go on, and who sees it?
+   > 5. The same work in two places
+   > 6. Settings (`config.ini` keys, arguments) that decide what is made
+   > 7. What you could not find out
+   > Write "none" where there is nothing. Guess nothing.
+
+4. **Combine.** Put the tables together: what one part writes and no other reads, what one reads
+   and nobody writes, what differs between two ways to the same result, what fails in silence.
+   Every match is only a question until you have seen the lines.
+5. **Hard questions.** Give those that need many files to an Opus helper, with the facts that you have
+   and without your guess at the answer.
+6. **Check each finding yourself.** Open its lines, and look for what would prove it wrong: another
+   reader, a reason in a comment, in `git log -S`, in `registry.json`. If it can be measured in files that are
+   there, or in a published release (first its file sizes, then one download outside the repo), measure it,
+   and try the measuring on a file where the answer is known. What you cannot prove is left out, or marked "not proved".
+7. **Save.** At most ten findings, the most useful first. Fewer are better, and none is a good result,
+   too. Each becomes one line in `kamma/improve/ideas.md`, before the owner sees it, so that nothing
+   gets lost:
+   `- <date>, project <name>: <what is wrong or doubled, where>. Gain: <for the owner or the readers>. Effort: <small, medium or large>. Suggestion: <quick, thread, drop>`
+   Lines that stood there before and belong to this chain go into the same list. And one line at the end
+   of `kamma/improve/log.md`:
+   `<date> | project <name> | checked | <n> findings, by <your model name> | -`
+8. **Show the owner** a numbered list in plain English: what happens today, with an example, what it
+   costs, what you suggest, and how sure you are. Below it: what was not looked at, and how many
+   helpers ran. Then ask, in one line, with the answers that the list allows: "`yes` to all suggestions ·
+   `1 3` · `drop 2, <reason>` · `later 4`". Wait.
+9. **Record the answers.**
+   - **approved:** small work becomes a file `kamma/drafts/<short-name>.md` for `/kamma:quick`, larger work
+     one for `/kamma:1-plan`: the need, the proof with its lines, the change, what is not checked. Add a row
+     to the table below "At any time, they block nothing" in `kamma/roadmap.md`, with the path of the draft in
+     the first column. Delete the line in `ideas.md`. Build nothing in this run.
+   - **`drop`:** the line `<date> | project <name> | dropped | <the finding>: <reason> | -` in `log.md`. Delete the
+     line in `ideas.md`.
+   - **`later`:** the line stays in `ideas.md`.
+
+   Check that `kamma/improve/lessons.md` has what went wrong with the skill itself ("Lessons about this
+   skill" in `pipeline.md`). Then commit what you have changed, every file by name: `git add <files>`, and
+   as a command of its own `git commit -m "pipeline: check the chain <name>" -- <files>`. Nothing is pushed.
+10. **End** with the chains that have not been checked yet. One chain is enough for one session.
+
+## Scripts that belong to no chain
+
+When all chains have been checked once, or when the owner asks: the same program with `--rest` and the
+first files of all chains lists our scripts that none of them reaches. Copies and workflows are not in
+this list.
+
+```bash
+uv run python kamma/improve/scripts/chain_map.py --rest <first files of all chains>
+```
+
+Many are started by hand, so the list is only a question. Show it with one suggestion for each script.

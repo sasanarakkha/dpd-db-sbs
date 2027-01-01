@@ -99,7 +99,7 @@ class State:
         return sorted(waiting, key=lambda script: script.path in self.audited)
 
 
-def _git(root: Path, *args: str) -> str:
+def git_output(root: Path, *args: str) -> str:
     return subprocess.run(
         ["git", *args],
         cwd=root,
@@ -121,7 +121,7 @@ def own_scripts(root: Path) -> list[Script]:
     fetched = f"refs/remotes/{accepted['last_accepted_upstream_ref']}"
     upstream = [
         accepted["last_accepted_upstream_sha"],
-        *_git(root, "for-each-ref", "--format=%(objectname)", fetched).split(),
+        *git_output(root, "for-each-ref", "--format=%(objectname)", fetched).split(),
     ]
     registry = json.loads((root / REGISTRY).read_text(encoding="utf-8"))
     copies = [
@@ -129,12 +129,12 @@ def own_scripts(root: Path) -> list[Script]:
     ]
     foreign = set(copies)
     for commit in upstream:
-        names = _git(root, "ls-tree", "-r", "-z", "--name-only", commit)
+        names = git_output(root, "ls-tree", "-r", "-z", "--name-only", commit)
         foreign.update(names.split("\0"))
     folders = (*(path for path in copies if path.endswith("/")), *NOT_REVIEWED)
-    changed = _git(root, "diff", "--name-only", "-z", "HEAD").split("\0")
+    changed = git_output(root, "diff", "--name-only", "-z", "HEAD").split("\0")
     scripts: list[Script] = []
-    for item in _git(root, "ls-tree", "-r", "-z", "HEAD").split("\0"):
+    for item in git_output(root, "ls-tree", "-r", "-z", "HEAD").split("\0"):
         info, _, path = item.partition("\t")
         suffix = Path(path).suffix
         if suffix not in ("", ".py", ".sh"):
@@ -148,7 +148,7 @@ def own_scripts(root: Path) -> list[Script]:
             text = file.read_text(encoding="utf-8", errors="replace")
         elif in_work and " blob " in info:
             # Deleted, not committed: only the committed text shows whether it is a script.
-            text = _git(root, "show", f"HEAD:{path}")
+            text = git_output(root, "show", f"HEAD:{path}")
         if not suffix and not text.startswith("#!"):
             continue
         if text.strip() or in_work:
@@ -245,7 +245,7 @@ def read_state(root: Path) -> State:
 
 def last_audited(root: Path, path: str, versions: list[str]) -> str | None:
     """The newest audited version that the script really had: a saved change may never have been applied."""
-    history = _git(root, "log", "--format=", "--raw", "--no-abbrev", "--", path)
+    history = git_output(root, "log", "--format=", "--raw", "--no-abbrev", "--", path)
     return next((version for version in reversed(versions) if version in history), None)
 
 

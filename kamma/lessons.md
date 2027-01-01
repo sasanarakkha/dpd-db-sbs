@@ -76,3 +76,6 @@
 - 2027-01-01 [POSITIVE] A fresh agent that used the skill in a clone found that one uncommitted lesson would stop other work, which no test had shown.
 - 2027-01-01 [WORKFLOW] A file list kept in a shell variable reached ruff, pyrefly and pre-commit as one argument in zsh; the hooks said "no files to check" and nothing was checked.
 - 2027-01-01 [POSITIVE] A draft that carried a ready patch and its tests made a quick run short and safe.
+- 2027-01-01 [POSITIVE] Equal file sizes of two release files that should differ proved in seconds that both lacked their content; compare published results before reading more code.
+- 2027-01-01 [WORKFLOW] A sync took content out of `main.py` while the release workflow still started it, and nobody noticed for a year; after a sync, check every workflow that starts a changed entry script.
+- 2027-01-01 [BEHAVIOR] Updated the registry entry of the deleted folder but left a line in the `main_ru.py` entry saying JSON-LD is not ported; the reviewer caught it.

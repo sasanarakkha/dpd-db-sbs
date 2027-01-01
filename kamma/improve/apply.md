@@ -42,7 +42,9 @@ Every commit here names its files, because other sessions may have staged theirs
    - **`drop`** (delete this idea): the line `<date> | <path> | dropped | <the idea>: <reason> | -`.
      Delete its line in `kamma/improve/ideas.md`. An idea has no tested change, so it cannot be
      approved here. If the owner wants it, it becomes work of its own (`/kamma:quick`,
-     `/kamma:1-plan`), and is dropped here.
+     `/kamma:1-plan`), and is dropped here. An idea that begins with `project <name>` comes from
+     `project.md`: use `project <name>` as its path, and if the owner wants it, follow "approved" in step 9
+     there instead of writing `dropped`.
 4. **Apply** every approved suggestion, one after the other, also those under "Approved, not applied
    yet".
 5. **Tidy up.** Delete the files that `audit_status.py` names as leftover (`git rm`). Check that

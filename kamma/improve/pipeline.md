@@ -27,12 +27,14 @@ argument with this table, as it stands here:
 | `/pipeline-improvement`, difficult changes | the same, for a saved suggestion that shows a line "Option", "Behaviour" or "Live run" | Opus, medium |
 | `/pipeline-improvement`, nothing saved | reviews the next script together with you | Opus, max |
 | `/pipeline-improvement audit 5` | reviews five scripts alone, without questions, and saves suggestions; without a number, all that wait | Opus, max |
+| `/pipeline-improvement project` | checks how our scripts work together, one chain of work in each run (Russian release, decks, ...), and gives you a short list; changes nothing | Opus, max |
 | `/pipeline-improvement improve` | improves this skill from its collected lessons, with your approval | Opus, medium |
 
 Below it, say briefly what `audit_status.py` shows now, which row you recommend, and
 which model you are. If another model or effort fits better, name it; the owner changes it with
 `/model` and `/effort`. If you cannot see your own effort, say only which one is recommended. Then go
-on with the part that fits. With `audit` or `improve`, leave the table out.
+on with the part that fits. If it shows "Ideas for later" and no saved suggestion, show the output of
+`audit_status.py --suggestions`, too: the owner may answer as in step 3 of `apply.md`, or go on. With `audit`, `project` or `improve`, leave the table out.
 
 Never recommend Fable: the owner does not have it.
 
@@ -48,6 +50,7 @@ git status --short -- kamma/improve/log.md kamma/improve/ideas.md kamma/improve/
 | The owner types | What the two commands show | Read and follow |
 | --- | --- | --- |
 | `/pipeline-improvement audit`, or `audit 10` for ten scripts | does not matter | `kamma/improve/audit.md` |
+| `/pipeline-improvement project`, or `project release` for one chain | does not matter | `kamma/improve/project.md` |
 | `/pipeline-improvement improve` | does not matter | `kamma/improve/improve.md` |
 | `/pipeline-improvement` | saved suggestions, a line "Leftover", or a file from the second command | `kamma/improve/apply.md`, and nothing below |
 | `/pipeline-improvement` | none of these | "One by one", steps 1 to 6 below |
