@@ -3,6 +3,14 @@
 Made 2026-12-31, when 6 drafts and 3 leftover threads were merged into 5 threads. Update this file when a thread is
 finished.
 
+**If the owner sends only this file:** do not start any work. Do the checks for "what is next" in `kamma/workflow.md` →
+Project Rules (waiting threads, audit status). Then show at most three tasks that can start now, best first. For each one
+give: why now, what a miss would cost, the model, and the exact prompt to paste into a new session. Below that, list in one
+line each what waits for the owner's decision, and what may run at the same time.
+
+**Which comes first:** a waiting thread that got its answer, then work that blocks a release or another task, then the next
+step of `/pipeline-improvement`, then the rest, the lowest level first.
+
 **Rule for this file:** every task, step and next action names its skill and model. Every task without a plan also gets
 a level and what a miss would cost. Add these when you add or change an entry. The owner picks the effort; it is written
 only where the level or a skill fixes it.
@@ -86,10 +94,12 @@ on Opus.
 - When upstream updates Flet to 1.1 or later, delete `gui2/flet_patch_dps.py` (level 1: `/kamma:quick`, on
   Sonnet; a miss shows at once) (`tests/gui2/test_flet_patch_dps.py` fails as a
   reminder). Not patched, because they start their own app: `gui2/ai_search_window.py` and two scripts in `gui2/utilities/`.
-- When `.git/roadmap_check.log` has about 10 lines (started 2027-01-01): count how often a commit was stopped because a draft
-  or thread was not updated here, and whether the levels helped. Then suggest to the owner a comment for
-  https://github.com/bdhrs/kamma/issues/32: one line in the commands is enough, or `4-finalize` must compare the folders with
-  the roadmap. Before the rule existed, one session forgot both of its rows. No skill, on Opus.
+- When `.git/roadmap_check.log` has about 10 lines (started 2027-01-01), or earlier if the upstream owner answers in
+  https://github.com/bdhrs/kamma/issues/32 (on hold there since 2027-01-01, until our test is done): count how often a commit
+  was stopped because a draft or thread was not updated here, and ask the owner whether the levels and sending only this file
+  helped. Then update the text of the issue to what really worked, and prepare the PR for Kamma. Before the rule existed, one
+  session forgot both of its rows. Level 5: `/kamma:1-plan`, on Opus medium. A miss suggests something to Kamma that does not
+  work.
 
 **New ideas:** ask an agent to add them to the thread that fits. Make a new draft only when none fits (`/kamma:draft`, on
 Sonnet). A single approved correction of a database entry needs no thread: use `/edit-db`, on Sonnet.
