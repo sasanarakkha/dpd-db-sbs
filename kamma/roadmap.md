@@ -54,7 +54,6 @@ No more full checks of the skill: the lessons and `/pipeline-improvement improve
 | `20261229_db_audit`, main part | Audit of the database by comparing related entries | Level 8: `/kamma:1-plan-egm`, on Opus, to put the answers into the spec and plan the skill. A miss builds wrong judgements into a skill used on the database |
 | `20261223_auto_bold_examples` | Auto-bold the headword when an example is chosen | `/kamma:2-do`: phases 1-3, 5, 6 on Sonnet; phases 4 and 7 on Opus |
 | `20261223_analyzer-examples` | Find examples for missing words with the analyzer (a proposal) | Level 5: `/kamma:1-plan`, on Opus medium. A miss is fairly contained |
-| draft `kamma/drafts/vocab_pdf_width.md` | `vocab.pdf` of dpd-pali-courses cuts off the last columns | Level 1: `/kamma:quick`, on Sonnet, in dpd-pali-courses. A miss shows at once: `verify_pdf_content.py` reports it |
 | no thread, never finished: `kamma/improve`, first | How our scripts work together. Five chains are not checked yet: database, gui, web, translation, sync. One chain in each session, see the order above | `/pipeline-improvement project`, on Opus, effort max |
 | no thread, never finished: `kamma/improve`, then | Audit of our own scripts one by one, after the chains (the first five are done), so that no script is polished that is merged or deleted later. What waits: `uv run python3 kamma/improve/scripts/audit_status.py` | `/pipeline-improvement audit 5`, on Opus, effort max; `/pipeline-improvement` shows all options |
 
